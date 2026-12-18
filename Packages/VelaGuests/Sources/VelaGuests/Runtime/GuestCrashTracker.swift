@@ -14,7 +14,7 @@ public struct GuestCrashScopeKey: Sendable, Codable, Hashable {
 /// Tracks guest launch success separately from failed launch stages, activates a crash-loop guard
 /// after consecutive failures, preserves original container data, and NEVER auto-relaunches.
 public actor GuestCrashTracker {
-    public let crashLoopThreshold: Int
+    public nonisolated let crashLoopThreshold: Int
     private var states: [GuestCrashScopeKey: GuestCrashState] = [:]
     private let fileStore: AtomicFileStore?
     private let persistencePath: String

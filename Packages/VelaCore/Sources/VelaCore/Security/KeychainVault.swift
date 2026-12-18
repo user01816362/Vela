@@ -225,9 +225,9 @@ public actor InMemoryKeychainStorage: KeychainStorageProtocol {
 /// and least-privilege extensions (`VelaLiveProcess`).
 public actor KeychainVault {
     private let storage: any KeychainStorageProtocol
-    public let processRole: KeychainProcessRole
-    public let appIdentifierPrefix: String?
-    public let baseBundleIdentifier: String?
+    public nonisolated let processRole: KeychainProcessRole
+    public nonisolated let appIdentifierPrefix: String?
+    public nonisolated let baseBundleIdentifier: String?
 
     public init(
         storage: any KeychainStorageProtocol = SystemKeychainStorage(),

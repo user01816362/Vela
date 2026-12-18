@@ -208,7 +208,7 @@ public struct VelaAppIconBadge: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.locale) private var locale
 
-    @ScaledMetric(relativeTo: .body) private var iconDimension: CGFloat
+    @ScaledMetric private var iconDimension: CGFloat
 
     private let appName: String
     private let image: Image?

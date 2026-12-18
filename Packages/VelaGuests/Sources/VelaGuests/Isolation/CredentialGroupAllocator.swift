@@ -129,7 +129,7 @@ public struct KeychainVaultClearanceVerifier: CredentialClearanceVerifier {
 public actor CredentialGroupAllocator {
     public static let defaultCapacity = 127
 
-    public let capacity: Int
+    public nonisolated let capacity: Int
     private let clearanceVerifier: any CredentialClearanceVerifier
     private var assignmentsByGroup: [Int: CredentialGroupAssignment] = [:]
     private var groupByContainer: [UUID: Int] = [:]

@@ -17,8 +17,8 @@ private struct InFlightLaunchState: Sendable {
 /// - Single-writer `ContainerLease` across scenes, existing-window reuse, and double-tap/inbound-link deduplication
 /// - Crash-loop protection without automatic relaunch loops
 public actor GuestLaunchCoordinator {
-    public let containerStore: GuestContainerStore
-    public let crashTracker: GuestCrashTracker
+    public nonisolated let containerStore: GuestContainerStore
+    public nonisolated let crashTracker: GuestCrashTracker
     public private(set) var trustPolicy: GuestTrustPolicy
 
     private var activeLeasesByContainer: [UUID: ContainerLease] = [:]

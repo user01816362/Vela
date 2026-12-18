@@ -42,7 +42,7 @@ public struct AtomicLoadResult<T: Sendable>: Sendable {
 /// Atomic JSON persistence store using temp-sibling replacement, corrupt-file quarantine
 /// (never silent wiping), and non-crashing cleanup for already-missing disposable files (P8).
 public actor AtomicFileStore {
-    public let rootDirectory: URL
+    public nonisolated let rootDirectory: URL
 
     public init(rootDirectory: URL) {
         self.rootDirectory = rootDirectory.standardizedFileURL

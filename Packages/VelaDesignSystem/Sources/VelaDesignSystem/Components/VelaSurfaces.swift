@@ -12,8 +12,8 @@ public struct VelaGlassBar<BarShape: InsettableShape, Content: View>: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    @ScaledMetric(relativeTo: .body) private var horizontalPadding: CGFloat
-    @ScaledMetric(relativeTo: .body) private var verticalPadding: CGFloat
+    @ScaledMetric private var horizontalPadding: CGFloat
+    @ScaledMetric private var verticalPadding: CGFloat
 
     private let shape: BarShape
     private let tint: Color?
@@ -96,7 +96,7 @@ public extension VelaGlassBar where BarShape == Capsule {
 /// Groups multiple Liquid Glass controls inside a native iOS 27 `GlassEffectContainer`
 /// so sibling chrome controls coordinate cleanly while respecting Reduce Transparency.
 public struct VelaGlassControlGroup<Content: View>: View {
-    @ScaledMetric(relativeTo: .body) private var spacing: CGFloat
+    @ScaledMetric private var spacing: CGFloat
 
     private let content: Content
 
@@ -122,7 +122,7 @@ public struct VelaGroupedCard<Content: View>: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat
+    @ScaledMetric private var contentPadding: CGFloat
 
     private let cornerRadius: CGFloat
     private let borderTint: Color?

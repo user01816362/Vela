@@ -6,8 +6,8 @@ import VelaCore
 /// and generation guards (P4), redirect & digest enforcement (P5), and crash-safe
 /// atomic journaling with tolerant disposable cleanup (P8).
 public actor TransferQueueEngine {
-    public let rootDirectory: URL
-    public let sessionID: UUID
+    public nonisolated let rootDirectory: URL
+    public nonisolated let sessionID: UUID
 
     private let journalStore: AtomicFileStore
     private let journalRelativePath: String
