@@ -1,12 +1,14 @@
 import AppIntents
 import BackgroundTasks
 import SwiftUI
+import UserNotifications
 import VelaCore
 import VelaDesignSystem
 
 @main
 struct VelaApp: App {
     @State private var coordinator = VelaAppCoordinator()
+    @State private var notificationDelegate: VelaNotificationRouterDelegate?
 
     init() {
         AppDependencyManager.shared.add(dependency: VelaIntentStore.shared)
@@ -18,13 +20,27 @@ struct VelaApp: App {
             VelaRootView(coordinator: coordinator)
                 .velaAppearance(coordinator.appearanceMode)
                 .onOpenURL { url in
+                    guard !coordinator.biometricLock.isLocked else { return }
                     coordinator.router.handleIncomingURL(url)
                 }
                 .task {
+                    installNotificationDelegateIfNeeded()
                     await coordinator.bootstrap()
                 }
-                .modifier(VelaSceneLifecycleModifier(healthGuard: coordinator.healthGuard))
+                .modifier(VelaSceneLifecycleModifier(coordinator: coordinator))
         }
+    }
+
+    private func installNotificationDelegateIfNeeded() {
+        guard notificationDelegate == nil else { return }
+        let delegate = VelaNotificationRouterDelegate { userInfo in
+            guard !coordinator.biometricLock.isLocked else { return }
+            if let target = VelaNotificationRouterDelegate.routeTarget(from: userInfo) {
+                coordinator.router.open(target)
+            }
+        }
+        notificationDelegate = delegate
+        UNUserNotificationCenter.current().delegate = delegate
     }
 }
 
@@ -107,15 +123,19 @@ private struct BackgroundTaskBox: @unchecked Sendable {
 private struct VelaSceneLifecycleModifier: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
 
-    let healthGuard: SystemHealthGuard
+    let coordinator: VelaAppCoordinator
 
     func body(content: Content) -> some View {
         content
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .background else { return }
+                coordinator.biometricLock.lockIfEnabled()
                 VelaBackgroundTaskRegistrar.scheduleOpportunisticTasksIfPermitted()
                 Task {
-                    await healthGuard.recordCleanExit()
+                    _ = await coordinator.syncExpiryReminderNotifications(
+                        service: coordinator.notificationService
+                    )
+                    await coordinator.healthGuard.recordCleanExit()
                 }
             }
     }

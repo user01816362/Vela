@@ -3,7 +3,7 @@ import Foundation
 import VelaCore
 
 /// Transactional IPA signing and export orchestrator:
-/// - Stages a copy in a unique private directory (original IPA is NEVER modified)
+/// - Stages work in a unique private directory (original IPA is NEVER modified)
 /// - Preserves identity mappings across updates
 /// - Rechecks authorization against approved plan after waits (P6)
 /// - Verifies artifact reuse cache strictly against all inputs, output integrity, trust, expiry, team & OS
@@ -19,10 +19,7 @@ public actor IPASignaturePipeline {
     private var artifactCache: [String: CachedSignedArtifact] = [:]
     private var preservedMappingsByApp: [String: [String: String]] = [:]
 
-    public init(
-        workspaceRoot: URL,
-        targetSigner: any TargetCodeSignerProtocol
-    ) {
+    public init(workspaceRoot: URL, targetSigner: any TargetCodeSignerProtocol = PureSwiftCodeSigner()) {
         self.workspaceRoot = workspaceRoot.standardizedFileURL
         self.store = AtomicFileStore(rootDirectory: workspaceRoot)
         self.targetSigner = targetSigner
@@ -53,122 +50,27 @@ public actor IPASignaturePipeline {
         now: Date = Date()
     ) throws {
         try SigningAuthorizationRechecker.recheck(
-            approvedPlan: approvedPlan,
-            currentArtifactDigest: currentArtifactDigest,
-            currentIdentity: currentIdentity,
-            currentProfilesByTarget: currentProfilesByTarget,
-            appName: appName,
-            now: now
+            approvedPlan: approvedPlan, currentArtifactDigest: currentArtifactDigest,
+            currentIdentity: currentIdentity, currentProfilesByTarget: currentProfilesByTarget,
+            appName: appName, now: now
         )
     }
 
     public func execute(_ request: SigningPipelineRequest) async throws -> SignedPackageResult {
-        let originalDigest = try ArchiveSafetyValidator.streamingSHA256(of: request.sourceIPAURL)
+        let prepared = try prepareExecution(for: request)
+        if let cachedResult = prepared.cachedResult { return cachedResult }
 
-        // Filter out explicitly removed optional extensions
-        let activeTargets = request.nestedTargets.filter {
-            !request.customizationOptions.removedExtensionBundleIDs.contains($0.originalBundleID)
-        }
-
-        // Preserve prior bundle ID mappings across updates unless overridden explicitly
-        var resolvedMappings = preservedMappingsByApp[request.mainBundleID] ?? [:]
-        for target in activeTargets {
-            if let overrideMain = request.customizationOptions.customBundleIdentifier, target.isMainApp {
-                resolvedMappings[target.originalBundleID] = overrideMain
-            } else if resolvedMappings[target.originalBundleID] == nil {
-                resolvedMappings[target.originalBundleID] = target.mappedBundleID
-            }
-        }
-
-        if let approved = request.approvedPlan {
-            try recheckAuthorization(
-                approvedPlan: approved,
-                currentArtifactDigest: originalDigest,
-                currentIdentity: request.identity,
-                currentProfilesByTarget: request.profilesByTarget,
-                appName: request.appName,
-                now: request.now
-            )
-        } else {
-            let resolvedTargets = activeTargets.map { target in
-                SigningTargetDescriptor(
-                    relativePath: target.relativePath,
-                    originalBundleID: target.originalBundleID,
-                    mappedBundleID: resolvedMappings[target.originalBundleID] ?? target.mappedBundleID,
-                    depth: target.depth,
-                    isMainApp: target.isMainApp,
-                    contentDigestSHA256: target.contentDigestSHA256
-                )
-            }
-            try SigningAuthorizationRechecker.validateCredentials(
-                identity: request.identity,
-                profiles: request.profilesByTarget,
-                targets: resolvedTargets,
-                now: request.now
-            )
-        }
-
-        let warnings = request.customizationOptions.consequenceWarnings(
-            originalBundleID: request.mainBundleID,
-            availableExtensions: request.availableExtensions
-        )
-
-        let cacheKey = buildCacheKey(
-            inputDigest: originalDigest,
-            targets: activeTargets,
-            options: request.customizationOptions,
-            mappings: resolvedMappings,
-            identity: request.identity,
-            profiles: request.profilesByTarget
-        )
-        let cacheHash = cacheKey.deterministicHash
-
-        if let cached = try validateCachedArtifact(
-            forHash: cacheHash,
-            expectedKey: cacheKey,
-            identity: request.identity,
-            currentOSBuild: request.currentOSBuild,
-            now: request.now
-        ) {
-            let outputPath = try SafePath.resolve(relativePath: cached.outputRelativePath, inside: workspaceRoot)
-            return SignedPackageResult(
-                outputURL: outputPath.resolvedURL,
-                outputDigestSHA256: cached.outputDigestSHA256,
-                reusedCachedArtifact: true,
-                originalUntouchedDigest: originalDigest,
-                signedTargetsInOrder: sortedTargetsInsideOut(activeTargets).map {
-                    resolvedMappings[$0.originalBundleID] ?? $0.mappedBundleID
-                },
-                preservedBundleMappings: resolvedMappings,
-                wasModifiedOnly: false,
-                customizationWarnings: warnings,
-                completedAt: request.now
-            )
-        }
-
-        // Stage a private copy so the original IPA is NEVER modified.
-        let stagingID = UUID().uuidString
-        let stagingRelative = "Staging/\(stagingID)/staged.ipa"
-        let stagedSafePath = try SafePath.resolve(relativePath: stagingRelative, inside: workspaceRoot)
+        let stagedSafePath = try SafePath.resolve(relativePath: "Staging/\(UUID().uuidString)/staged.ipa", inside: workspaceRoot)
+        let stagingDir = stagedSafePath.resolvedURL.deletingLastPathComponent()
         let fm = FileManager.default
-        try fm.createDirectory(
-            at: stagedSafePath.resolvedURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        defer {
-            _ = AtomicFileStore.removeDisposableFile(
-                at: stagedSafePath.resolvedURL.deletingLastPathComponent(),
-                preservedPreviousGoodFile: true
-            )
-        }
+        try fm.createDirectory(at: stagingDir, withIntermediateDirectories: true)
+        defer { _ = AtomicFileStore.removeDisposableFile(at: stagingDir, preservedPreviousGoodFile: true) }
         try fm.copyItem(at: request.sourceIPAURL, to: stagedSafePath.resolvedURL)
 
-        let orderedTargets = sortedTargetsInsideOut(activeTargets)
         var signedOrder: [String] = []
-
         do {
-            for target in orderedTargets {
-                let effectiveBundleID = resolvedMappings[target.originalBundleID] ?? target.mappedBundleID
+            for target in sortedTargetsInsideOut(prepared.activeTargets) {
+                let effectiveBundleID = prepared.resolvedMappings[target.originalBundleID] ?? target.mappedBundleID
                 guard let profile = request.profilesByTarget[effectiveBundleID]
                     ?? request.profilesByTarget[target.originalBundleID] else {
                     throw VelaError.credentialMissing(
@@ -178,65 +80,55 @@ public actor IPASignaturePipeline {
                     )
                 }
                 let mappedTarget = SigningTargetDescriptor(
-                    relativePath: target.relativePath,
-                    originalBundleID: target.originalBundleID,
-                    mappedBundleID: effectiveBundleID,
-                    depth: target.depth,
-                    isMainApp: target.isMainApp,
-                    contentDigestSHA256: target.contentDigestSHA256
+                    relativePath: target.relativePath, originalBundleID: target.originalBundleID,
+                    mappedBundleID: effectiveBundleID, depth: target.depth,
+                    isMainApp: target.isMainApp, contentDigestSHA256: target.contentDigestSHA256
                 )
                 _ = try await targetSigner.signTarget(
-                    target: mappedTarget,
-                    stagedIPAURL: stagedSafePath.resolvedURL,
-                    profile: profile,
-                    identity: request.identity
+                    target: mappedTarget, stagedIPAURL: stagedSafePath.resolvedURL,
+                    profile: profile, identity: request.identity
                 )
                 signedOrder.append(effectiveBundleID)
             }
-
-            let outputRelative = "SignedOutputs/\(cacheHash).ipa"
-            let outputSafePath = try SafePath.resolve(relativePath: outputRelative, inside: workspaceRoot)
-            try fm.createDirectory(
-                at: outputSafePath.resolvedURL.deletingLastPathComponent(),
-                withIntermediateDirectories: true
+            return try await commitStagedArchive(
+                stagedFileURL: stagedSafePath.resolvedURL, request: request,
+                prepared: prepared, signedOrder: signedOrder, finalMappings: prepared.resolvedMappings
             )
-            if fm.fileExists(atPath: outputSafePath.resolvedURL.path) {
-                _ = try fm.replaceItemAt(
-                    outputSafePath.resolvedURL,
-                    withItemAt: stagedSafePath.resolvedURL,
-                    backupItemName: nil,
-                    options: .usingNewMetadataOnly
-                )
-            } else {
-                try fm.moveItem(at: stagedSafePath.resolvedURL, to: outputSafePath.resolvedURL)
-            }
+        } catch {
+            _ = AtomicFileStore.removeDisposableFile(at: stagedSafePath.resolvedURL)
+            throw error
+        }
+    }
 
-            let outputDigest = try ArchiveSafetyValidator.streamingSHA256(of: outputSafePath.resolvedURL)
-            let targetExpiries = request.profilesByTarget.mapValues(\.expirationDate)
+    /// Executes full single-unpack real code signing via `PureSwiftCodeSigner` with P6 drift checks,
+    /// atomic private staging, preserved bundle mappings, and artifact reuse cache verification.
+    public func executeArchiveSigning(
+        _ request: ArchiveSigningRequest,
+        signer: PureSwiftCodeSigner = PureSwiftCodeSigner()
+    ) async throws -> SignedPackageResult {
+        let baseRequest = request.pipelineRequest
+        let prepared = try prepareExecution(for: baseRequest)
+        if let cachedResult = prepared.cachedResult { return cachedResult }
 
-            artifactCache[cacheHash] = CachedSignedArtifact(
-                cacheKey: cacheKey,
-                outputRelativePath: outputRelative,
-                outputDigestSHA256: outputDigest,
-                signedAt: request.now,
-                signerTeamID: request.identity.teamID,
-                osBuildAtSigning: request.currentOSBuild,
-                targetExpiries: targetExpiries
+        let stagedSafePath = try SafePath.resolve(relativePath: "Staging/\(UUID().uuidString)/signed.ipa", inside: workspaceRoot)
+        let stagingDir = stagedSafePath.resolvedURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: stagingDir, withIntermediateDirectories: true)
+        defer { _ = AtomicFileStore.removeDisposableFile(at: stagingDir, preservedPreviousGoodFile: true) }
+
+        do {
+            let summary = try signer.signIPAArchive(
+                sourceIPAURL: baseRequest.sourceIPAURL, outputIPAURL: stagedSafePath.resolvedURL,
+                workingDirectory: stagingDir, credential: request.credential,
+                rawProfilesByBundleID: request.rawProfilesByBundleID,
+                customizationOptions: baseRequest.customizationOptions,
+                customIconPNGData: request.customIconPNGData,
+                bundleIDMappings: prepared.resolvedMappings, signingDate: baseRequest.now
             )
-            preservedMappingsByApp[request.mainBundleID] = resolvedMappings
-            try? await store.save(artifactCache, to: Self.cacheIndexPath)
-            try? await store.save(preservedMappingsByApp, to: Self.mappingsIndexPath)
-
-            return SignedPackageResult(
-                outputURL: outputSafePath.resolvedURL,
-                outputDigestSHA256: outputDigest,
-                reusedCachedArtifact: false,
-                originalUntouchedDigest: originalDigest,
-                signedTargetsInOrder: signedOrder,
-                preservedBundleMappings: resolvedMappings,
-                wasModifiedOnly: false,
-                customizationWarnings: warnings,
-                completedAt: request.now
+            var mergedMappings = prepared.resolvedMappings
+            for (orig, mapped) in summary.resolvedBundleMappings { mergedMappings[orig] = mapped }
+            return try await commitStagedArchive(
+                stagedFileURL: stagedSafePath.resolvedURL, request: baseRequest,
+                prepared: prepared, signedOrder: summary.signedTargetsInOrder, finalMappings: mergedMappings
             )
         } catch {
             _ = AtomicFileStore.removeDisposableFile(at: stagedSafePath.resolvedURL)
@@ -253,21 +145,131 @@ public actor IPASignaturePipeline {
         try? await store.save(artifactCache, to: Self.cacheIndexPath)
     }
 
+    private struct PreparedExecution {
+        let originalDigest: String
+        let activeTargets: [SigningTargetDescriptor]
+        let resolvedMappings: [String: String]
+        let warnings: [String]
+        let cacheKey: SigningArtifactCacheKey
+        let cacheHash: String
+        let cachedResult: SignedPackageResult?
+    }
+
+    private func prepareExecution(for request: SigningPipelineRequest) throws -> PreparedExecution {
+        let originalDigest = try ArchiveSafetyValidator.streamingSHA256(of: request.sourceIPAURL)
+        let activeTargets = request.nestedTargets.filter {
+            !request.customizationOptions.removedExtensionBundleIDs.contains($0.originalBundleID)
+        }
+
+        var resolvedMappings = preservedMappingsByApp[request.mainBundleID] ?? [:]
+        for target in activeTargets {
+            if let overrideMain = request.customizationOptions.customBundleIdentifier, target.isMainApp {
+                resolvedMappings[target.originalBundleID] = overrideMain
+            } else if resolvedMappings[target.originalBundleID] == nil {
+                resolvedMappings[target.originalBundleID] = target.mappedBundleID
+            }
+        }
+
+        if let approved = request.approvedPlan {
+            try recheckAuthorization(
+                approvedPlan: approved, currentArtifactDigest: originalDigest,
+                currentIdentity: request.identity, currentProfilesByTarget: request.profilesByTarget,
+                appName: request.appName, now: request.now
+            )
+        } else {
+            let resolvedTargets = activeTargets.map { target in
+                SigningTargetDescriptor(
+                    relativePath: target.relativePath, originalBundleID: target.originalBundleID,
+                    mappedBundleID: resolvedMappings[target.originalBundleID] ?? target.mappedBundleID,
+                    depth: target.depth, isMainApp: target.isMainApp, contentDigestSHA256: target.contentDigestSHA256
+                )
+            }
+            try SigningAuthorizationRechecker.validateCredentials(
+                identity: request.identity, profiles: request.profilesByTarget,
+                targets: resolvedTargets, now: request.now
+            )
+        }
+
+        let warnings = request.customizationOptions.consequenceWarnings(
+            originalBundleID: request.mainBundleID, availableExtensions: request.availableExtensions
+        )
+        let cacheKey = buildCacheKey(
+            inputDigest: originalDigest, targets: activeTargets, options: request.customizationOptions,
+            mappings: resolvedMappings, identity: request.identity, profiles: request.profilesByTarget
+        )
+        let cacheHash = cacheKey.deterministicHash
+
+        var cachedResult: SignedPackageResult?
+        if let cached = try validateCachedArtifact(
+            forHash: cacheHash, expectedKey: cacheKey, identity: request.identity,
+            currentOSBuild: request.currentOSBuild, now: request.now
+        ) {
+            let outputPath = try SafePath.resolve(relativePath: cached.outputRelativePath, inside: workspaceRoot)
+            cachedResult = SignedPackageResult(
+                outputURL: outputPath.resolvedURL, outputDigestSHA256: cached.outputDigestSHA256,
+                reusedCachedArtifact: true, originalUntouchedDigest: originalDigest,
+                signedTargetsInOrder: sortedTargetsInsideOut(activeTargets).map {
+                    resolvedMappings[$0.originalBundleID] ?? $0.mappedBundleID
+                },
+                preservedBundleMappings: resolvedMappings, wasModifiedOnly: false,
+                customizationWarnings: warnings, completedAt: request.now
+            )
+        }
+        return PreparedExecution(
+            originalDigest: originalDigest, activeTargets: activeTargets, resolvedMappings: resolvedMappings,
+            warnings: warnings, cacheKey: cacheKey, cacheHash: cacheHash, cachedResult: cachedResult
+        )
+    }
+
+    private func commitStagedArchive(
+        stagedFileURL: URL,
+        request: SigningPipelineRequest,
+        prepared: PreparedExecution,
+        signedOrder: [String],
+        finalMappings: [String: String]
+    ) async throws -> SignedPackageResult {
+        let fm = FileManager.default
+        let outputRelative = "SignedOutputs/\(prepared.cacheHash).ipa"
+        let outputSafePath = try SafePath.resolve(relativePath: outputRelative, inside: workspaceRoot)
+        try fm.createDirectory(at: outputSafePath.resolvedURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+
+        if fm.fileExists(atPath: outputSafePath.resolvedURL.path) {
+            _ = try fm.replaceItemAt(
+                outputSafePath.resolvedURL, withItemAt: stagedFileURL,
+                backupItemName: nil, options: .usingNewMetadataOnly
+            )
+        } else {
+            try fm.moveItem(at: stagedFileURL, to: outputSafePath.resolvedURL)
+        }
+
+        let outputDigest = try ArchiveSafetyValidator.streamingSHA256(of: outputSafePath.resolvedURL)
+        artifactCache[prepared.cacheHash] = CachedSignedArtifact(
+            cacheKey: prepared.cacheKey, outputRelativePath: outputRelative, outputDigestSHA256: outputDigest,
+            signedAt: request.now, signerTeamID: request.identity.teamID,
+            osBuildAtSigning: request.currentOSBuild, targetExpiries: request.profilesByTarget.mapValues(\.expirationDate)
+        )
+        preservedMappingsByApp[request.mainBundleID] = finalMappings
+        try? await store.save(artifactCache, to: Self.cacheIndexPath)
+        try? await store.save(preservedMappingsByApp, to: Self.mappingsIndexPath)
+
+        return SignedPackageResult(
+            outputURL: outputSafePath.resolvedURL, outputDigestSHA256: outputDigest,
+            reusedCachedArtifact: false, originalUntouchedDigest: prepared.originalDigest,
+            signedTargetsInOrder: signedOrder, preservedBundleMappings: finalMappings,
+            wasModifiedOnly: false, customizationWarnings: prepared.warnings, completedAt: request.now
+        )
+    }
+
     private func validateCachedArtifact(
-        forHash hash: String,
-        expectedKey: SigningArtifactCacheKey,
-        identity: SigningIdentityRecord,
-        currentOSBuild: String,
-        now: Date
+        forHash hash: String, expectedKey: SigningArtifactCacheKey,
+        identity: SigningIdentityRecord, currentOSBuild: String, now: Date
     ) throws -> CachedSignedArtifact? {
         guard let cached = artifactCache[hash],
               cached.cacheKey == expectedKey,
               cached.signerTeamID == identity.teamID,
               cached.osBuildAtSigning == currentOSBuild,
               identity.trustStatus == .valid,
-              !identity.isExpired(at: now) else {
-            return nil
-        }
+              !identity.isExpired(at: now) else { return nil }
 
         if cached.targetExpiries.values.contains(where: { now >= $0 }) {
             artifactCache.removeValue(forKey: hash)
@@ -285,30 +287,19 @@ public actor IPASignaturePipeline {
     }
 
     private func buildCacheKey(
-        inputDigest: String,
-        targets: [SigningTargetDescriptor],
-        options: IPACustomizationOptions,
-        mappings: [String: String],
-        identity: SigningIdentityRecord,
-        profiles: [String: ProvisioningProfileInfo]
+        inputDigest: String, targets: [SigningTargetDescriptor], options: IPACustomizationOptions,
+        mappings: [String: String], identity: SigningIdentityRecord, profiles: [String: ProvisioningProfileInfo]
     ) -> SigningArtifactCacheKey {
-        let nestedDigests = Dictionary(
-            targets.map { ($0.relativePath, $0.contentDigestSHA256) },
-            uniquingKeysWith: { _, latest in latest }
-        )
-        let profileDigests = profiles.mapValues(\.profileDigestSHA256)
+        let nestedDigests = Dictionary(targets.map { ($0.relativePath, $0.contentDigestSHA256) }, uniquingKeysWith: { _, latest in latest })
+        let activeIDs = Set(targets.map(\.originalBundleID))
+        let scopedMappings = mappings.filter { activeIDs.contains($0.key) }
         return SigningArtifactCacheKey(
-            inputIPADigest: inputDigest,
-            nestedCodeDigests: nestedDigests,
-            customizationOptions: options,
-            bundleIDMappings: mappings,
-            signerFingerprint: identity.fingerprintSHA256,
-            profileDigestsByTarget: profileDigests,
-            pipelineVersion: Self.pipelineVersion
+            inputIPADigest: inputDigest, nestedCodeDigests: nestedDigests, customizationOptions: options,
+            bundleIDMappings: scopedMappings, signerFingerprint: identity.fingerprintSHA256,
+            profileDigestsByTarget: profiles.mapValues(\.profileDigestSHA256), pipelineVersion: Self.pipelineVersion
         )
     }
 
-    /// Deepest nested targets (frameworks/extensions) are signed first; main app is always last.
     private func sortedTargetsInsideOut(_ targets: [SigningTargetDescriptor]) -> [SigningTargetDescriptor] {
         targets.sorted { lhs, rhs in
             if lhs.isMainApp != rhs.isMainApp { return !lhs.isMainApp }

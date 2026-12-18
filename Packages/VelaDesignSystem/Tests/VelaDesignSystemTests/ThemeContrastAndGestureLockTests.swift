@@ -130,10 +130,12 @@ struct ArtworkTintResolverTests {
 struct AppearanceAndProgressTests {
     @Test("VelaAppearanceMode maps cleanly to SwiftUI ColorScheme and round-trips via Codable")
     func appearanceModeMappingAndCoding() throws {
-        #expect(VelaAppearanceMode.allCases == [.system, .light, .dark])
+        #expect(VelaAppearanceMode.allCases == [.system, .light, .dark, .oledBlack])
         #expect(VelaAppearanceMode.system.colorScheme == nil)
         #expect(VelaAppearanceMode.light.colorScheme == .light)
         #expect(VelaAppearanceMode.dark.colorScheme == .dark)
+        #expect(VelaAppearanceMode.oledBlack.colorScheme == .dark)
+        #expect(VelaAppearanceMode.oledBlack.isOLEDBlack)
 
         let encoder = JSONEncoder()
         let decoder = JSONDecoder()

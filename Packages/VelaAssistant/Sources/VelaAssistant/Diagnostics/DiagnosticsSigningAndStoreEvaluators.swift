@@ -144,7 +144,7 @@ enum DiagnosticsSigningAndStoreEvaluators: Sendable {
     ) -> DiagnosticScenarioDraft? {
         let storeTarget: VelaRouteTarget = store.sourceID.map {
             .storeListing(sourceID: $0, bundleIdentifier: store.bundleIdentifier)
-        } ?? app.map { .libraryApp(appID: $0.id) } ?? .settings(section: "accounts")
+        } ?? app.map { .libraryApp(appID: $0.id) } ?? .settings(section: "appleAccounts")
 
         switch store.retrievalState {
         case .appStoreHandoffOnly:
@@ -183,7 +183,7 @@ enum DiagnosticsSigningAndStoreEvaluators: Sendable {
             return DiagnosticScenarioDraft(
                 headline: "This download belongs to a different Apple Account.",
                 explanation: "Queued downloads stay bound to their originating account. Switch accounts or start a fresh request.",
-                actions: [HelpNavigationAction(id: "open-accounts", title: "Review accounts", target: .settings(section: "accounts"))],
+                actions: [HelpNavigationAction(id: "open-accounts", title: "Review accounts", target: .settings(section: "appleAccounts"))],
                 category: .storeRetrieval,
                 confidence: .verified
             )

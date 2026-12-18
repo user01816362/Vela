@@ -142,6 +142,12 @@
 	<false/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Vela uses Face ID to unlock your library, signing identities, and private app data when App Lock is enabled.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Vela uses the microphone only while you actively dictate a question in Contextual Help.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Vela uses speech recognition to transcribe your spoken Help questions into editable text. On-device recognition is preferred whenever supported.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

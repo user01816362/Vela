@@ -1,59 +1,38 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 import VelaCore
 import VelaDesignSystem
 import VelaSigning
 
 /// Expiry-ranked renewal schedule keeping Vela self-refresh strictly LAST as a separately
 /// journaled step, supporting Retry Failed Only without repeating verified successes,
-/// and grouped expiry reminder preferences.
+/// and grouped OS expiry reminder notifications.
 public struct RefreshScheduleView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.openURL) private var openURL
 
-    private static let remindersEnabledKey = "vela.reminders.enabled"
-    private static let reminderLeadHoursKey = "vela.reminders.leadHours"
-
-    @State private var remindersEnabled: Bool = UserDefaults.standard.bool(forKey: "vela.reminders.enabled")
-    @State private var reminderLeadHours: Int = RefreshScheduleView.savedLeadHours()
+    @State private var remindersEnabled: Bool = UserDefaults.standard.bool(forKey: ExpiryReminderNotificationService.remindersEnabledDefaultsKey)
+    @State private var reminderLeadHours: Int = ExpiryReminderNotificationService.savedLeadHours()
     @State private var statusMessage: LocalizedStringResource? = nil
+    @State private var reminderSyncResult: ExpiryReminderSyncResult? = nil
 
+    private let reminderService = ExpiryReminderNotificationService()
     public let coordinator: VelaAppCoordinator
 
-    public init(coordinator: VelaAppCoordinator) {
-        self.coordinator = coordinator
-    }
-
-    private var candidates: [RefreshCandidate] {
-        coordinator.library.records
-            .filter { $0.copyKind == .installedOnDevice && !$0.isHidden }
-            .map { record in
-                RefreshCandidate(
-                    appRecord: record,
-                    certificateExpiry: record.isHostApp ? coordinator.hostEntitlementAudit?.certificateExpiry : nil,
-                    profileExpiry: record.effectiveExpiryDate,
-                    isManagedByVela: true,
-                    runningState: .notRunning,
-                    hasVerifiedSelfRefreshRoute: false
-                )
-            }
-    }
-
-    private var batchPlan: RefreshBatchPlan {
-        coordinator.refreshScheduler.buildPlan(candidates: candidates)
-    }
-
+    public init(coordinator: VelaAppCoordinator) { self.coordinator = coordinator }
+    private var candidates: [RefreshCandidate] { coordinator.refreshableAppItems() }
+    private var batchPlan: RefreshBatchPlan { coordinator.refreshScheduler.buildPlan(candidates: candidates) }
     private var retryableFailures: [RefreshItemResult] {
         guard let lastBatch = coordinator.lastRefreshBatchResult else { return [] }
         return coordinator.refreshScheduler.retryFailedOnly(from: lastBatch)
     }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
-        )
+        let palette = VelaPalette.resolved(for: colorScheme, mode: coordinator.appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
         let plan = batchPlan
 
         List {
@@ -64,68 +43,46 @@ public struct RefreshScheduleView: View {
                         .listRowBackground(Color.clear)
                 }
             }
-
-            if let lastBatch = coordinator.lastRefreshBatchResult {
-                lastBatchSection(lastBatch, palette: palette)
-            }
-
+            if let lastBatch = coordinator.lastRefreshBatchResult { lastBatchSection(lastBatch, palette: palette) }
             actionsSection(plan: plan)
             eligibleQueueSection(plan: plan, palette: palette)
-
-            if let hostEntry = plan.hostSelfRefreshEntry {
-                hostSelfRefreshSection(hostEntry, palette: palette)
-            }
-
-            if !plan.skippedApps.isEmpty {
-                skippedAppsSection(plan.skippedApps, palette: palette)
-            }
-
+            if let hostEntry = plan.hostSelfRefreshEntry { hostSelfRefreshSection(hostEntry, palette: palette) }
+            if !plan.skippedApps.isEmpty { skippedAppsSection(plan.skippedApps, palette: palette) }
             groupedRemindersSection(palette: palette)
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Refresh Schedule")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await syncReminders(requestPermissionIfNeeded: false) }
     }
 
     private func actionsSection(plan: RefreshBatchPlan) -> some View {
         Section {
-            Button {
-                runBatchRefresh(entries: plan.orderedExecutionQueue)
-            } label: {
+            Button { runBatchRefresh(entries: plan.orderedExecutionQueue) } label: {
                 Label("Refresh All", systemImage: "arrow.clockwise")
             }
             .frame(minHeight: 44)
             .disabled(plan.orderedExecutionQueue.isEmpty)
 
             if !retryableFailures.isEmpty {
-                Button {
-                    retryFailedOnly()
-                } label: {
+                Button { retryFailedOnly() } label: {
                     Label("Retry Failed Only", systemImage: "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90")
                 }
                 .frame(minHeight: 44)
             }
         } footer: {
-            Text(
-                "Apps are ordered by earliest effective expiry. Vela self-refresh is always queued last as a separately journaled step.",
-                comment: "Footer explaining expiry ordering and final Vela self-refresh placement."
-            )
+            Text("Apps are ordered by earliest effective expiry. Vela self-refresh is always queued last as a separately journaled step.", comment: "Footer explaining expiry ordering and final Vela self-refresh placement.")
         }
     }
 
     private func eligibleQueueSection(plan: RefreshBatchPlan, palette: VelaPalette) -> some View {
         Section {
             if plan.eligibleApps.isEmpty {
-                Text(
-                    "No managed device apps currently require renewal.",
-                    comment: "Empty placeholder when no installed apps are eligible for refresh."
-                )
-                .font(.footnote)
-                .foregroundStyle(palette.secondaryForeground)
+                Text("No managed device apps currently require renewal.", comment: "Empty placeholder when no installed apps are eligible for refresh.")
+                    .font(.footnote)
+                    .foregroundStyle(palette.secondaryForeground)
             } else {
-                ForEach(plan.eligibleApps) { entry in
-                    refreshEntryRow(entry, palette: palette)
-                }
+                ForEach(plan.eligibleApps) { entry in refreshEntryRow(entry, palette: palette) }
             }
         } header: {
             Text("Expiry-Ranked Queue", comment: "Section header listing eligible apps ranked by soonest expiry.")
@@ -136,7 +93,6 @@ public struct RefreshScheduleView: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 refreshEntryRow(entry, palette: palette)
-
                 VelaStatusBanner(
                     verbatim: entry.selfRefreshNotice ?? RefreshScheduler.hostSelfRefreshNotice,
                     systemImage: "exclamationmark.triangle",
@@ -211,25 +167,59 @@ public struct RefreshScheduleView: View {
         return Section {
             Toggle("Expiry Reminders", isOn: $remindersEnabled)
                 .onChange(of: remindersEnabled) { _, newValue in
-                    UserDefaults.standard.set(newValue, forKey: Self.remindersEnabledKey)
+                    UserDefaults.standard.set(newValue, forKey: ExpiryReminderNotificationService.remindersEnabledDefaultsKey)
+                    Task { await syncReminders(requestPermissionIfNeeded: newValue) }
                 }
+
             if remindersEnabled {
                 Picker("Remind Before Expiry", selection: $reminderLeadHours) {
-                    ForEach([12, 24, 48], id: \.self) { hours in
+                    ForEach(ExpiryReminderNotificationService.supportedLeadHours, id: \.self) { hours in
                         Text("\(hours) hours", comment: "Lead time option before app expiry.").tag(hours)
                     }
                 }
                 .onChange(of: reminderLeadHours) { _, newValue in
-                    UserDefaults.standard.set(newValue, forKey: Self.reminderLeadHoursKey)
+                    UserDefaults.standard.set(newValue, forKey: ExpiryReminderNotificationService.reminderLeadHoursDefaultsKey)
+                    Task { await syncReminders(requestPermissionIfNeeded: false) }
                 }
-                if let nextGroup {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Next grouped reminder: \(nextGroup.affectedAppNames.formatted())")
+
+                if let syncResult = reminderSyncResult {
+                    if syncResult.authorizationState == .denied {
+                        VelaStatusBanner(
+                            "Notifications Disabled",
+                            message: "Allow notifications in Settings so Vela can deliver grouped expiry reminders.",
+                            systemImage: "bell.slash",
+                            tone: .attention,
+                            actionTitle: "Open Settings",
+                            action: openSystemSettings
+                        )
+                    } else if syncResult.authorizationState == .notDetermined {
+                        Button {
+                            Task { await syncReminders(requestPermissionIfNeeded: true) }
+                        } label: {
+                            Label("Allow Notifications", systemImage: "bell.badge")
+                        }
+                        .frame(minHeight: 44)
+                    } else {
+                        AdaptiveDetailRow("Scheduled Reminders", verbatimValue: "\(syncResult.scheduledCount)")
+                        if let nextFireDate = syncResult.nextFireDate {
+                            AdaptiveDetailRow("Next Scheduled Alert") {
+                                Text(nextFireDate, format: .dateTime.month().day().hour().minute())
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(palette.secondaryForeground)
+                            }
+                        } else {
+                            Text(
+                                "No upcoming managed app expirations to schedule.",
+                                comment: "Note when notifications are enabled and permitted but no managed apps have upcoming expiry dates."
+                            )
                             .font(.caption)
                             .foregroundStyle(palette.secondaryForeground)
-                        Text(nextGroup.triggerDate, format: .dateTime.month().day().hour().minute())
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(palette.tertiaryForeground)
+                        }
+                        if let nextGroup, syncResult.scheduledCount > 0 {
+                            Text("Next grouped reminder: \(nextGroup.affectedAppNames.formatted())")
+                                .font(.caption)
+                                .foregroundStyle(palette.secondaryForeground)
+                        }
                     }
                 }
             }
@@ -257,6 +247,21 @@ public struct RefreshScheduleView: View {
                 .foregroundStyle(palette.tertiaryForeground)
         }
         .padding(.vertical, 2)
+    }
+
+    private func syncReminders(requestPermissionIfNeeded: Bool) async {
+        if requestPermissionIfNeeded && remindersEnabled, await reminderService.authorizationState() == .notDetermined {
+            _ = await reminderService.requestAuthorization()
+        }
+        reminderSyncResult = await coordinator.syncExpiryReminderNotifications(
+            service: reminderService, enabled: remindersEnabled, leadHours: reminderLeadHours
+        )
+    }
+
+    private func openSystemSettings() {
+        #if canImport(UIKit)
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        #endif
     }
 
     private func runBatchRefresh(entries: [RefreshPlanEntry]) {
@@ -299,11 +304,6 @@ public struct RefreshScheduleView: View {
             "Retrying \(retryItems.count) unfinished item(s) while preserving verified renewals.",
             comment: "Status banner confirming Retry Failed Only preserves already-renewed apps."
         )
-    }
-
-    private static func savedLeadHours() -> Int {
-        let saved = UserDefaults.standard.integer(forKey: reminderLeadHoursKey)
-        return [12, 24, 48].contains(saved) ? saved : 24
     }
 
     private func stateLabel(_ state: RefreshItemState) -> LocalizedStringResource {

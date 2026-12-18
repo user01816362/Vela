@@ -10,54 +10,47 @@ public enum VelaAppearanceMode: String, Sendable, Codable, Hashable, CaseIterabl
     case system
     case light
     case dark
+    case oledBlack
 
     public var id: String { rawValue }
 
     /// The SwiftUI `ColorScheme` override, or `nil` when following the system setting.
     public var colorScheme: ColorScheme? {
         switch self {
-        case .system:
-            nil
-        case .light:
-            .light
-        case .dark:
-            .dark
+        case .system: nil
+        case .light: .light
+        case .dark, .oledBlack: .dark
         }
     }
 
+    /// Alias matching SwiftUI's `preferredColorScheme(_:)` modifier.
+    public var preferredColorScheme: ColorScheme? { colorScheme }
+
+    /// Whether this mode requests true-black OLED dark surfaces.
+    public var isOLEDBlack: Bool { self == .oledBlack }
+
     /// Localized title resolved from the design system's string catalog.
     public var displayName: LocalizedStringResource {
+        let bundle = LocalizedStringResource.BundleDescription.atURL(Bundle.module.bundleURL)
         switch self {
         case .system:
-            LocalizedStringResource(
-                "System",
-                bundle: .atURL(Bundle.module.bundleURL),
-                comment: "Appearance mode option matching the device system appearance."
-            )
+            return LocalizedStringResource("System", bundle: bundle, comment: "Appearance mode option matching the device system appearance.")
         case .light:
-            LocalizedStringResource(
-                "Light",
-                bundle: .atURL(Bundle.module.bundleURL),
-                comment: "Appearance mode option forcing light appearance."
-            )
+            return LocalizedStringResource("Light", bundle: bundle, comment: "Appearance mode option forcing light appearance.")
         case .dark:
-            LocalizedStringResource(
-                "Dark",
-                bundle: .atURL(Bundle.module.bundleURL),
-                comment: "Appearance mode option forcing dark appearance."
-            )
+            return LocalizedStringResource("Dark", bundle: bundle, comment: "Appearance mode option forcing dark appearance.")
+        case .oledBlack:
+            return LocalizedStringResource("OLED Black", bundle: bundle, comment: "Appearance mode option forcing true-black OLED dark appearance.")
         }
     }
 
     /// SF Symbol name paired with the appearance choice.
     public var symbolName: String {
         switch self {
-        case .system:
-            "circle.lefthalf.filled"
-        case .light:
-            "sun.max"
-        case .dark:
-            "moon"
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
+        case .oledBlack: "moon.stars.fill"
         }
     }
 }
@@ -75,14 +68,10 @@ public enum VelaStatusTone: String, Sendable, Codable, Hashable, CaseIterable {
     /// Default SF Symbol paired with this tone when a caller does not specify one.
     public var defaultSymbolName: String {
         switch self {
-        case .neutral:
-            "info.circle"
-        case .positive:
-            "checkmark.circle.fill"
-        case .attention:
-            "exclamationmark.triangle.fill"
-        case .critical:
-            "xmark.octagon.fill"
+        case .neutral: "info.circle"
+        case .positive: "checkmark.circle.fill"
+        case .attention: "exclamationmark.triangle.fill"
+        case .critical: "xmark.octagon.fill"
         }
     }
 }
@@ -92,6 +81,13 @@ public enum VelaStatusTone: String, Sendable, Codable, Hashable, CaseIterable {
 /// Keeps scrolling surfaces calm and legible with zero blanket blue wash,
 /// explicit Reduce Transparency opaque surfaces, and Increased Contrast borders.
 public struct VelaPalette: Sendable, Equatable {
+    /// Reference sRGB values for true-black OLED surfaces and labels (WCAG AA/AAA verified).
+    public static let oledCanvasRGB = VelaRGBColor(red: 0.0, green: 0.0, blue: 0.0)
+    public static let oledPrimarySurfaceRGB = VelaRGBColor(red: 0.055, green: 0.055, blue: 0.063)
+    public static let oledSecondarySurfaceRGB = VelaRGBColor(red: 0.10, green: 0.10, blue: 0.115)
+    public static let oledPrimaryForegroundRGB = VelaRGBColor(red: 1.0, green: 1.0, blue: 1.0)
+    public static let oledSecondaryForegroundRGB = VelaRGBColor(red: 0.72, green: 0.72, blue: 0.72)
+
     public let canvasBackground: Color
     public let groupedBackground: Color
     public let groupedSurface: Color
@@ -113,6 +109,7 @@ public struct VelaPalette: Sendable, Equatable {
     public let positiveSurfaceTint: Color
     public let attentionSurfaceTint: Color
     public let criticalSurfaceTint: Color
+    public let isOLEDBlack: Bool
 
     public init(
         canvasBackground: Color,
@@ -135,7 +132,8 @@ public struct VelaPalette: Sendable, Equatable {
         criticalForeground: Color,
         positiveSurfaceTint: Color,
         attentionSurfaceTint: Color,
-        criticalSurfaceTint: Color
+        criticalSurfaceTint: Color,
+        isOLEDBlack: Bool = false
     ) {
         self.canvasBackground = canvasBackground
         self.groupedBackground = groupedBackground
@@ -158,132 +156,136 @@ public struct VelaPalette: Sendable, Equatable {
         self.positiveSurfaceTint = positiveSurfaceTint
         self.attentionSurfaceTint = attentionSurfaceTint
         self.criticalSurfaceTint = criticalSurfaceTint
+        self.isOLEDBlack = isOLEDBlack
     }
 
-    /// Resolves semantic palette tokens for the active appearance, contrast,
-    /// and transparency environment settings.
+    /// Convenience factory resolving tokens for a color scheme and explicit `VelaAppearanceMode`.
     public static func resolved(
         for colorScheme: ColorScheme,
+        mode: VelaAppearanceMode,
         contrast: ColorSchemeContrast = .standard,
         reduceTransparency: Bool = false
     ) -> VelaPalette {
+        resolved(
+            for: mode.colorScheme ?? colorScheme,
+            contrast: contrast,
+            reduceTransparency: reduceTransparency,
+            oledBlack: mode == .oledBlack
+        )
+    }
+
+    /// Convenience alias matching `palette(for:mode:)`.
+    public static func palette(for colorScheme: ColorScheme, mode: VelaAppearanceMode) -> VelaPalette {
+        resolved(for: colorScheme, mode: mode)
+    }
+
+    /// Convenience alias matching `palette(for:oledBlack:)`.
+    public static func palette(for colorScheme: ColorScheme, oledBlack: Bool = false) -> VelaPalette {
+        resolved(for: colorScheme, oledBlack: oledBlack)
+    }
+
+    /// Resolves semantic palette tokens for the active appearance, contrast,
+    /// transparency, and optional true-black OLED setting.
+    public static func resolved(
+        for colorScheme: ColorScheme,
+        contrast: ColorSchemeContrast = .standard,
+        reduceTransparency: Bool = false,
+        oledBlack: Bool = false
+    ) -> VelaPalette {
         let isDark = colorScheme == .dark
+        let isOLED = oledBlack && isDark
         let isIncreased = contrast == .increased
         let tintOpacity = isIncreased ? (isDark ? 0.24 : 0.18) : (isDark ? 0.16 : 0.11)
 
-        #if canImport(UIKit)
-        let canvas = Color(uiColor: .systemBackground)
-        let grouped = Color(uiColor: .systemGroupedBackground)
-        let groupedCard = Color(uiColor: .secondarySystemGroupedBackground)
-        let elevated = Color(uiColor: .tertiarySystemGroupedBackground)
-        let opaqueChrome = reduceTransparency
-            ? Color(uiColor: isDark ? .secondarySystemBackground : .systemBackground)
-            : Color(uiColor: .secondarySystemBackground)
-        let hairline = Color(uiColor: isIncreased ? .opaqueSeparator : .separator)
-        let strongBorder = Color(uiColor: .opaqueSeparator)
-        let primary = Color(uiColor: .label)
-        let secondary = Color(uiColor: .secondaryLabel)
-        let tertiary = Color(uiColor: .tertiaryLabel)
-        let subtle = Color(uiColor: .tertiarySystemFill)
-        let control = Color(uiColor: .secondarySystemFill)
-        let code = Color(uiColor: isDark ? .tertiarySystemGroupedBackground : .secondarySystemBackground)
-        let bubble = Color(uiColor: isDark ? .secondarySystemGroupedBackground : .tertiarySystemFill)
-        #else
-        let canvas = isDark
-            ? Color(.sRGB, red: 0.0, green: 0.0, blue: 0.0, opacity: 1)
-            : Color(.sRGB, red: 1.0, green: 1.0, blue: 1.0, opacity: 1)
-        let grouped = isDark
-            ? Color(.sRGB, red: 0.07, green: 0.07, blue: 0.078, opacity: 1)
-            : Color(.sRGB, red: 0.949, green: 0.949, blue: 0.969, opacity: 1)
-        let groupedCard = isDark
-            ? Color(.sRGB, red: 0.11, green: 0.11, blue: 0.118, opacity: 1)
-            : Color(.sRGB, red: 1.0, green: 1.0, blue: 1.0, opacity: 1)
-        let elevated = isDark
-            ? Color(.sRGB, red: 0.173, green: 0.173, blue: 0.18, opacity: 1)
-            : Color(.sRGB, red: 0.969, green: 0.969, blue: 0.98, opacity: 1)
-        let opaqueChrome = reduceTransparency ? groupedCard : elevated
-        let hairline = isDark
-            ? Color(.sRGB, white: 1.0, opacity: isIncreased ? 0.34 : 0.16)
-            : Color(.sRGB, white: 0.0, opacity: isIncreased ? 0.28 : 0.12)
-        let strongBorder = isDark
-            ? Color(.sRGB, white: 1.0, opacity: 0.36)
-            : Color(.sRGB, white: 0.0, opacity: 0.30)
-        let primary = Color.primary
-        let secondary = Color.secondary
-        let tertiary = isDark
-            ? Color(.sRGB, white: 1.0, opacity: 0.45)
-            : Color(.sRGB, white: 0.0, opacity: 0.42)
-        let subtle = isDark
-            ? Color(.sRGB, white: 1.0, opacity: 0.10)
-            : Color(.sRGB, white: 0.0, opacity: 0.06)
-        let control = isDark
-            ? Color(.sRGB, white: 1.0, opacity: 0.14)
-            : Color(.sRGB, white: 0.0, opacity: 0.09)
-        let code = elevated
-        let bubble = groupedCard
-        #endif
+        let canvas: Color, grouped: Color, groupedCard: Color, elevated: Color, opaqueChrome: Color
+        let hairline: Color, strongBorder: Color, primary: Color, secondary: Color, tertiary: Color
+        let subtle: Color, control: Color, code: Color, bubble: Color
+
+        if isOLED {
+            canvas = oledCanvasRGB.swiftUIColor
+            grouped = oledCanvasRGB.swiftUIColor
+            groupedCard = oledPrimarySurfaceRGB.swiftUIColor
+            elevated = oledSecondarySurfaceRGB.swiftUIColor
+            opaqueChrome = reduceTransparency ? groupedCard : elevated
+            hairline = Color(.sRGB, white: 1.0, opacity: isIncreased ? 0.34 : 0.14)
+            strongBorder = Color(.sRGB, white: 1.0, opacity: 0.38)
+            primary = oledPrimaryForegroundRGB.swiftUIColor
+            secondary = oledSecondaryForegroundRGB.swiftUIColor
+            tertiary = Color(.sRGB, white: 1.0, opacity: 0.48)
+            subtle = Color(.sRGB, white: 1.0, opacity: 0.09)
+            control = Color(.sRGB, white: 1.0, opacity: 0.14)
+            code = elevated
+            bubble = groupedCard
+        } else {
+            #if canImport(UIKit)
+            canvas = Color(uiColor: .systemBackground)
+            grouped = Color(uiColor: .systemGroupedBackground)
+            groupedCard = Color(uiColor: .secondarySystemGroupedBackground)
+            elevated = Color(uiColor: .tertiarySystemGroupedBackground)
+            opaqueChrome = reduceTransparency
+                ? Color(uiColor: isDark ? .secondarySystemBackground : .systemBackground)
+                : Color(uiColor: .secondarySystemBackground)
+            hairline = Color(uiColor: isIncreased ? .opaqueSeparator : .separator)
+            strongBorder = Color(uiColor: .opaqueSeparator)
+            primary = Color(uiColor: .label)
+            secondary = Color(uiColor: .secondaryLabel)
+            tertiary = Color(uiColor: .tertiaryLabel)
+            subtle = Color(uiColor: .tertiarySystemFill)
+            control = Color(uiColor: .secondarySystemFill)
+            code = Color(uiColor: isDark ? .tertiarySystemGroupedBackground : .secondarySystemBackground)
+            bubble = Color(uiColor: isDark ? .secondarySystemGroupedBackground : .tertiarySystemFill)
+            #else
+            canvas = isDark ? Color(.sRGB, red: 0.0, green: 0.0, blue: 0.0, opacity: 1) : Color(.sRGB, red: 1.0, green: 1.0, blue: 1.0, opacity: 1)
+            grouped = isDark ? Color(.sRGB, red: 0.07, green: 0.07, blue: 0.078, opacity: 1) : Color(.sRGB, red: 0.949, green: 0.949, blue: 0.969, opacity: 1)
+            groupedCard = isDark ? Color(.sRGB, red: 0.11, green: 0.11, blue: 0.118, opacity: 1) : Color(.sRGB, red: 1.0, green: 1.0, blue: 1.0, opacity: 1)
+            elevated = isDark ? Color(.sRGB, red: 0.173, green: 0.173, blue: 0.18, opacity: 1) : Color(.sRGB, red: 0.969, green: 0.969, blue: 0.98, opacity: 1)
+            opaqueChrome = reduceTransparency ? groupedCard : elevated
+            hairline = isDark ? Color(.sRGB, white: 1.0, opacity: isIncreased ? 0.34 : 0.16) : Color(.sRGB, white: 0.0, opacity: isIncreased ? 0.28 : 0.12)
+            strongBorder = isDark ? Color(.sRGB, white: 1.0, opacity: 0.36) : Color(.sRGB, white: 0.0, opacity: 0.30)
+            primary = Color.primary
+            secondary = Color.secondary
+            tertiary = isDark ? Color(.sRGB, white: 1.0, opacity: 0.45) : Color(.sRGB, white: 0.0, opacity: 0.42)
+            subtle = isDark ? Color(.sRGB, white: 1.0, opacity: 0.10) : Color(.sRGB, white: 0.0, opacity: 0.06)
+            control = isDark ? Color(.sRGB, white: 1.0, opacity: 0.14) : Color(.sRGB, white: 0.0, opacity: 0.09)
+            code = elevated
+            bubble = groupedCard
+            #endif
+        }
 
         // Restrained, high-legibility semantic status hues calibrated per scheme.
-        let positive = isDark
-            ? Color(.sRGB, red: 0.24, green: 0.84, blue: 0.45, opacity: 1)
-            : Color(.sRGB, red: 0.11, green: 0.50, blue: 0.24, opacity: 1)
-        let attention = isDark
-            ? Color(.sRGB, red: 0.98, green: 0.69, blue: 0.22, opacity: 1)
-            : Color(.sRGB, red: 0.64, green: 0.38, blue: 0.0, opacity: 1)
-        let critical = isDark
-            ? Color(.sRGB, red: 1.0, green: 0.41, blue: 0.38, opacity: 1)
-            : Color(.sRGB, red: 0.76, green: 0.14, blue: 0.12, opacity: 1)
+        let positive = isDark ? Color(.sRGB, red: 0.24, green: 0.84, blue: 0.45, opacity: 1) : Color(.sRGB, red: 0.11, green: 0.50, blue: 0.24, opacity: 1)
+        let attention = isDark ? Color(.sRGB, red: 0.98, green: 0.69, blue: 0.22, opacity: 1) : Color(.sRGB, red: 0.64, green: 0.38, blue: 0.0, opacity: 1)
+        let critical = isDark ? Color(.sRGB, red: 1.0, green: 0.41, blue: 0.38, opacity: 1) : Color(.sRGB, red: 0.76, green: 0.14, blue: 0.12, opacity: 1)
 
         return VelaPalette(
-            canvasBackground: canvas,
-            groupedBackground: grouped,
-            groupedSurface: groupedCard,
-            elevatedSurface: elevated,
-            opaqueChromeSurface: opaqueChrome,
-            hairlineSeparator: hairline,
-            highContrastBorder: strongBorder,
-            primaryForeground: primary,
-            secondaryForeground: secondary,
-            tertiaryForeground: tertiary,
-            subtleFill: subtle,
-            controlFill: control,
-            codeSurface: code,
-            userBubbleSurface: bubble,
-            neutralAccent: primary,
-            positiveForeground: positive,
-            attentionForeground: attention,
-            criticalForeground: critical,
-            positiveSurfaceTint: positive.opacity(tintOpacity),
-            attentionSurfaceTint: attention.opacity(tintOpacity),
-            criticalSurfaceTint: critical.opacity(tintOpacity)
+            canvasBackground: canvas, groupedBackground: grouped, groupedSurface: groupedCard,
+            elevatedSurface: elevated, opaqueChromeSurface: opaqueChrome, hairlineSeparator: hairline,
+            highContrastBorder: strongBorder, primaryForeground: primary, secondaryForeground: secondary,
+            tertiaryForeground: tertiary, subtleFill: subtle, controlFill: control,
+            codeSurface: code, userBubbleSurface: bubble, neutralAccent: primary,
+            positiveForeground: positive, attentionForeground: attention, criticalForeground: critical,
+            positiveSurfaceTint: positive.opacity(tintOpacity), attentionSurfaceTint: attention.opacity(tintOpacity),
+            criticalSurfaceTint: critical.opacity(tintOpacity), isOLEDBlack: isOLED
         )
     }
 
     /// Adaptive semantic foreground color for a status tone.
     public func foregroundColor(for tone: VelaStatusTone) -> Color {
         switch tone {
-        case .neutral:
-            secondaryForeground
-        case .positive:
-            positiveForeground
-        case .attention:
-            attentionForeground
-        case .critical:
-            criticalForeground
+        case .neutral: secondaryForeground
+        case .positive: positiveForeground
+        case .attention: attentionForeground
+        case .critical: criticalForeground
         }
     }
 
     /// Restrained tinted surface fill behind a status badge or banner icon.
     public func surfaceTint(for tone: VelaStatusTone) -> Color {
         switch tone {
-        case .neutral:
-            subtleFill
-        case .positive:
-            positiveSurfaceTint
-        case .attention:
-            attentionSurfaceTint
-        case .critical:
-            criticalSurfaceTint
+        case .neutral: subtleFill
+        case .positive: positiveSurfaceTint
+        case .attention: attentionSurfaceTint
+        case .critical: criticalSurfaceTint
         }
     }
 

@@ -55,6 +55,23 @@
         }
       }
     },
+    "%@ expires soon. Open Vela to refresh signing.": {
+      "comment": "Local notification body for a single expiring app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنتهي صلاحية %@ قريباً. افتح Vela لتجديد التوقيع."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ expires soon. Open Vela to refresh signing."
+          }
+        }
+      }
+    },
     "%@ expires soonest on %@. Vela is tracking %lld installed apps.": {
       "comment": "Siri dialog summarizing soonest expiring app. First value is app name, second is expiry date, third is count of installed apps.",
       "extractionState": "manual",
@@ -263,6 +280,23 @@
         }
       }
     },
+    "%@ · API Key Needed": {
+      "comment": "Provider picker row indicating an opt-in cloud provider requires a saved API key.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · يلزم مفتاح API"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · API Key Needed"
+          }
+        }
+      }
+    },
     "%@ · Restore incomplete": {
       "comment": "Top Library banner when an app data restore requires retry. Value is the app display name.",
       "extractionState": "manual",
@@ -277,6 +311,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · Restore incomplete"
+          }
+        }
+      }
+    },
+    "%lld active": {
+      "comment": "Compact badge inside the floating Activity pill showing total active job count.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld نشط"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld active"
           }
         }
       }
@@ -343,6 +394,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld apps expire soon: %@. Open Vela to refresh signing.": {
+      "comment": "Local notification body for multiple apps expiring together.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنتهي صلاحية %lld تطبيقات قريباً: %@. افتح Vela لتجديد التوقيع."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld apps expire soon: %@. Open Vela to refresh signing."
           }
         }
       }
@@ -611,6 +679,23 @@
         }
       }
     },
+    "%lld detached group(s) pending sign-in clearance.": {
+      "comment": "Note reporting detached credential groups still reserved until Keychain clearance is verified.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مجموعة منفصلة بانتظار التحقق من مسح بيانات تسجيل الدخول."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld detached group(s) pending sign-in clearance."
+          }
+        }
+      }
+    },
     "%lld hours": {
       "comment": "Lead time in hours before an app certificate or profile expires.",
       "extractionState": "manual",
@@ -677,6 +762,23 @@
         }
       }
     },
+    "%lld identities · %lld profiles": {
+      "comment": "Subtitle showing saved signing identity and provisioning profile counts.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld هوية · %lld ملف توفير"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld identities · %lld profiles"
+          }
+        }
+      }
+    },
     "%lld needed · %lld available": {
       "comment": "App ID requirement versus remaining quota. First value is needed count, second is available count.",
       "extractionState": "manual",
@@ -691,6 +793,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld needed · %2$lld available"
+          }
+        }
+      }
+    },
+    "%lld of %lld active · %lld remaining": {
+      "comment": "Active and remaining isolated Keychain credential groups.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld نشطة · %lld متبقية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld active · %lld remaining"
           }
         }
       }
@@ -1097,6 +1216,40 @@
         }
       }
     },
+    "API key for %@": {
+      "comment": "Accessibility label for secure API key input field.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاح API لمزوّد %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key for %@"
+          }
+        }
+      }
+    },
+    "API keys stay in Vela's host-only Keychain. They are never shared with VelaLiveProcess, never exported in backups or support reports, and always redacted from outgoing prompts.": {
+      "comment": "Security footer explaining host-only Keychain isolation for cloud AI API keys.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى مفاتيح API داخل سلسلة مفاتيح Vela المخصّصة للمضيف فقط. لا تُشارَك أبداً مع VelaLiveProcess، ولا تُصدَّر في النسخ الاحتياطية أو تقارير الدعم، وتُحجب دائماً من الطلبات الصادرة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API keys stay in Vela's host-only Keychain. They are never shared with VelaLiveProcess, never exported in backups or support reports, and always redacted from outgoing prompts."
+          }
+        }
+      }
+    },
     "Account": {
       "comment": "Toolbar button and menu label opening Account & Settings.",
       "extractionState": "manual",
@@ -1343,6 +1496,40 @@
         }
       }
     },
+    "Activity: %@, %lld active": {
+      "comment": "VoiceOver label for floating Activity progress pill — 1st is app name, 2nd is active count.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النشاط: %@، %lld نشط"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity: %@, %lld active"
+          }
+        }
+      }
+    },
+    "Add API Key": {
+      "comment": "Button opening editor to save a new cloud AI API key.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مفتاح API"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add API Key"
+          }
+        }
+      }
+    },
     "Add Data Set": {
       "comment": "Menu button for creating or linking a new guest data container.",
       "extractionState": "manual",
@@ -1433,6 +1620,23 @@
         }
       }
     },
+    "Add an HTTPS AltStore-compatible source to browse releases, search the App Store catalog above, or download directly from an HTTPS URL.": {
+      "comment": "Discover empty state description explaining sources, App Store search, and HTTPS download.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف مصدر HTTPS متوافقاً مع AltStore لتصفّح الإصدارات، أو ابحث في كتالوج App Store أعلاه، أو نزّل مباشرةً من رابط HTTPS."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an HTTPS AltStore-compatible source to browse releases, search the App Store catalog above, or download directly from an HTTPS URL."
+          }
+        }
+      }
+    },
     "Added to Vela": {
       "comment": "Completion title after saving a guest app into Vela.",
       "extractionState": "manual",
@@ -1469,6 +1673,23 @@
         }
       }
     },
+    "Affected Apps": {
+      "comment": "Detail row label showing count of library apps affected by a credential change.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التطبيقات المتأثرة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affected Apps"
+          }
+        }
+      }
+    },
     "All": {
       "comment": "Library filter showing all visible apps.",
       "extractionState": "manual",
@@ -1483,6 +1704,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "All"
+          }
+        }
+      }
+    },
+    "All Sources": {
+      "comment": "Filter chip showing apps from all registered Store sources.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جميع المصادر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Sources"
           }
         }
       }
@@ -1541,6 +1779,40 @@
         }
       }
     },
+    "Allow Notifications": {
+      "comment": "Action button requesting iOS notification authorization.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بالإشعارات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Notifications"
+          }
+        }
+      }
+    },
+    "Allow notifications in Settings so Vela can deliver grouped expiry reminders.": {
+      "comment": "Warning banner message instructing the user to enable notifications in iOS Settings.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح بالإشعارات في الإعدادات ليتمكن Vela من إرسال تذكيرات انتهاء الصلاحية المجمّعة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow notifications in Settings so Vela can deliver grouped expiry reminders."
+          }
+        }
+      }
+    },
     "App": {
       "comment": "Singular AppEntity type name for Shortcuts and Spotlight.",
       "extractionState": "manual",
@@ -1559,6 +1831,23 @@
         }
       }
     },
+    "App Groups": {
+      "comment": "Detail row label showing count of authorized application-groups in the matched profile.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعات التطبيقات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Groups"
+          }
+        }
+      }
+    },
     "App ID Cost": {
       "comment": "Section header showing App ID quota impact in Review Options.",
       "extractionState": "manual",
@@ -1573,6 +1862,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "App ID Cost"
+          }
+        }
+      }
+    },
+    "App ID Pattern": {
+      "comment": "Detail row label displaying the provisioning profile's application-identifier pattern.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمط معرّف التطبيق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ID Pattern"
           }
         }
       }
@@ -1663,6 +1969,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "App Identity"
+          }
+        }
+      }
+    },
+    "App Lock (%@)": {
+      "comment": "Settings toggle title for biometric or passcode App Lock.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل التطبيق (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Lock (%@)"
+          }
+        }
+      }
+    },
+    "App Signing Expiring Soon": {
+      "comment": "Local notification title when one or more managed apps are approaching expiry.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقيع التطبيقات على وشك الانتهاء"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Signing Expiring Soon"
+          }
+        }
+      }
+    },
+    "App Store Catalog (%@)": {
+      "comment": "Section header for live App Store catalog search results — variable is ISO-2 region code.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتالوج App Store (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store Catalog (%@)"
           }
         }
       }
@@ -1973,6 +2330,57 @@
         }
       }
     },
+    "Authenticate with %@ to view your library, signing identities, and app data.": {
+      "comment": "Subtitle on the biometric lock overlay.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قم بالمصادقة باستخدام %@ لعرض مكتبتك وهويات التوقيع وبيانات التطبيقات."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticate with %@ to view your library, signing identities, and app data."
+          }
+        }
+      }
+    },
+    "Authentication was cancelled. Tap Unlock to try again.": {
+      "comment": "Message shown on the lock screen when user cancels Face ID or passcode.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إلغاء المصادقة. اضغط على فتح القفل للمحاولة مرة أخرى."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentication was cancelled. Tap Unlock to try again."
+          }
+        }
+      }
+    },
+    "Authorized Entitlements": {
+      "comment": "Detail row label showing count of entitlement entries in the matched provisioning profile.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصلاحيات المخوّلة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authorized Entitlements"
+          }
+        }
+      }
+    },
     "Authorized: %lld · Shared intersection: %lld": {
       "comment": "App Group audit summary. First value is authorized count, second is shared intersection count.",
       "extractionState": "manual",
@@ -2221,6 +2629,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Begin Managed Swap"
+          }
+        }
+      }
+    },
+    "Blocked URL": {
+      "comment": "Critical status badge when an entered URL is blocked (HTTP, localhost, private IP, credentials).",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رابط محظور"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocked URL"
           }
         }
       }
@@ -2621,6 +3046,23 @@
         }
       }
     },
+    "Check my signing profile & entitlements": {
+      "comment": "Starter prompt chip asking to inspect signing profile and entitlements.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقّق من ملف التوفير وصلاحيات التوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check my signing profile & entitlements"
+          }
+        }
+      }
+    },
     "Checking device state before continuing": {
       "comment": "Wait status in Activity while reconciling device installation state.",
       "extractionState": "manual",
@@ -2729,6 +3171,23 @@
         }
       }
     },
+    "Choose Image from Files": {
+      "comment": "Button label opening Files to pick a PNG or JPEG custom app icon.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيار صورة من الملفات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Image from Files"
+          }
+        }
+      }
+    },
     "Choose Store Account": {
       "comment": "Button opening the Store Accounts switcher.",
       "extractionState": "manual",
@@ -2747,6 +3206,23 @@
         }
       }
     },
+    "Choose a new name for %@. Saved app data and its internal identifier stay unchanged.": {
+      "comment": "Alert message explaining that renaming a guest data container preserves data and ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر اسماً جديداً لحاوية %@. تبقى بيانات التطبيق المحفوظة ومعرّفها الداخلي دون تغيير."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a new name for %@. Saved app data and its internal identifier stay unchanged."
+          }
+        }
+      }
+    },
     "Choose an app from Library or Store to review its status, versions, and data.": {
       "comment": "iPad split-view detail placeholder description when no app is selected.",
       "extractionState": "manual",
@@ -2761,6 +3237,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose an app from Library or Store to review its status, versions, and data."
+          }
+        }
+      }
+    },
+    "Choose from Photos": {
+      "comment": "PhotosPicker button label for selecting a custom app icon image.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيار من الصور"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose from Photos"
           }
         }
       }
@@ -2819,6 +3312,23 @@
         }
       }
     },
+    "Clear Finished": {
+      "comment": "Toolbar button in ActivitySheet clearing completed/failed/cancelled jobs.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح المكتمل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Finished"
+          }
+        }
+      }
+    },
     "Clear Saved Sign-ins": {
       "comment": "Menu action clearing Keychain/login state for a guest data container.",
       "extractionState": "manual",
@@ -2869,6 +3379,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Closes the Activity sheet while active work continues in the background."
+          }
+        }
+      }
+    },
+    "Cloud Providers": {
+      "comment": "Navigation title for the opt-in cloud AI providers settings sheet.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مزوّدو السحابة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Providers"
+          }
+        }
+      }
+    },
+    "Cloud Providers & API Keys…": {
+      "comment": "Menu item opening the Cloud Provider Settings sheet.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مزوّدو السحابة ومفاتيح API…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Providers & API Keys…"
+          }
+        }
+      }
+    },
+    "Cloud Setup": {
+      "comment": "Menu section header for configuring cloud AI providers and API keys.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد السحابة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Setup"
           }
         }
       }
@@ -3053,6 +3614,23 @@
         }
       }
     },
+    "Connection Interrupted": {
+      "comment": "Status tag on the recovery card when a streaming reply drops or fails.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقطع الاتصال"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection Interrupted"
+          }
+        }
+      }
+    },
     "Container Actions": {
       "comment": "Menu label for managing a guest app data container.",
       "extractionState": "manual",
@@ -3067,6 +3645,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Container Actions"
+          }
+        }
+      }
+    },
+    "Container name": {
+      "comment": "TextField placeholder for entering a guest data container name.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم الحاوية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Container name"
           }
         }
       }
@@ -3665,6 +4260,40 @@
         }
       }
     },
+    "Delete Folder": {
+      "comment": "Menu item deleting a Store source folder.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف المجلد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Folder"
+          }
+        }
+      }
+    },
+    "Delete Stored Files?": {
+      "comment": "Confirmation dialog title before deleting locally stored IPA and icon files for an app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الملفات المحفوظة؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Stored Files?"
+          }
+        }
+      }
+    },
     "Delete Version Binary": {
       "comment": "Destructive menu action deleting a saved guest app version binary.",
       "extractionState": "manual",
@@ -3683,6 +4312,23 @@
         }
       }
     },
+    "Delete this source folder?": {
+      "comment": "Confirmation dialog title before deleting a Store source folder.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف مجلد المصادر هذا؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this source folder?"
+          }
+        }
+      }
+    },
     "Deleted %@. Data containers were kept.": {
       "comment": "Confirmation message after deleting a saved guest version binary while keeping user data. Value is the version string.",
       "extractionState": "manual",
@@ -3697,6 +4343,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deleted %@. Data containers were kept."
+          }
+        }
+      }
+    },
+    "Deleted stored files for %@ (%@ freed).": {
+      "comment": "Success banner after deleting locally stored IPA/icon files.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف الملفات المحفوظة لتطبيق %@ (تم تحرير %@)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted stored files for %@ (%@ freed)."
+          }
+        }
+      }
+    },
+    "Deletes archived IPA and icon files stored inside Vela for %@. Installed Home Screen apps remain untouched.": {
+      "comment": "Confirmation dialog message before deleting locally stored IPA and icon files for an app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحذف ملفات IPA المؤرشفة والأيقونات المخزّنة داخل Vela لتطبيق %@. تبقى التطبيقات المثبّتة على الشاشة الرئيسية دون تغيير."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes archived IPA and icon files stored inside Vela for %@. Installed Home Screen apps remain untouched."
           }
         }
       }
@@ -3733,6 +4413,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deletes only the saved binary for %@. Your data containers remain untouched."
+          }
+        }
+      }
+    },
+    "Deleting %@ removes only the folder grouping. All registered sources remain intact.": {
+      "comment": "Confirmation message explaining deleting a source folder keeps all sources.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يؤدي حذف %@ إلى إزالة تجميع المجلد فقط. تبقى جميع المصادر المسجّلة سليمة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting %@ removes only the folder grouping. All registered sources remain intact."
           }
         }
       }
@@ -3899,6 +4596,23 @@
         }
       }
     },
+    "Device Passcode": {
+      "comment": "Fallback authentication method name when biometrics are unavailable.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز دخول الجهاز"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device Passcode"
+          }
+        }
+      }
+    },
     "Device Slots": {
       "comment": "Detail row label showing active device installation slot usage.",
       "extractionState": "manual",
@@ -3913,6 +4627,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Device Slots"
+          }
+        }
+      }
+    },
+    "Device authentication is unavailable. Set up Face ID, Touch ID, or a passcode in Settings.": {
+      "comment": "Error shown when LocalAuthentication cannot evaluate device owner authentication.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصادقة الجهاز غير متاحة. قم بإعداد Face ID أو Touch ID أو رمز الدخول في الإعدادات."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device authentication is unavailable. Set up Face ID, Touch ID, or a passcode in Settings."
+          }
+        }
+      }
+    },
+    "Dictate a question into the message field so you can edit it before sending.": {
+      "comment": "VoiceOver hint for the Help voice dictation button.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أملِ سؤالاً في حقل الرسالة لتتمكّن من تعديله قبل الإرسال."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictate a question into the message field so you can edit it before sending."
           }
         }
       }
@@ -3949,6 +4697,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Direct HTTPS download available"
+          }
+        }
+      }
+    },
+    "Direct Home Screen installation requires a supported device-install route. Choose Sign & Export to produce a signed IPA now.": {
+      "comment": "Honest notice explaining Install on Device gating and recommending Sign & Export.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتطلب التثبيت المباشر على الشاشة الرئيسية مسار تثبيت مدعوماً على الجهاز. اختر التوقيع والتصدير لإنتاج ملف IPA موقّع الآن."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct Home Screen installation requires a supported device-install route. Choose Sign & Export to produce a signed IPA now."
           }
         }
       }
@@ -4133,6 +4898,74 @@
         }
       }
     },
+    "Download & Review": {
+      "comment": "Primary button starting a live HTTPS IPA download for review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل ومراجعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download & Review"
+          }
+        }
+      }
+    },
+    "Download from HTTPS URL": {
+      "comment": "Navigation title / button / VoiceOver label for opening direct HTTPS IPA download sheet.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل من رابط HTTPS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download from HTTPS URL"
+          }
+        }
+      }
+    },
+    "Download paused · Ready to resume": {
+      "comment": "Subtitle when a paused download has valid server resume data.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إيقاف التنزيل مؤقتاً · جاهز للاستئناف"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download paused · Ready to resume"
+          }
+        }
+      }
+    },
+    "Download paused · Server requires restart": {
+      "comment": "Subtitle when a paused download must restart from zero.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إيقاف التنزيل مؤقتاً · يتطلب الخادم إعادة البدء"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download paused · Server requires restart"
+          }
+        }
+      }
+    },
     "Downloading": {
       "comment": "Job stage badge while downloading a package.",
       "extractionState": "manual",
@@ -4223,6 +5056,23 @@
         }
       }
     },
+    "Embedded Packages": {
+      "comment": "Staged restore preview label showing how many IPA archives are embedded in the backup.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحزم المضمّنة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embedded Packages"
+          }
+        }
+      }
+    },
     "Enabled": {
       "comment": "State label when Developer Mode is confirmed enabled.",
       "extractionState": "manual",
@@ -4295,6 +5145,74 @@
         }
       }
     },
+    "Endpoint": {
+      "comment": "Detail row label for a cloud provider's HTTPS endpoint URL.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقطة النهاية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endpoint"
+          }
+        }
+      }
+    },
+    "Enter a 64-character hexadecimal SHA-256 digest, or leave this field blank.": {
+      "comment": "Validation message when the optional SHA-256 digest field is malformed.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل بصمة SHA-256 سداسية عشرية مكوّنة من 64 حرفاً، أو اترك هذا الحقل فارغاً."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a 64-character hexadecimal SHA-256 digest, or leave this field blank."
+          }
+        }
+      }
+    },
+    "Enter a complete public HTTPS address starting with https://.": {
+      "comment": "Validation message when the typed HTTPS IPA download URL has invalid syntax.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل عنوان HTTPS عاماً كاملاً يبدأ بـ https://."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a complete public HTTPS address starting with https://."
+          }
+        }
+      }
+    },
+    "Enter a new name for %@.": {
+      "comment": "Alert message prompting for a renamed source folder.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل اسماً جديداً للمجلد %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a new name for %@."
+          }
+        }
+      }
+    },
     "Enter a valid HTTPS URL.": {
       "comment": "Validation error when adding an invalid Store source URL.",
       "extractionState": "manual",
@@ -4345,6 +5263,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter the password protecting this .p12 signing identity. Leave blank if the certificate has an empty password."
+          }
+        }
+      }
+    },
+    "Entitlement & Profile Preview": {
+      "comment": "Section header in Review Options showing matched provisioning profile and entitlements.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معاينة الصلاحيات وملف التوفير"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entitlement & Profile Preview"
           }
         }
       }
@@ -4457,6 +5392,23 @@
         }
       }
     },
+    "Existing Team": {
+      "comment": "Detail row label showing the currently configured signing team ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفريق الحالي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing Team"
+          }
+        }
+      }
+    },
     "Expand": {
       "comment": "Button expanding a long code block.",
       "extractionState": "manual",
@@ -4565,6 +5517,23 @@
         }
       }
     },
+    "Explain capacity & refresh schedule": {
+      "comment": "Starter prompt chip asking about device slots, App IDs, and refresh schedule.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشرح السعة وجدول التجديد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explain capacity & refresh schedule"
+          }
+        }
+      }
+    },
     "Export Redacted Transcript": {
       "comment": "Share button exporting a redacted Contextual Help transcript.",
       "extractionState": "manual",
@@ -4579,6 +5548,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export Redacted Transcript"
+          }
+        }
+      }
+    },
+    "Export did not complete. You can save or share the signed IPA again below.": {
+      "comment": "Job status note when system file export is cancelled or fails.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكتمل التصدير. يمكنك حفظ ملف IPA الموقّع أو مشاركته مرة أخرى أدناه."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export did not complete. You can save or share the signed IPA again below."
           }
         }
       }
@@ -4669,6 +5655,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "External Request"
+          }
+        }
+      }
+    },
+    "Face ID": {
+      "comment": "Authentication method name for Face ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID"
           }
         }
       }
@@ -4835,6 +5838,91 @@
         }
       }
     },
+    "Folder Accessible": {
+      "comment": "Status tag indicating a linked external guest container folder is currently readable.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجلد قابل للوصول"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder Accessible"
+          }
+        }
+      }
+    },
+    "Folder Unavailable": {
+      "comment": "Status tag indicating a linked external guest container folder cannot currently be reached.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجلد غير متاح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder Unavailable"
+          }
+        }
+      }
+    },
+    "Folder actions for %@": {
+      "comment": "VoiceOver label for a source folder's actions menu.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات المجلد %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder actions for %@"
+          }
+        }
+      }
+    },
+    "Folder name": {
+      "comment": "TextField placeholder when renaming a Store source folder.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم المجلد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder name"
+          }
+        }
+      }
+    },
+    "Folders": {
+      "comment": "Menu button assigning a registered source to folders.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجلدات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders"
+          }
+        }
+      }
+    },
     "Format Version": {
       "comment": "Detail row label showing .velabackup format version.",
       "extractionState": "manual",
@@ -4849,6 +5937,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Format Version"
+          }
+        }
+      }
+    },
+    "From Your Sources": {
+      "comment": "Search results section header for matching AltStore source apps.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من مصادرك"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Your Sources"
           }
         }
       }
@@ -4885,6 +5990,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grouped Reminders"
+          }
+        }
+      }
+    },
+    "Groups Full": {
+      "comment": "Status tag shown when all isolated Keychain credential groups are occupied.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجموعات ممتلئة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups Full"
+          }
+        }
+      }
+    },
+    "Guest App Data Sets": {
+      "comment": "Staged restore preview label showing how many apps have guest container data in the backup.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعات بيانات التطبيقات الضيفة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest App Data Sets"
           }
         }
       }
@@ -4943,6 +6082,23 @@
         }
       }
     },
+    "HTTPS verified": {
+      "comment": "Positive status badge when an entered URL passes public HTTPS validation.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التحقق من HTTPS"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTPS verified"
+          }
+        }
+      }
+    },
     "Hide": {
       "comment": "Button closing the Activity sheet while active work continues.",
       "extractionState": "manual",
@@ -4957,6 +6113,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hide"
+          }
+        }
+      }
+    },
+    "Hide App": {
+      "comment": "Detail menu action hiding an app from Library, Shortcuts, and Spotlight.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء التطبيق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide App"
+          }
+        }
+      }
+    },
+    "Hide Private Apps": {
+      "comment": "Settings button locking hidden app visibility again.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء التطبيقات الخاصة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Private Apps"
+          }
+        }
+      }
+    },
+    "Hide Screenshots": {
+      "comment": "Toggle button collapsing inline screenshots on an App Store catalog row.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء لقطات الشاشة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Screenshots"
           }
         }
       }
@@ -5029,6 +6236,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host-only missing"
+          }
+        }
+      }
+    },
+    "How do guest containers isolate data?": {
+      "comment": "Starter prompt chip asking how Vela guest containers isolate app data and sign-ins.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تعزل حاويات الضيوف البيانات؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do guest containers isolate data?"
           }
         }
       }
@@ -5173,6 +6397,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import IPA"
+          }
+        }
+      }
+    },
+    "Import IPA from Files…": {
+      "comment": "Menu action to import an IPA archive from the Files app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد ملف IPA من الملفات…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import IPA from Files…"
+          }
+        }
+      }
+    },
+    "Import New Identity Anyway": {
+      "comment": "Confirmation button to proceed with importing a signing identity from a different team.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد الهوية الجديدة على أي حال"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import New Identity Anyway"
+          }
+        }
+      }
+    },
+    "Import Provisioning Profile (.mobileprovision)": {
+      "comment": "Button label to import and persist a .mobileprovision file.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد ملف التوفير (.mobileprovision)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Provisioning Profile (.mobileprovision)"
           }
         }
       }
@@ -5681,6 +6956,23 @@
         }
       }
     },
+    "Integrity Verification": {
+      "comment": "Section header for optional SHA-256 checksum pinning.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحقق من السلامة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Integrity Verification"
+          }
+        }
+      }
+    },
     "Interrupted": {
       "comment": "Status tag on an interrupted streaming help reply.",
       "extractionState": "manual",
@@ -5695,6 +6987,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interrupted"
+          }
+        }
+      }
+    },
+    "Invalid URL": {
+      "comment": "Attention status badge when typed URL syntax is invalid.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رابط غير صالح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid URL"
           }
         }
       }
@@ -5785,6 +7094,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kept conversation offline. No data left this device."
+          }
+        }
+      }
+    },
+    "Key Saved": {
+      "comment": "Status badge when a cloud AI provider API key is stored in host-only Keychain.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفتاح محفوظ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key Saved"
+          }
+        }
+      }
+    },
+    "Keychain Groups": {
+      "comment": "Detail row label showing count of authorized keychain-access-groups in the matched profile.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعات سلسلة المفاتيح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keychain Groups"
           }
         }
       }
@@ -6023,6 +7366,40 @@
         }
       }
     },
+    "Listening (on-device recognition unavailable for this language)…": {
+      "comment": "Honest status indicator when on-device speech recognition is unsupported for the active locale.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الاستماع (التعرّف على الجهاز غير متاح لهذه اللغة)…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening (on-device recognition unavailable for this language)…"
+          }
+        }
+      }
+    },
+    "Listening on device…": {
+      "comment": "Status indicator while private on-device speech recognition is active.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الاستماع على الجهاز…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening on device…"
+          }
+        }
+      }
+    },
     "Listing unavailable": {
       "comment": "Empty state title when a Store listing cannot be found.",
       "extractionState": "manual",
@@ -6059,6 +7436,23 @@
         }
       }
     },
+    "Locks Vela when sent to the background and requires authentication to reopen.": {
+      "comment": "Settings subtitle explaining App Lock behavior.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقفل Vela عند نقله إلى الخلفية ويتطلب المصادقة لإعادة فتحه."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locks Vela when sent to the background and requires authentication to reopen."
+          }
+        }
+      }
+    },
     "Low Power Mode": {
       "comment": "Detail row label in System Health diagnostics.",
       "extractionState": "manual",
@@ -6073,6 +7467,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Low Power Mode"
+          }
+        }
+      }
+    },
+    "Main CDHash": {
+      "comment": "Detail row label displaying the verified CodeDirectory hash of the main executable.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بصمة CDHash الرئيسية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main CDHash"
           }
         }
       }
@@ -6167,6 +7578,40 @@
         }
       }
     },
+    "Matched": {
+      "comment": "Status tag when a valid persisted provisioning profile matches the app bundle ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مطابق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matched"
+          }
+        }
+      }
+    },
+    "Matches Key": {
+      "comment": "Status tag when a provisioning profile authorizes a saved signing key.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطابق المفتاح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matches Key"
+          }
+        }
+      }
+    },
     "Matches Team ID": {
       "comment": "Positive audit tag confirming App ID prefix matches Team ID.",
       "extractionState": "manual",
@@ -6203,6 +7648,40 @@
         }
       }
     },
+    "Microphone input is unavailable right now.": {
+      "comment": "Error banner when AVAudioEngine input node reports an invalid audio format.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدخل الميكروفون غير متاح حالياً."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone input is unavailable right now."
+          }
+        }
+      }
+    },
+    "Microphone permission was denied. Enable Microphone access for Vela in Settings to use voice dictation.": {
+      "comment": "Error banner when user denies microphone access for Help voice dictation.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رفض إذن الميكروفون. فعّل الوصول إلى الميكروفون لتطبيق Vela في الإعدادات لاستخدام الإملاء الصوتي."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone permission was denied. Enable Microphone access for Vela in Settings to use voice dictation."
+          }
+        }
+      }
+    },
     "Minimum OS": {
       "comment": "Detail row label showing MinimumOSVersion.",
       "extractionState": "manual",
@@ -6235,6 +7714,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Missing / False"
+          }
+        }
+      }
+    },
+    "Model": {
+      "comment": "Detail row label for a cloud provider's model identifier.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
           }
         }
       }
@@ -6487,6 +7983,23 @@
         }
       }
     },
+    "New Team": {
+      "comment": "Detail row label showing the incoming signing identity's team ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفريق الجديد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Team"
+          }
+        }
+      }
+    },
     "New folder name": {
       "comment": "Text field placeholder for creating a Store source folder.",
       "extractionState": "manual",
@@ -6541,6 +8054,23 @@
         }
       }
     },
+    "Next Scheduled Alert": {
+      "comment": "Detail row label showing the next scheduled local expiry reminder fire date.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنبيه المجدول التالي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Scheduled Alert"
+          }
+        }
+      }
+    },
     "Next grouped reminder: %@": {
       "comment": "Preview of upcoming grouped expiry notification. Value is a formatted list of app names.",
       "extractionState": "manual",
@@ -6573,6 +8103,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No Active Work"
+          }
+        }
+      }
+    },
+    "No App Store catalog results in %@.": {
+      "comment": "Empty state when App Store catalog search returns no results for the active region.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد نتائج في كتالوج App Store لمنطقة %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No App Store catalog results in %@."
           }
         }
       }
@@ -6627,6 +8174,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "No HTTPS sources added yet. Add a compatible AltStore JSON feed to browse releases and version histories."
+          }
+        }
+      }
+    },
+    "No Matching Key": {
+      "comment": "Status tag when no saved signing key matches a provisioning profile.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد مفتاح مطابق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Key"
+          }
+        }
+      }
+    },
+    "No Matching Profile Saved": {
+      "comment": "Status banner title in Review Options when no saved profile matches the bundle ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد ملف توفير مطابق محفوظ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Profile Saved"
           }
         }
       }
@@ -6775,6 +8356,23 @@
         }
       }
     },
+    "No non-expired provisioning profile matches this bundle identifier yet. Import a .mobileprovision file in Signing Identities before signing.": {
+      "comment": "Status banner message in Review Options guiding user to import a matching profile.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد ملف توفير غير منتهي الصلاحية يطابق معرّف الحزمة هذا بعد. استورد ملف .mobileprovision من هويات التوقيع قبل التوقيع."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No non-expired provisioning profile matches this bundle identifier yet. Import a .mobileprovision file in Signing Identities before signing."
+          }
+        }
+      }
+    },
     "No other installed apps are tracked on this device.": {
       "comment": "Empty state in Managed Swap Candidates when only Vela is tracked.",
       "extractionState": "manual",
@@ -6789,6 +8387,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "No other installed apps are tracked on this device."
+          }
+        }
+      }
+    },
+    "No provisioning profiles imported yet. Import a .mobileprovision file matching your app bundle identifier and signing identity to enable signing.": {
+      "comment": "Empty description when no provisioning profiles are persisted.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم استيراد أي ملفات توفير بعد. استورد ملف .mobileprovision يطابق معرّف حزمة التطبيق وهوية التوقيع لتفعيل التوقيع."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No provisioning profiles imported yet. Import a .mobileprovision file matching your app bundle identifier and signing identity to enable signing."
           }
         }
       }
@@ -6847,6 +8462,23 @@
         }
       }
     },
+    "No upcoming managed app expirations to schedule.": {
+      "comment": "Note when notifications are enabled and permitted but no managed apps have upcoming expiry dates.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مواعيد انتهاء صلاحية قادمة لتطبيقات مُدارة لجدولتها."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No upcoming managed app expirations to schedule."
+          }
+        }
+      }
+    },
     "Nominal": {
       "comment": "Thermal state label for normal device temperature.",
       "extractionState": "manual",
@@ -6883,6 +8515,23 @@
         }
       }
     },
+    "Not Configured": {
+      "comment": "Status badge when a signing identity or cloud provider is not configured yet.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير مُعدّ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Configured"
+          }
+        }
+      }
+    },
     "Not refreshed": {
       "comment": "Status caption for a Store source that has never been refreshed.",
       "extractionState": "manual",
@@ -6915,6 +8564,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not signed in"
+          }
+        }
+      }
+    },
+    "Notifications Disabled": {
+      "comment": "Warning banner title when iOS notification permission is denied for expiry reminders.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات معطّلة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications Disabled"
           }
         }
       }
@@ -7099,6 +8765,23 @@
         }
       }
     },
+    "Only public HTTPS URLs are permitted. Plain HTTP, local hosts, private IP ranges, and embedded credentials are blocked.": {
+      "comment": "Security footer explaining HTTPS and SSRF rules for direct IPA downloads.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُسمح فقط بروابط HTTPS العامة. تُحظر روابط HTTP غير المشفّرة والمضيفات المحلية وعناوين IP الخاصة وبيانات الاعتماد المضمّنة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only public HTTPS URLs are permitted. Plain HTTP, local hosts, private IP ranges, and embedded credentials are blocked."
+          }
+        }
+      }
+    },
     "Only public HTTPS source URLs are accepted. Local, private-network, and plain HTTP links are blocked.": {
       "comment": "Footer explaining SSRF and HTTPS-only validation in Store Sources sheet.",
       "extractionState": "manual",
@@ -7207,6 +8890,57 @@
         }
       }
     },
+    "Open Link": {
+      "comment": "Button opening an external HTTPS link on a source news item.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح الرابط"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Link"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "comment": "Action button opening iOS Settings for Vela notifications.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح الإعدادات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Open Signing Identities": {
+      "comment": "Action button navigating to Signing Identities & Profiles to configure credentials.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح هويات التوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Signing Identities"
+          }
+        }
+      }
+    },
     "Open Vela to review skipped or unconfirmed renewals?": {
       "comment": "App Intents foreground continuation prompt when renewals require user review.",
       "extractionState": "manual",
@@ -7239,6 +8973,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open in App Store"
+          }
+        }
+      }
+    },
+    "Open in Browser": {
+      "comment": "Confirm action opening a validated external HTTPS news link in Safari.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح في المتصفح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Browser"
           }
         }
       }
@@ -7279,6 +9030,23 @@
         }
       }
     },
+    "Opens fullscreen screenshot viewer.": {
+      "comment": "VoiceOver hint for tapping a screenshot thumbnail.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح عارض لقطات الشاشة بملء الشاشة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens fullscreen screenshot viewer."
+          }
+        }
+      }
+    },
     "Opens outside Vela": {
       "comment": "Notice on App Store and TestFlight handoff cards.",
       "extractionState": "manual",
@@ -7297,6 +9065,23 @@
         }
       }
     },
+    "Opens the Activity queue.": {
+      "comment": "VoiceOver hint for tapping the floating Activity pill.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح قائمة انتظار النشاط."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the Activity queue."
+          }
+        }
+      }
+    },
     "Opt-In Cache Cleanup": {
       "comment": "Section header for user-initiated cache cleanup in Storage Management.",
       "extractionState": "manual",
@@ -7311,6 +9096,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opt-In Cache Cleanup"
+          }
+        }
+      }
+    },
+    "Opt-In Cloud Providers": {
+      "comment": "Settings section header listing supported opt-in cloud AI providers.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مزوّدو السحابة الاختياريون"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opt-In Cloud Providers"
+          }
+        }
+      }
+    },
+    "Optic ID": {
+      "comment": "Authentication method name for Optic ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optic ID"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optic ID"
+          }
+        }
+      }
+    },
+    "Optional 64-character SHA-256 hex digest": {
+      "comment": "Placeholder for optional SHA-256 digest pinning field.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بصمة SHA-256 سداسية عشرية من 64 حرفاً (اختياري)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional 64-character SHA-256 hex digest"
           }
         }
       }
@@ -7347,6 +9183,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Origin Changed"
+          }
+        }
+      }
+    },
+    "Original Package Icon": {
+      "comment": "Label shown in Review Options when using the app's original package icon.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيقونة الحزمة الأصلية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Package Icon"
           }
         }
       }
@@ -7405,6 +9258,23 @@
         }
       }
     },
+    "Output Digest": {
+      "comment": "Detail row label displaying the truncated SHA-256 digest of the signed IPA.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بصمة المخرجات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output Digest"
+          }
+        }
+      }
+    },
     "Owned": {
       "comment": "Store scope showing Apple Account ownership status and handoffs.",
       "extractionState": "manual",
@@ -7437,6 +9307,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Package Size"
+          }
+        }
+      }
+    },
+    "Package URL": {
+      "comment": "Section header and accessible label for entering a direct HTTPS IPA link.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رابط الحزمة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Package URL"
           }
         }
       }
@@ -7549,6 +9436,23 @@
         }
       }
     },
+    "Passcode Not Set": {
+      "comment": "Status label when no biometric or passcode lock is configured on the device.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز الدخول غير مُعدّ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passcode Not Set"
+          }
+        }
+      }
+    },
     "Password (leave blank if empty)": {
       "comment": "Secure field placeholder for optional PKCS#12 passphrase.",
       "extractionState": "manual",
@@ -7567,6 +9471,40 @@
         }
       }
     },
+    "Paste API key": {
+      "comment": "Placeholder text in the secure API key input field.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق مفتاح API"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste API key"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "comment": "Primary gesture-locked action pausing an active live download.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف مؤقت"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
     "Pause through %@": {
       "comment": "Menu action pausing update notices through a specific version. Value is the version string.",
       "extractionState": "manual",
@@ -7581,6 +9519,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pause through %@"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "comment": "Status tag label for a user-paused or interrupted download.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقف مؤقتاً"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
           }
         }
       }
@@ -7795,6 +9750,23 @@
         }
       }
     },
+    "Preview Unavailable": {
+      "comment": "Empty-state title when a screenshot image fails to load in fullscreen viewer.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعاينة غير متوفرة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview Unavailable"
+          }
+        }
+      }
+    },
     "Previous Source": {
       "comment": "Column heading in source origin change comparison card.",
       "extractionState": "manual",
@@ -7939,6 +9911,23 @@
         }
       }
     },
+    "Profile Needed": {
+      "comment": "Status tag when no matching provisioning profile is saved for the app bundle ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يلزم ملف توفير"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile Needed"
+          }
+        }
+      }
+    },
     "Profile Type": {
       "comment": "Detail row label for inspected provisioning profile kind.",
       "extractionState": "manual",
@@ -7993,6 +9982,23 @@
         }
       }
     },
+    "Protected Sign-In Groups": {
+      "comment": "Detail row label showing isolated Keychain credential group usage.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعات تسجيل الدخول المحمية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected Sign-In Groups"
+          }
+        }
+      }
+    },
     "Protected with AES-GCM encryption and PBKDF2-SHA256 key derivation. Keep your password safe; Vela cannot recover forgotten backup passwords.": {
       "comment": "Footer explaining backup cryptography and password responsibility.",
       "extractionState": "manual",
@@ -8011,6 +10017,40 @@
         }
       }
     },
+    "Provisioning Profile": {
+      "comment": "Detail row label for the matched provisioning profile in Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف التوفير"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provisioning Profile"
+          }
+        }
+      }
+    },
+    "Provisioning profile %@ saved. Installed app entitlements remain unchanged.": {
+      "comment": "Status banner after persisting a .mobileprovision profile. Placeholder is the profile name.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حفظ ملف التوفير %@. تبقى صلاحيات التطبيقات المثبّتة دون تغيير."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provisioning profile %@ saved. Installed app entitlements remain unchanged."
+          }
+        }
+      }
+    },
     "Provisioning profile parsed. Installed app entitlements remain unchanged.": {
       "comment": "Banner after inspecting a .mobileprovision file.",
       "extractionState": "manual",
@@ -8025,6 +10065,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Provisioning profile parsed. Installed app entitlements remain unchanged."
+          }
+        }
+      }
+    },
+    "Provisioning profile removed.": {
+      "comment": "Status banner confirming a saved provisioning profile was deleted.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إزالة ملف التوفير."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provisioning profile removed."
           }
         }
       }
@@ -8149,6 +10206,23 @@
         }
       }
     },
+    "Ready": {
+      "comment": "Status tag indicating the signing identity is verified and ready to sign.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready"
+          }
+        }
+      }
+    },
     "Ready to Export": {
       "comment": "Completion title for Sign & Export option.",
       "extractionState": "manual",
@@ -8181,6 +10255,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reasoning Effort"
+          }
+        }
+      }
+    },
+    "Reasoning…": {
+      "comment": "Subtle indicator shown while a cloud model is reasoning.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحليل…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reasoning…"
           }
         }
       }
@@ -8271,6 +10362,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recent History"
+          }
+        }
+      }
+    },
+    "Recent Source News": {
+      "comment": "Collapsible section heading for news published by subscribed AltStore sources.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحدث أخبار المصادر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent Source News"
           }
         }
       }
@@ -9049,6 +11157,40 @@
         }
       }
     },
+    "Remove API Key?": {
+      "comment": "Confirmation dialog title before removing a saved cloud AI API key.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة مفتاح API؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove API Key?"
+          }
+        }
+      }
+    },
+    "Remove Key": {
+      "comment": "Destructive button removing a saved cloud AI provider API key from Keychain.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة المفتاح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Key"
+          }
+        }
+      }
+    },
     "Remove Record": {
       "comment": "Storage action removing an entry from Vela Library without deleting files.",
       "extractionState": "manual",
@@ -9103,6 +11245,23 @@
         }
       }
     },
+    "Remove provisioning profile?": {
+      "comment": "Confirmation dialog title before deleting a saved provisioning profile.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد إزالة ملف التوفير؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove provisioning profile?"
+          }
+        }
+      }
+    },
     "Remove signing identity?": {
       "comment": "Confirmation dialog title before deleting a PKCS#12 signing identity.",
       "extractionState": "manual",
@@ -9135,6 +11294,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove source?"
+          }
+        }
+      }
+    },
+    "Removed API key for %@ from Keychain.": {
+      "comment": "Confirmation banner after removing a cloud provider API key from host-only Keychain.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إزالة مفتاح API لمزوّد %@ من سلسلة المفاتيح."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed API key for %@ from Keychain."
           }
         }
       }
@@ -9193,6 +11369,23 @@
         }
       }
     },
+    "Removes the saved API key for %@ from Vela's host-only Keychain.": {
+      "comment": "Confirmation dialog message before deleting a cloud AI provider API key.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يزيل مفتاح API المحفوظ لمزوّد %@ من سلسلة مفاتيح Vela المخصّصة للمضيف فقط."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes the saved API key for %@ from Vela's host-only Keychain."
+          }
+        }
+      }
+    },
     "Removing %@ clears its catalog from Store. Apps already in your Library remain untouched.": {
       "comment": "Confirmation dialog message when removing a Store source feed. Value is the source display name.",
       "extractionState": "manual",
@@ -9225,6 +11418,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Removing %@ deletes its private key from Vela's host-only Keychain vault. Already-installed apps are not uninstalled."
+          }
+        }
+      }
+    },
+    "Removing %@ deletes the saved .mobileprovision file from Vela. Already-installed apps are not affected.": {
+      "comment": "Confirmation message when deleting a persisted provisioning profile. Placeholder is the profile name.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة %@ تحذف ملف .mobileprovision المحفوظ من Vela. لا تتأثر التطبيقات المثبّتة مسبقاً."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removing %@ deletes the saved .mobileprovision file from Vela. Already-installed apps are not affected."
           }
         }
       }
@@ -9279,6 +11489,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Removing this record from Vela does not uninstall %@ from your Home Screen. Its active device slot remains occupied until removed from the device."
+          }
+        }
+      }
+    },
+    "Rename": {
+      "comment": "Primary alert action confirming a container rename.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة تسمية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
+          }
+        }
+      }
+    },
+    "Rename Container": {
+      "comment": "Menu action to rename a guest data container.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة تسمية الحاوية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename Container"
+          }
+        }
+      }
+    },
+    "Rename Data Container": {
+      "comment": "Alert title when renaming a guest app data container.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة تسمية حاوية البيانات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename Data Container"
+          }
+        }
+      }
+    },
+    "Rename Folder": {
+      "comment": "Menu item and alert title for renaming a Store source folder.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة تسمية المجلد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename Folder"
+          }
+        }
+      }
+    },
+    "Renamed container to %@.": {
+      "comment": "Feedback after renaming a guest data container.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إعادة تسمية الحاوية إلى %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renamed container to %@."
           }
         }
       }
@@ -9351,6 +11646,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repeated launches failed at %@. Automatic relaunch is paused to protect your data."
+          }
+        }
+      }
+    },
+    "Replace Key": {
+      "comment": "Button opening editor to replace an existing cloud AI API key.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استبدال المفتاح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace Key"
           }
         }
       }
@@ -9445,6 +11757,23 @@
         }
       }
     },
+    "Reset to Original Icon": {
+      "comment": "Destructive button clearing a custom app icon override.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة الأيقونة الأصلية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to Original Icon"
+          }
+        }
+      }
+    },
     "Reset to Package Defaults": {
       "comment": "Destructive button resetting all Review Options overrides.",
       "extractionState": "manual",
@@ -9459,6 +11788,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset to Package Defaults"
+          }
+        }
+      }
+    },
+    "Restart": {
+      "comment": "Primary gesture-locked action restarting a paused download when server resume data is unavailable.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة البدء"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart"
           }
         }
       }
@@ -9535,6 +11881,23 @@
         }
       }
     },
+    "Restore Incomplete": {
+      "comment": "Section header and banner title when backup restore finished partially and needs retry.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستعادة غير مكتملة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Incomplete"
+          }
+        }
+      }
+    },
     "Restore Metadata": {
       "comment": "Button committing previewed backup metadata into Library.",
       "extractionState": "manual",
@@ -9549,6 +11912,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restore Metadata"
+          }
+        }
+      }
+    },
+    "Restore finished with %lld item(s) needing retry. Already-restored apps were preserved.": {
+      "comment": "Attention banner when backup restore is partially incomplete.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتملت الاستعادة مع بقاء %lld عنصر بحاجة إلى إعادة المحاولة. تم الحفاظ على التطبيقات المستعادة مسبقاً."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore finished with %lld item(s) needing retry. Already-restored apps were preserved."
           }
         }
       }
@@ -9571,6 +11951,40 @@
         }
       }
     },
+    "Restored %lld app(s) and %lld container(s). %lld item(s) still need retry.": {
+      "comment": "Summary banner on incomplete restore.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة %lld تطبيق و%lld حاوية. لا يزال %lld عنصر بحاجة إلى إعادة المحاولة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored %lld app(s) and %lld container(s). %lld item(s) still need retry."
+          }
+        }
+      }
+    },
+    "Restored %lld app(s), %lld archive(s), and %lld container(s).": {
+      "comment": "Success banner after full backup hydration.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة %lld تطبيق و%lld أرشيف و%lld حاوية."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored %lld app(s), %lld archive(s), and %lld container(s)."
+          }
+        }
+      }
+    },
     "Restoring data": {
       "comment": "Inline progress text while restoring app data.",
       "extractionState": "manual",
@@ -9585,6 +11999,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restoring data"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "comment": "Primary gesture-locked action resuming a paused download with resume data.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استئناف"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
           }
         }
       }
@@ -9621,6 +12052,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retained Facts"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "comment": "Recovery button retrying an interrupted streaming reply.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة المحاولة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
           }
         }
       }
@@ -9853,6 +12301,23 @@
         }
       }
     },
+    "Review & Sign": {
+      "comment": "Primary gesture-locked action opening ImportReviewSheet for a completed downloaded IPA.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة وتوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review & Sign"
+          }
+        }
+      }
+    },
     "Review App": {
       "comment": "Navigation title for Import Review sheet.",
       "extractionState": "manual",
@@ -9885,6 +12350,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Review Options"
+          }
+        }
+      }
+    },
+    "Review Origin": {
+      "comment": "Button opening Domain Change Review for a cross-origin update candidate.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة المصدر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review Origin"
           }
         }
       }
@@ -10123,6 +12605,23 @@
         }
       }
     },
+    "SHA-256 pinned": {
+      "comment": "Positive status tag when a valid 64-char hex SHA-256 digest is entered.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تثبيت SHA-256"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHA-256 pinned"
+          }
+        }
+      }
+    },
     "Safe Recovery Active": {
       "comment": "Warning tag shown when a guest app entered crash-loop safe recovery.",
       "extractionState": "manual",
@@ -10173,6 +12672,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Same Device"
+          }
+        }
+      }
+    },
+    "Save": {
+      "comment": "Alert confirm button saving a renamed folder.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Save Signed IPA": {
+      "comment": "Primary button opening the system file exporter for the newly signed IPA.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ ملف IPA الموقّع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Signed IPA"
+          }
+        }
+      }
+    },
+    "Save an API key for %@ to stream from the cloud, or stay with Offline Diagnostics.": {
+      "comment": "Notice shown when selecting a cloud AI provider without a saved API key.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احفظ مفتاح API لمزوّد %@ للبث من السحابة، أو استمر مع التشخيص دون اتصال."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save an API key for %@ to stream from the cloud, or stay with Offline Diagnostics."
+          }
+        }
+      }
+    },
+    "Save to Keychain": {
+      "comment": "Primary button saving a cloud provider API key into Vela's host-only Keychain.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ في سلسلة المفاتيح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Keychain"
+          }
+        }
+      }
+    },
+    "Saved API key for %@ in Vela's host-only Keychain.": {
+      "comment": "Confirmation banner after saving a cloud provider API key to host-only Keychain.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حفظ مفتاح API لمزوّد %@ في سلسلة مفاتيح Vela المخصّصة للمضيف فقط."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved API key for %@ in Vela's host-only Keychain."
           }
         }
       }
@@ -10231,6 +12815,23 @@
         }
       }
     },
+    "Saved Provisioning Profiles": {
+      "comment": "Section header listing persisted .mobileprovision profiles.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملفات التوفير المحفوظة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved Provisioning Profiles"
+          }
+        }
+      }
+    },
     "Saved file": {
       "comment": "Copy kind label for a locally saved IPA.",
       "extractionState": "manual",
@@ -10263,6 +12864,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved file · Ready to sign"
+          }
+        }
+      }
+    },
+    "Scheduled Reminders": {
+      "comment": "Detail row label showing count of scheduled local expiry notification groups.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التذكيرات المجدولة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled Reminders"
+          }
+        }
+      }
+    },
+    "Screenshot %lld of %lld": {
+      "comment": "VoiceOver label and fullscreen viewer title — 1st is position, 2nd is total.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقطة الشاشة %lld من %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot %lld of %lld"
+          }
+        }
+      }
+    },
+    "Screenshots": {
+      "comment": "Section heading and toggle button for an app's preview screenshot gallery.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقطات الشاشة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshots"
           }
         }
       }
@@ -10353,6 +13005,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search settings"
+          }
+        }
+      }
+    },
+    "Searching App Store catalog…": {
+      "comment": "Loading indicator while fetching live App Store catalog search results.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ البحث في كتالوج App Store…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching App Store catalog…"
           }
         }
       }
@@ -10519,6 +13188,40 @@
         }
       }
     },
+    "Set up Face ID, Touch ID, or a device passcode in iOS Settings to enable App Lock.": {
+      "comment": "Settings subtitle when device authentication is unavailable.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قم بإعداد Face ID أو Touch ID أو رمز دخول الجهاز في إعدادات iOS لتفعيل قفل التطبيق."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up Face ID, Touch ID, or a device passcode in iOS Settings to enable App Lock."
+          }
+        }
+      }
+    },
+    "Share IPA": {
+      "comment": "ShareLink button sharing the newly signed IPA file.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة IPA"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share IPA"
+          }
+        }
+      }
+    },
     "Share Report": {
       "comment": "ShareLink button sharing the redacted support report.",
       "extractionState": "manual",
@@ -10533,6 +13236,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share Report"
+          }
+        }
+      }
+    },
+    "Show All Versions (%lld)": {
+      "comment": "Toggle button expanding the full version history list with total version count.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار جميع الإصدارات (%lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All Versions (%lld)"
+          }
+        }
+      }
+    },
+    "Show Fewer Versions": {
+      "comment": "Toggle button collapsing an expanded version history list.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار إصدارات أقل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Fewer Versions"
+          }
+        }
+      }
+    },
+    "Show Hidden Apps": {
+      "comment": "Settings button revealing hidden apps after authentication.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار التطبيقات المخفية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Hidden Apps"
           }
         }
       }
@@ -10609,6 +13363,40 @@
         }
       }
     },
+    "Signed IPA exported successfully. Your original IPA remains untouched.": {
+      "comment": "Job status note after system file exporter finishes saving the signed IPA.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تصدير ملف IPA الموقّع بنجاح. بقي ملف IPA الأصلي دون تغيير."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed IPA exported successfully. Your original IPA remains untouched."
+          }
+        }
+      }
+    },
+    "Signed IPA verified and ready to export. Your original IPA remains untouched.": {
+      "comment": "Job status note after real cryptographic signing succeeds.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التحقق من ملف IPA الموقّع وهو جاهز للتصدير. بقي ملف IPA الأصلي دون تغيير."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed IPA verified and ready to export. Your original IPA remains untouched."
+          }
+        }
+      }
+    },
     "Signed In": {
       "comment": "Status tag for an authenticated Store Apple Account.",
       "extractionState": "manual",
@@ -10659,6 +13447,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Signed Output"
+          }
+        }
+      }
+    },
+    "Signed Targets": {
+      "comment": "Detail row label displaying the count of signed Mach-O bundle targets.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأهداف الموقّعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed Targets"
           }
         }
       }
@@ -10783,6 +13588,40 @@
         }
       }
     },
+    "Signing Identity": {
+      "comment": "Detail row label for the active signing identity in Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هوية التوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing Identity"
+          }
+        }
+      }
+    },
+    "Signing Readiness": {
+      "comment": "Subheading in Import Review showing signing identity and profile status.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهزية التوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing Readiness"
+          }
+        }
+      }
+    },
     "Signing Team": {
       "comment": "Detail row label for the signing team identifier.",
       "extractionState": "manual",
@@ -10797,6 +13636,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Signing Team"
+          }
+        }
+      }
+    },
+    "Signing Team Change Review": {
+      "comment": "Warning banner title when importing a signing identity from a different team.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة تغيير فريق التوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing Team Change Review"
+          }
+        }
+      }
+    },
+    "Signing failed. Open Signing Identities to verify your certificate and provisioning profile, then try again.": {
+      "comment": "Fallback error note in Import Review when signing fails.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل التوقيع. افتح هويات التوقيع للتحقق من الشهادة وملف التوفير ثم أعد المحاولة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing failed. Open Signing Identities to verify your certificate and provisioning profile, then try again."
           }
         }
       }
@@ -11035,6 +13908,108 @@
         }
       }
     },
+    "Speech recognition is currently unavailable. Try again shortly or type your question instead.": {
+      "comment": "Error banner when SFSpeechRecognizer reports unavailable.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعرّف على الكلام غير متاح حالياً. حاول مجدداً بعد قليل أو اكتب سؤالك بدلاً من ذلك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition is currently unavailable. Try again shortly or type your question instead."
+          }
+        }
+      }
+    },
+    "Speech recognition is not supported for this language on this device.": {
+      "comment": "Error banner when SFSpeechRecognizer cannot be initialized for the current locale.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعرّف على الكلام غير مدعوم لهذه اللغة على هذا الجهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition is not supported for this language on this device."
+          }
+        }
+      }
+    },
+    "Speech recognition is restricted on this device.": {
+      "comment": "Error banner when Speech Recognition is restricted by device policy.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعرّف على الكلام مقيّد على هذا الجهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition is restricted on this device."
+          }
+        }
+      }
+    },
+    "Speech recognition is unavailable on this device.": {
+      "comment": "Fallback error banner for unknown speech authorization status.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعرّف على الكلام غير متاح على هذا الجهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition is unavailable on this device."
+          }
+        }
+      }
+    },
+    "Speech recognition permission was denied. Enable Speech Recognition for Vela in Settings to use voice dictation.": {
+      "comment": "Error banner when user denies speech recognition permission for Help voice dictation.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رفض إذن التعرّف على الكلام. فعّل التعرّف على الكلام لتطبيق Vela في الإعدادات لاستخدام الإملاء الصوتي."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition permission was denied. Enable Speech Recognition for Vela in Settings to use voice dictation."
+          }
+        }
+      }
+    },
+    "Speech recognition permission was not granted.": {
+      "comment": "Error banner when speech authorization remains undetermined.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُمنح إذن التعرّف على الكلام."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition permission was not granted."
+          }
+        }
+      }
+    },
     "Stage": {
       "comment": "Detail row label for diagnostic stage in Activity and Support Report.",
       "extractionState": "manual",
@@ -11229,6 +14204,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
+          }
+        }
+      }
+    },
+    "Stop Voice Dictation": {
+      "comment": "VoiceOver label to stop active microphone dictation in Help.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف الإملاء الصوتي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Voice Dictation"
           }
         }
       }
@@ -11445,6 +14437,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Streaming…"
+          }
+        }
+      }
+    },
+    "Suggested Questions": {
+      "comment": "Heading above starter prompt chips in an empty Help conversation.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسئلة مقترحة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested Questions"
           }
         }
       }
@@ -11949,6 +14958,108 @@
         }
       }
     },
+    "This news item links outside Vela to %@.": {
+      "comment": "Confirmation message before opening an external HTTPS link from source news.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يربط هذا الخبر خارج Vela بالموقع %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This news item links outside Vela to %@."
+          }
+        }
+      }
+    },
+    "This screenshot could not be loaded right now.": {
+      "comment": "Description when a screenshot image fails to load.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل لقطة الشاشة هذه حالياً."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This screenshot could not be loaded right now."
+          }
+        }
+      }
+    },
+    "Tokens: %lld in": {
+      "comment": "Compact token usage badge showing input tokens after a cloud reply.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرموز: %lld إدخال"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens: %lld in"
+          }
+        }
+      }
+    },
+    "Tokens: %lld in · %lld out": {
+      "comment": "Compact token usage badge after a cloud reply.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرموز: %lld إدخال · %lld إخراج"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens: %lld in · %lld out"
+          }
+        }
+      }
+    },
+    "Tokens: %lld out": {
+      "comment": "Compact token usage badge showing output tokens after a cloud reply.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرموز: %lld إخراج"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens: %lld out"
+          }
+        }
+      }
+    },
+    "Touch ID": {
+      "comment": "Authentication method name for Touch ID.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID"
+          }
+        }
+      }
+    },
     "Tracked Packages": {
       "comment": "Detail row label for total tracked IPA size in Storage Management.",
       "extractionState": "manual",
@@ -12075,6 +15186,74 @@
         }
       }
     },
+    "Unable to activate the microphone for voice dictation.": {
+      "comment": "Error banner when AVAudioSession activation fails.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تنشيط الميكروفون للإملاء الصوتي."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to activate the microphone for voice dictation."
+          }
+        }
+      }
+    },
+    "Unable to remove API key for %@ from Keychain.": {
+      "comment": "Error banner when removing a cloud provider API key from Keychain fails.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت إزالة مفتاح API لمزوّد %@ من سلسلة المفاتيح."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to remove API key for %@ from Keychain."
+          }
+        }
+      }
+    },
+    "Unable to save API key for %@ in Keychain.": {
+      "comment": "Error banner when saving a cloud provider API key to Keychain fails.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حفظ مفتاح API لمزوّد %@ في سلسلة المفاتيح."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to save API key for %@ in Keychain."
+          }
+        }
+      }
+    },
+    "Unable to start audio capture for voice dictation.": {
+      "comment": "Error banner when AVAudioEngine fails to start.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر بدء التقاط الصوت للإملاء الصوتي."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to start audio capture for voice dictation."
+          }
+        }
+      }
+    },
     "Unavailable External Folders": {
       "comment": "Detail row label counting unreachable linked folders during storage inspection.",
       "extractionState": "manual",
@@ -12107,6 +15286,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unconfirmed"
+          }
+        }
+      }
+    },
+    "Unhide": {
+      "comment": "Swipe action to make a hidden app visible again.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unhide"
+          }
+        }
+      }
+    },
+    "Unhide App": {
+      "comment": "Detail menu action restoring a hidden app to Library, Shortcuts, and Spotlight.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار التطبيق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unhide App"
           }
         }
       }
@@ -12165,6 +15378,40 @@
         }
       }
     },
+    "Unlock": {
+      "comment": "Primary button to authenticate and unlock Vela.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح القفل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        }
+      }
+    },
+    "Unlock Vela to access your library, signing identities, and app data.": {
+      "comment": "System biometric authentication prompt reason for unlocking Vela.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح قفل Vela للوصول إلى مكتبتك وهويات التوقيع وبيانات التطبيقات."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Vela to access your library, signing identities, and app data."
+          }
+        }
+      }
+    },
     "Untrusted Chain": {
       "comment": "Certificate trust badge when chain verification failed.",
       "extractionState": "manual",
@@ -12219,6 +15466,23 @@
         }
       }
     },
+    "Update": {
+      "comment": "One-tap update download button in Store Updates scope.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديث"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update"
+          }
+        }
+      }
+    },
     "Update available · %@": {
       "comment": "Subtitle on Library row when a newer compatible update exists. Value is the version string.",
       "extractionState": "manual",
@@ -12269,6 +15533,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Updates"
+          }
+        }
+      }
+    },
+    "Use Offline Diagnostics": {
+      "comment": "Recovery button falling back to verified offline diagnostics after a stream failure.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام التشخيص دون اتصال"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Offline Diagnostics"
           }
         }
       }
@@ -12435,6 +15716,23 @@
         }
       }
     },
+    "Vela could not read the selected image as a PNG icon.": {
+      "comment": "Inline validation error when a selected image cannot be decoded to a PNG icon.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على Vela قراءة الصورة المحددة كأيقونة PNG."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vela could not read the selected image as a PNG icon."
+          }
+        }
+      }
+    },
     "Vela could not save a local copy of this package. Your original IPA was not modified.": {
       "comment": "Error note when copying a staged IPA into Vela storage fails.",
       "extractionState": "manual",
@@ -12467,6 +15765,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vela has not changed any app, credential, or data container yet. Review the source and destination before continuing."
+          }
+        }
+      }
+    },
+    "Vela is Locked": {
+      "comment": "Title shown on the biometric privacy lock overlay.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيق Vela مقفل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vela is Locked"
           }
         }
       }
@@ -12789,6 +16104,57 @@
         }
       }
     },
+    "Voice Dictation": {
+      "comment": "VoiceOver label to start microphone dictation in Help.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإملاء الصوتي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice Dictation"
+          }
+        }
+      }
+    },
+    "Voice dictation is unavailable on this platform.": {
+      "comment": "Error message shown when Speech/AVFAudio dictation is not available on the current platform.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإملاء الصوتي غير متاح على هذه المنصة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice dictation is unavailable on this platform."
+          }
+        }
+      }
+    },
+    "Voice dictation stopped: %@": {
+      "comment": "Error banner when speech recognition stops due to an error.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقّف الإملاء الصوتي: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice dictation stopped: %@"
+          }
+        }
+      }
+    },
     "Waiting behind %lld app(s)": {
       "comment": "Queue position label in App Detail when job waits behind other apps.",
       "extractionState": "manual",
@@ -13031,6 +16397,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "When a followed source publishes a newer compatible release, it appears here."
+          }
+        }
+      }
+    },
+    "When provided, Vela verifies the downloaded file against this SHA-256 digest before opening signing review.": {
+      "comment": "Footer explaining streaming SHA-256 verification before Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند إدخالها، يتحقق Vela من الملف المنزّل مقابل بصمة SHA-256 هذه قبل فتح مراجعة التوقيع."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When provided, Vela verifies the downloaded file against this SHA-256 digest before opening signing review."
+          }
+        }
+      }
+    },
+    "Why can't this app be signed?": {
+      "comment": "Starter prompt chip asking why the attached app cannot be signed.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لماذا لا يمكن توقيع هذا التطبيق؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why can't this app be signed?"
           }
         }
       }

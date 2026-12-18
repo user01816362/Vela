@@ -242,3 +242,25 @@ public struct SigningPipelineRequest: Sendable, Codable, Hashable {
         self.now = now
     }
 }
+
+/// Request wrapper for single-unpack real archive signing via `PureSwiftCodeSigner`,
+/// combining a `SigningPipelineRequest` (including P6 plan & cache metadata) with the
+/// in-memory `LoadedSigningCredential` and verbatim `.mobileprovision` payloads.
+public struct ArchiveSigningRequest: Sendable {
+    public let pipelineRequest: SigningPipelineRequest
+    public let credential: LoadedSigningCredential?
+    public let rawProfilesByBundleID: [String: Data]
+    public let customIconPNGData: Data?
+
+    public init(
+        pipelineRequest: SigningPipelineRequest,
+        credential: LoadedSigningCredential?,
+        rawProfilesByBundleID: [String: Data],
+        customIconPNGData: Data? = nil
+    ) {
+        self.pipelineRequest = pipelineRequest
+        self.credential = credential
+        self.rawProfilesByBundleID = rawProfilesByBundleID
+        self.customIconPNGData = customIconPNGData
+    }
+}

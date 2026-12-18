@@ -41,7 +41,9 @@ public final class VelaAppCoordinator {
     public let capacityPlanner: CapacityPlanner
     public let swapPlanner = ManagedSwapPlanner()
     public let refreshScheduler = RefreshScheduler()
-    public let backupEngine = EncryptedBackupEngine()
+    public let backupEngine: EncryptedBackupEngine
+    public let biometricLock = AppBiometricLockController()
+    public let notificationService = ExpiryReminderNotificationService()
     public let storeAccounts = StoreAccountManager()
     public let catalogEngine: SourceCatalogEngine
     public let transferQueue: TransferQueueEngine
@@ -76,8 +78,9 @@ public final class VelaAppCoordinator {
             accessGroup: vault.resolvedAccessGroup(for: .hostOnly)
         )
         self.capacityPlanner = CapacityPlanner(store: atomicStore)
+        self.backupEngine = EncryptedBackupEngine(fileStore: atomicStore)
         self.catalogEngine = SourceCatalogEngine(
-            fetcher: URLSessionSourceFeedFetcher(),
+            fetcher: HTTPSValidatedFeedFetcher(),
             fileStore: atomicStore
         )
         self.transferQueue = TransferQueueEngine(
@@ -93,7 +96,10 @@ public final class VelaAppCoordinator {
                 baseBundleIdentifier: keychainScope.baseBundleID
             )
         )
-        self.guestLauncher = GuestLaunchCoordinator(containerStore: self.guestContainers)
+        self.guestLauncher = GuestLaunchCoordinator(
+            containerStore: self.guestContainers,
+            crashTracker: GuestCrashTracker(fileStore: atomicStore)
+        )
         self.guestVersions = GuestVersionManager(fileStore: atomicStore)
 
         if let raw = UserDefaults.standard.string(forKey: appearanceKey),
@@ -107,12 +113,14 @@ public final class VelaAppCoordinator {
         await versionDecisions.loadPersisted()
         await guestContainers.loadPersisted()
         await guestVersions.loadPersisted()
+        await guestLauncher.crashTracker.loadPersisted()
         await healthGuard.loadPersistedSentinel()
         _ = await healthGuard.recordSessionStart()
         await healthGuard.startCollectingMetricDiagnostics()
         try? await identityStore.loadPersistedIndex()
         await capacityPlanner.loadPersistedReservations()
         _ = try? await transferQueue.restoreJournal()
+        await hydrateRestoredTransfers()
 
         let auditResult = await Task.detached(priority: .utility) {
             VelaBundleAuditHelper.performLiveSelfAudit()
@@ -124,17 +132,22 @@ public final class VelaAppCoordinator {
 
         await syncPersistedGuestContainersIntoLibrary()
         await syncCatalogStateIntoStore()
+        _ = await loadStoredProvisioningProfiles()
 
         signingIdentities = await identityStore.listIdentities()
-        backupSnapshots = await backupEngine.listSnapshots()
-        activity.capacitySummary = await capacityPlanner.currentSummary()
+        backupSnapshots = (try? await backupEngine.loadPersistedSnapshots()) ?? (await backupEngine.listSnapshots())
+        _ = await capacityPlanner.reconcileAfterRestart(activeJobIDs: Set(activity.activeJobs.map(\.id)))
+        await syncObservedCapacityState()
+        await recomputeSourceUpdates()
+        await refreshUnlinkedDataCandidates()
         activity.transfers = await transferQueue.allTransfers()
         store.accounts = await storeAccounts.allAccounts()
         store.activePurchasingAccountID = await storeAccounts.activePurchasingAccount()?.id
         store.browsingRegionCode = await storeAccounts.contextBinding().browsingRegionCode
         store.updateAvailableScopes(hasUpdates: !library.updateAvailableAppIDs.isEmpty)
         await providerRouter.setActiveAccount(store.activePurchasingAccountID)
-        help.availableProviders = await providerRouter.availableProviders()
+        _ = await syncAssistantProviders(using: makeCloudAPIKeyStore())
+        _ = await syncExpiryReminderNotifications(service: notificationService)
 
         VelaIntentStore.shared.updateRecords(library.records)
         VelaIntentStore.shared.setRefreshHandler { [weak self] targetAppID in
@@ -171,6 +184,10 @@ public final class VelaAppCoordinator {
                     lostCapabilityIfRemoved: "Disables this app extension if removed before signing."
                 )
             }
+            let matchedProfile = await matchingProvisioningProfile(
+                forBundleID: report.bundleIdentifier,
+                identity: signingIdentities.first
+            )
             let context = SigningAssessmentContext(
                 appName: report.displayName,
                 targetBundleID: report.bundleIdentifier,
@@ -178,6 +195,7 @@ public final class VelaAppCoordinator {
                 hostSnapshot: hostLayerSnapshot,
                 extensionSnapshot: extensionLayerSnapshot,
                 importedIdentity: signingIdentities.first,
+                targetProfile: matchedProfile?.info,
                 remainingKnownSlots: activity.capacitySummary.remainingKnownSlots,
                 availableAppIDs: activity.capacitySummary.appIDQuota.availableCount,
                 extensionCosts: extensionItems,
@@ -226,10 +244,11 @@ public final class VelaAppCoordinator {
     ) {
         let app = appID.flatMap { library.record(id: $0) }
         let job = jobID.flatMap { activity.job(id: $0) }
+        let liveReadiness = evaluateCurrentSigningReadiness(for: app, job: job)
         let input = HelpDiagnosticInput(
             app: app,
             job: job,
-            readinessReport: nil,
+            readinessReport: liveReadiness,
             capacity: activity.capacitySummary,
             activeAccountID: store.activePurchasingAccountID,
             activeTeamID: signingIdentities.first?.teamID,
@@ -244,6 +263,17 @@ public final class VelaAppCoordinator {
         help.deterministicAnswer = answer
         help.currentContextFingerprint = answer.contextFingerprint
         router.presentHelp(anchorAppID: appID, anchorJobID: jobID, preferInspector: preferInspector)
+
+        Task {
+            let policy = await redactionPolicy(using: makeCloudAPIKeyStore())
+            let enriched = await makeLiveHelpDiagnosticInput(
+                for: HelpContext(appID: appID, jobID: jobID),
+                redactionPolicy: policy
+            )
+            let updated = diagnosticsEngine.diagnose(enriched)
+            help.deterministicAnswer = updated
+            help.currentContextFingerprint = updated.contextFingerprint
+        }
     }
 
     public func buildSupportReport(for jobID: UUID?) {
@@ -260,71 +290,11 @@ public final class VelaAppCoordinator {
             rawDiagnosticNotes: job?.errorSummary ?? activity.lastError?.userSummary
         )
         lastSupportReport = SupportReportBuilder.build(from: input, for: .supportExport)
-        router.activeSheet = .supportReport(jobID: jobID)
-    }
-
-    private func queueRefreshBatchFromIntent(targetAppID: UUID?) async -> RefreshBatchResult {
-        let visibleInstalled = library.records.filter { record in
-            !record.isHidden && record.copyKind == .installedOnDevice
-                && (targetAppID == nil || record.id == targetAppID)
-        }
-        let candidates = visibleInstalled.map { record in
-            RefreshCandidate(
-                appRecord: record,
-                certificateExpiry: record.isHostApp ? hostEntitlementAudit?.certificateExpiry : nil,
-                profileExpiry: record.effectiveExpiryDate,
-                isManagedByVela: true,
-                runningState: .notRunning,
-                hasVerifiedSelfRefreshRoute: false
-            )
-        }
-        let plan = refreshScheduler.buildPlan(candidates: candidates)
-        let now = Date()
-        let results = plan.orderedExecutionQueue.map { entry in
-            RefreshItemResult(
-                appID: entry.appID,
-                bundleIdentifier: entry.bundleIdentifier,
-                displayName: entry.displayName,
-                isHostApp: entry.isHostApp,
-                state: .queued,
-                priorExpiryDate: entry.effectiveExpiryDate,
-                observedExpiryDate: nil,
-                attemptedAt: now
-            )
-        }
-        let batch = refreshScheduler.buildBatchResult(
-            results: results,
-            attemptedAt: now,
-            persistedReceiptBeforeHostClose: plan.orderedExecutionQueue.contains(where: \.isHostApp)
-        )
-        lastRefreshBatchResult = batch
-        refreshLibraryBanner()
-        return batch
-    }
-
-    private func syncPersistedGuestContainersIntoLibrary() async {
-        let all = await guestContainers.allContainers()
-        let grouped = Dictionary(grouping: all, by: \.appID)
-        library.containersByAppID = grouped
-        for (appID, containers) in grouped {
-            let active = await guestContainers.activeSelection(for: appID)
-                ?? containers.first(where: \.isDefault)
-                ?? containers.first
-            if let active {
-                library.activeContainerNameByAppID[appID] = active.name
-            }
-        }
+        router.presentSheet(.supportReport(jobID: jobID), preservingCurrent: true)
     }
 
     public func persistCatalogIndex() async {
         await VelaCatalogPersistenceHelper.save(from: catalogEngine, to: fileStore)
-    }
-
-    private func syncCatalogStateIntoStore() async {
-        let restored = await VelaCatalogPersistenceHelper.restore(into: catalogEngine, from: fileStore)
-        store.registeredSources = restored.sources
-        store.sourceFolders = restored.folders
-        store.feedsBySourceID = restored.feeds
     }
 
     private func persistAppearanceMode() {

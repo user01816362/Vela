@@ -93,7 +93,7 @@ enum DiagnosticsScenarioEvaluators: Sendable {
                     HelpNavigationAction(
                         id: "open-diagnostics-settings",
                         title: "Open Diagnostics",
-                        target: .settings(section: "diagnostics")
+                        target: .settings(section: "privacyAndDiagnostics")
                     ),
                 ],
                 category: .developerModeDisabled,

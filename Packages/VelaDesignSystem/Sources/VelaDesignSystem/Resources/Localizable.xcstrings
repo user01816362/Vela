@@ -120,6 +120,23 @@
         }
       }
     },
+    "OLED Black" : {
+      "comment" : "Appearance mode option forcing true-black OLED dark appearance.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أسود OLED"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OLED Black"
+          }
+        }
+      }
+    },
     "System" : {
       "comment" : "Appearance mode option matching the device system appearance.",
       "localizations" : {

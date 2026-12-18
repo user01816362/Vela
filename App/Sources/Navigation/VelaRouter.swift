@@ -29,6 +29,8 @@ public enum VelaSheetDestination: Sendable, Hashable, Identifiable {
     case reviewOptions(appID: UUID)
     case supportReport(jobID: UUID?)
     case deepLinkPreview(DeepLinkRequest)
+    case httpsImport
+    case cloudProviders
 
     public var id: String {
         switch self {
@@ -52,6 +54,10 @@ public enum VelaSheetDestination: Sendable, Hashable, Identifiable {
             return "supportReport:\(jobID?.uuidString ?? "general")"
         case .deepLinkPreview(let request):
             return "deepLink:\(request.rawURL.absoluteString)"
+        case .httpsImport:
+            return "httpsImport"
+        case .cloudProviders:
+            return "cloudProviders"
         }
     }
 }
@@ -81,8 +87,29 @@ public final class VelaRouter {
     public var helpAnchorAppID: UUID?
     public var helpAnchorJobID: UUID?
     public var removedTaskBannerMessage: String?
+    private var previousSheetStack: [VelaSheetDestination] = []
+    private var isReplacingSheetProgrammatically: Bool = false
 
     public init() {}
+
+    public func presentSheet(_ destination: VelaSheetDestination, preservingCurrent: Bool = false) {
+        if preservingCurrent, let current = activeSheet, current.id != destination.id {
+            if previousSheetStack.last?.id != current.id {
+                previousSheetStack.append(current)
+            }
+            isReplacingSheetProgrammatically = true
+        } else if !preservingCurrent {
+            previousSheetStack.removeAll()
+        }
+        activeSheet = destination
+        isReplacingSheetProgrammatically = false
+    }
+
+    public func handleSheetDismissed() {
+        guard !isReplacingSheetProgrammatically else { return }
+        guard activeSheet == nil, let restored = previousSheetStack.popLast() else { return }
+        activeSheet = restored
+    }
 
     public func open(_ target: VelaRouteTarget, preferInspector: Bool = false) {
         removedTaskBannerMessage = nil
@@ -94,6 +121,7 @@ public final class VelaRouter {
             if libraryPath.last != subject {
                 libraryPath.append(subject)
             }
+            previousSheetStack.removeAll()
             activeSheet = nil
 
         case .storeListing(let sourceID, let bundleIdentifier):
@@ -103,26 +131,27 @@ public final class VelaRouter {
             if storePath.last != subject {
                 storePath.append(subject)
             }
+            previousSheetStack.removeAll()
             activeSheet = nil
 
         case .job(let jobID, _):
-            activeSheet = .activity(selectedJobID: jobID)
+            presentSheet(.activity(selectedJobID: jobID), preservingCurrent: false)
 
         case .importReview(let stagingID):
-            activeSheet = .importReview(stagingID: stagingID)
+            presentSheet(.importReview(stagingID: stagingID), preservingCurrent: false)
 
         case .signingIdentity:
-            activeSheet = .accountAndSettings(initialSection: .signingIdentities)
+            presentSheet(.accountAndSettings(initialSection: .signingIdentities), preservingCurrent: activeSheet != nil)
 
         case .fullCapacity(let jobID):
-            activeSheet = .fullCapacity(forJobID: jobID)
+            presentSheet(.fullCapacity(forJobID: jobID), preservingCurrent: activeSheet != nil)
 
         case .contextualHelp(let appID, let jobID):
             presentHelp(anchorAppID: appID, anchorJobID: jobID, preferInspector: preferInspector)
 
         case .settings(let sectionRaw):
             let section = sectionRaw.flatMap(SettingsSectionKind.init(rawValue:))
-            activeSheet = .accountAndSettings(initialSection: section)
+            presentSheet(.accountAndSettings(initialSection: section), preservingCurrent: activeSheet != nil)
         }
     }
 
@@ -130,10 +159,14 @@ public final class VelaRouter {
         helpAnchorAppID = anchorAppID
         helpAnchorJobID = anchorJobID
         if preferInspector {
+            previousSheetStack.removeAll()
             activeSheet = nil
             isHelpInspectorPresented = true
         } else {
-            activeSheet = .contextualHelp(anchorAppID: anchorAppID, anchorJobID: anchorJobID)
+            presentSheet(
+                .contextualHelp(anchorAppID: anchorAppID, anchorJobID: anchorJobID),
+                preservingCurrent: activeSheet != nil
+            )
         }
     }
 
@@ -160,10 +193,11 @@ public final class VelaRouter {
 
     public func handleIncomingURL(_ url: URL) {
         guard let request = try? VelaURLRouter.parse(url) else {
+            removedTaskBannerMessage = "Vela could not open this link because its format or destination is unsupported."
             return
         }
         if request.requiresUserConfirmation {
-            activeSheet = .deepLinkPreview(request)
+            presentSheet(.deepLinkPreview(request), preservingCurrent: false)
         } else {
             open(request.target)
         }

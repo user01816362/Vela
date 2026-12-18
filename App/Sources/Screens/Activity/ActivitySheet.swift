@@ -2,11 +2,12 @@ import SwiftUI
 import VelaCore
 import VelaDesignSystem
 
-/// Activity sheet displaying active, waiting, and recent jobs with an explicit Hide vs Cancel
-/// boundary, Check Status reconciliation, Retry Restore recovery, and contextual Help handoff.
+/// Activity sheet displaying active, paused, waiting, and recent jobs with an explicit Hide vs Cancel
+/// boundary, live download Pause/Resume/Review & Sign, Clear Finished, and contextual Help handoff.
 public struct ActivitySheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -24,6 +25,7 @@ public struct ActivitySheet: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -84,15 +86,21 @@ public struct ActivitySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Hide") {
-                        dismiss()
-                    }
-                    .accessibilityHint(
-                        Text(
-                            "Closes the Activity sheet while active work continues in the background.",
-                            comment: "VoiceOver hint clarifying that Hide does not cancel active jobs."
+                    Button("Hide") { dismiss() }
+                        .accessibilityHint(
+                            Text(
+                                "Closes the Activity sheet while active work continues in the background.",
+                                comment: "VoiceOver hint clarifying that Hide does not cancel active jobs."
+                            )
                         )
-                    )
+                }
+
+                if !coordinator.activity.completedOrHistoricalJobs.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Clear Finished") {
+                            coordinator.clearFinishedActivityJobs()
+                        }
+                    }
                 }
             }
         }
@@ -123,9 +131,28 @@ public struct ActivitySheet: View {
                 .accessibilityAddTraits(.isHeader)
 
             ForEach(jobs) { job in
+                let transferID = coordinator.store.activeTransferIDByJobID[job.id]
+                let transfer = coordinator.activity.transfers.first { $0.id == (transferID ?? job.id) }
+                let isManagedTransfer = transferID != nil || transfer != nil
+                let isPaused = coordinator.store.pausedJobIDs.contains(job.id)
+                let hasDownloadedFile = coordinator.store.downloadedFileURLByJobID[job.id] != nil
+
                 ActivityJobRow(
                     job: job,
                     isHighlighted: highlightedJobID == job.id,
+                    isPausedDownload: isPaused,
+                    hasServerResumeData: transfer?.hasServerResumeData ?? false,
+                    canPauseDownload: isManagedTransfer,
+                    hasDownloadedPackageForReview: hasDownloadedFile,
+                    onPause: {
+                        Task { await coordinator.pauseDownload(jobID: job.id) }
+                    },
+                    onResume: {
+                        Task { await coordinator.resumeDownload(jobID: job.id) }
+                    },
+                    onReviewAndSign: {
+                        Task { await coordinator.reviewDownloadedPackage(jobID: job.id) }
+                    },
                     onCancel: {
                         Task { await cancelJob(job) }
                     },
@@ -169,9 +196,13 @@ public struct ActivitySheet: View {
             )
             return
         }
+        if coordinator.store.activeTransferIDByJobID[job.id] != nil {
+            await coordinator.cancelDownload(jobID: job.id)
+            return
+        }
         let cancelled = job.transitioning(to: .cancelled)
         coordinator.activity.upsertJob(cancelled)
-        await coordinator.capacityPlanner.releaseReservation(for: job.id)
+        _ = await coordinator.capacityPlanner.releaseReservation(for: job.id)
         coordinator.activity.capacitySummary = await coordinator.capacityPlanner.currentSummary()
         _ = try? await coordinator.transferQueue.cancelTransfer(job.id)
         coordinator.refreshLibraryBanner()

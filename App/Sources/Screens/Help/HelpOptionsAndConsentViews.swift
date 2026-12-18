@@ -7,10 +7,12 @@ import VelaDesignSystem
 struct HelpProviderPrivacyMenu: View {
     let providers: [AssistantProviderDescriptor]
     let selectedProvider: AssistantProviderDescriptor
+    let configuredCloudProviderIDs: Set<String>
     let selectedEffort: ReasoningEffortLevel
     let redactedTranscriptMarkdown: String
     let onSelectProvider: @MainActor (AssistantProviderDescriptor) -> Void
     let onSelectEffort: @MainActor (ReasoningEffortLevel) -> Void
+    let onOpenCloudSettings: @MainActor () -> Void
     let onStartFresh: @MainActor () -> Void
 
     var body: some View {
@@ -20,15 +22,16 @@ struct HelpProviderPrivacyMenu: View {
                     Button {
                         onSelectProvider(provider)
                     } label: {
-                        if provider.id == selectedProvider.id {
-                            Label(
-                                "\(provider.displayName) · \(provider.executionLocation.displayLabel)",
-                                systemImage: "checkmark"
-                            )
-                        } else {
-                            Text(verbatim: "\(provider.displayName) · \(provider.executionLocation.displayLabel)")
-                        }
+                        providerMenuLabel(for: provider)
                     }
+                }
+            }
+
+            Section("Cloud Setup") {
+                Button {
+                    onOpenCloudSettings()
+                } label: {
+                    Label("Cloud Providers & API Keys…", systemImage: "key.icloud")
                 }
             }
 
@@ -74,6 +77,39 @@ struct HelpProviderPrivacyMenu: View {
                 comment: "VoiceOver hint for the Help model and privacy options menu."
             )
         )
+    }
+
+    @ViewBuilder
+    private func providerMenuLabel(for provider: AssistantProviderDescriptor) -> some View {
+        let needsKey = provider.executionLocation.isCloud && !configuredCloudProviderIDs.contains(provider.id)
+        if provider.id == selectedProvider.id {
+            Label {
+                providerTitleText(for: provider, needsKey: needsKey)
+            } icon: {
+                Image(systemName: "checkmark")
+            }
+        } else if needsKey {
+            Label {
+                providerTitleText(for: provider, needsKey: true)
+            } icon: {
+                Image(systemName: "key")
+            }
+        } else {
+            providerTitleText(for: provider, needsKey: false)
+        }
+    }
+
+    private func providerTitleText(
+        for provider: AssistantProviderDescriptor,
+        needsKey: Bool
+    ) -> Text {
+        if needsKey {
+            return Text(
+                "\(provider.displayName) · API Key Needed",
+                comment: "Provider picker row indicating an opt-in cloud provider requires a saved API key."
+            )
+        }
+        return Text(verbatim: "\(provider.displayName) · \(provider.executionLocation.displayLabel)")
     }
 }
 

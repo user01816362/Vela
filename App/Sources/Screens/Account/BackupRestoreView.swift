@@ -4,9 +4,10 @@ import VelaCore
 import VelaDesignSystem
 import VelaSigning
 
-/// Encrypted local backup & staged restore preview screen using `EncryptedBackupEngine`.
-/// Previews per-app recoverability, excludes credentials & pairing by default, and keeps
-/// original archives and app data untouched on wrong password or unsupported format.
+/// Encrypted local backup & staged restore screen using `EncryptedBackupEngine` and
+/// `BackupRestoreHydrator`. Packages verified IPAs + on-device guest containers on export,
+/// hydrates archives, icons, accent colors, and containers on restore, and tracks partial
+/// `.restoreIncomplete` recovery without corrupting already-restored items.
 public struct BackupRestoreView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
@@ -24,6 +25,9 @@ public struct BackupRestoreView: View {
     @State private var isImportPasswordPromptPresented: Bool = false
     @State private var stagedRestorePreview: BackupRestorePreview? = nil
     @State private var stagedRestoreBundle: BackupPayloadBundle? = nil
+    @State private var incompleteRestoreBundle: BackupPayloadBundle? = nil
+    @State private var incompleteRestoreOutcome: BackupHydrationOutcome? = nil
+    @State private var incompleteRestoreJobID: UUID? = nil
     @State private var feedback: BackupFeedbackBanner? = nil
 
     public let coordinator: VelaAppCoordinator
@@ -38,15 +42,13 @@ public struct BackupRestoreView: View {
 
     private var backupPreviewItems: [BackupAppPreviewItem] {
         let visibleApps = coordinator.library.records.filter { !$0.isHidden }
-        return coordinator.backupEngine.previewBackup(
-            for: visibleApps,
-            availablePackageDigests: availableArchiveDigests
-        )
+        return coordinator.backupEngine.previewBackup(for: visibleApps, availablePackageDigests: availableArchiveDigests)
     }
 
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: coordinator.appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -64,41 +66,51 @@ public struct BackupRestoreView: View {
             }
 
             if let feedback {
-                Section {
-                    Group {
-                        switch feedback.message {
-                        case .localized(let resource):
-                            VelaStatusBanner(resource, tone: feedback.tone)
-                        case .verbatim(let text):
-                            VelaStatusBanner(verbatim: text, tone: feedback.tone)
-                        }
-                    }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowBackground(Color.clear)
-                }
+                BackupFeedbackSection(feedback: feedback)
             }
 
-            if let preview = stagedRestorePreview {
-                BackupStagedRestoreSection(
-                    preview: preview,
+            if let outcome = incompleteRestoreOutcome, let bundle = incompleteRestoreBundle {
+                let failedIDs = Set(outcome.failedAppIDs)
+                let failedApps = bundle.manifest.apps.filter { failedIDs.contains($0.appID) }
+                BackupIncompleteRestoreSection(
+                    outcome: outcome,
+                    failedApps: failedApps,
                     palette: palette,
-                    onDiscard: {
-                        stagedRestorePreview = nil
-                        stagedRestoreBundle = nil
-                    },
-                    onCommitRestore: {
-                        commitStagedRestore()
-                    }
+                    isWorking: isWorking,
+                    onRetryAll: { Task { await commitStagedRestore(retryAppIDs: failedIDs) } },
+                    onRetryApp: { appID in Task { await commitStagedRestore(retryAppIDs: [appID]) } },
+                    onDismiss: { clearIncompleteRestore() }
                 )
             }
 
-            createBackupSection()
+            if let preview = stagedRestorePreview, let bundle = stagedRestoreBundle {
+                BackupStagedRestoreSection(
+                    preview: preview,
+                    embeddedPackageCount: bundle.embeddedPackagesByDigest.count,
+                    guestDataAppCount: bundle.appDataBlobs.count,
+                    palette: palette,
+                    isWorking: isWorking,
+                    onDiscard: { stagedRestorePreview = nil; stagedRestoreBundle = nil },
+                    onCommitRestore: { Task { await commitStagedRestore(retryAppIDs: nil) } }
+                )
+            }
+
+            BackupCreateSection(
+                exportPassword: $exportPassword,
+                confirmPassword: $confirmPassword,
+                isWorking: isWorking,
+                onCreateBackup: { Task { await createAndExportEncryptedBackup() } }
+            )
             BackupRecoverabilityPreviewSection(items: backupPreviewItems, palette: palette)
-            importRestoreSection()
-            BackupSavedSnapshotsSection(
-                snapshots: coordinator.backupSnapshots,
-                palette: palette
-            ) { snapshotID in
+            Section {
+                Button { isImportingBackup = true } label: {
+                    Label("Import Backup File (.velabackup)", systemImage: "square.and.arrow.down")
+                }
+                .frame(minHeight: 44)
+            } header: {
+                Text("Restore from Backup", comment: "Section header for importing an encrypted backup archive.")
+            }
+            BackupSavedSnapshotsSection(snapshots: coordinator.backupSnapshots, palette: palette) { snapshotID in
                 Task {
                     await coordinator.backupEngine.deleteSnapshot(id: snapshotID)
                     coordinator.backupSnapshots = await coordinator.backupEngine.listSnapshots()
@@ -108,17 +120,9 @@ public struct BackupRestoreView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Backups & Restore")
         .navigationBarTitleDisplayMode(.inline)
-        .fileExporter(
-            isPresented: $isExportingBackup,
-            item: exportedArchive,
-            contentTypes: backupContentTypes,
-            defaultFilename: "VelaBackup.velabackup"
-        ) { result in
+        .fileExporter(isPresented: $isExportingBackup, item: exportedArchive, contentTypes: backupContentTypes, defaultFilename: "VelaBackup.velabackup") { result in
             if case .success = result {
-                feedback = BackupFeedbackBanner(
-                    message: .localized(LocalizedStringResource("Encrypted backup exported.", comment: "Success banner after exporting .velabackup.")),
-                    tone: .positive
-                )
+                feedback = BackupFeedbackBanner(message: .localized(LocalizedStringResource("Encrypted backup exported.", comment: "Success banner after exporting .velabackup.")), tone: .positive)
             } else if case .failure(let error) = result {
                 feedback = BackupFeedbackBanner(message: .verbatim(error.localizedDescription), tone: .critical)
             }
@@ -131,71 +135,26 @@ public struct BackupRestoreView: View {
             await refreshBackupInventory()
             await consumePendingBackupFileIfNeeded()
         }
+        .onChange(of: coordinator.pendingImportedFileURL) { _, _ in
+            Task { await consumePendingBackupFileIfNeeded() }
+        }
         .alert("Decrypt Backup", isPresented: $isImportPasswordPromptPresented) {
             SecureField("Backup password", text: $importPassword)
-            Button("Preview Restore") {
-                Task { await decryptStagedBackup() }
-            }
-            .disabled(isWorking)
-            Button("Cancel", role: .cancel) {
-                pendingImportData = nil
-                importPassword = ""
-            }
+            Button("Preview Restore") { Task { await decryptStagedBackup() } }.disabled(isWorking)
+            Button("Cancel", role: .cancel) { pendingImportData = nil; importPassword = "" }
         } message: {
-            Text(
-                "Enter the backup password to preview recoverable apps before changing anything on this device. Wrong passwords leave the original archive untouched.",
-                comment: "Alert message when unlocking an encrypted backup for staged preview."
-            )
-        }
-    }
-
-    private func createBackupSection() -> some View {
-        Section {
-            SecureField("Backup password (min 8 characters)", text: $exportPassword)
-            SecureField("Confirm backup password", text: $confirmPassword)
-
-            Button {
-                Task { await createAndExportEncryptedBackup() }
-            } label: {
-                Label("Create & Export Encrypted Backup", systemImage: "lock.doc")
-            }
-            .frame(minHeight: 44)
-            .disabled(isWorking || exportPassword.count < 8 || exportPassword != confirmPassword)
-        } header: {
-            Text("Create Encrypted Backup", comment: "Section header to create a password-protected local backup.")
-        } footer: {
-            Text(
-                "Protected with AES-GCM encryption and PBKDF2-SHA256 key derivation. Keep your password safe; Vela cannot recover forgotten backup passwords.",
-                comment: "Footer describing encryption guarantees for Vela backups."
-            )
-        }
-    }
-
-    private func importRestoreSection() -> some View {
-        Section {
-            Button {
-                isImportingBackup = true
-            } label: {
-                Label("Import Backup File (.velabackup)", systemImage: "square.and.arrow.down")
-            }
-            .frame(minHeight: 44)
-        } header: {
-            Text("Restore from Backup", comment: "Section header for importing an encrypted backup archive.")
+            Text("Enter the backup password to preview recoverable apps before changing anything on this device. Wrong passwords leave the original archive untouched.", comment: "Alert message when unlocking an encrypted backup for staged preview.")
         }
     }
 
     private func refreshBackupInventory() async {
         let visibleApps = coordinator.library.records.filter { !$0.isHidden }
-        availableArchiveDigests = await BackupArchiveLoader.existingArchiveDigests(
-            for: visibleApps,
-            fileStore: coordinator.fileStore
-        )
+        availableArchiveDigests = await BackupArchiveLoader.existingArchiveDigests(for: visibleApps, fileStore: coordinator.fileStore)
         coordinator.backupSnapshots = await coordinator.backupEngine.listSnapshots()
     }
 
     private func consumePendingBackupFileIfNeeded() async {
-        guard let url = coordinator.pendingImportedFileURL,
-              url.pathExtension.lowercased() == "velabackup" else { return }
+        guard let url = coordinator.pendingImportedFileURL, url.pathExtension.lowercased() == "velabackup" else { return }
         coordinator.pendingImportedFileURL = nil
         await loadBackupFile(from: .success(url))
     }
@@ -211,39 +170,35 @@ public struct BackupRestoreView: View {
         let backupEngine = coordinator.backupEngine
 
         do {
-            let packagesByDigest = await BackupArchiveLoader.loadVerifiedPackages(
+            let artifacts = try await BackupRestoreHydrator().prepareExportArtifacts(
                 for: visibleApps,
-                fileStore: coordinator.fileStore
+                fileStore: coordinator.fileStore,
+                containerStore: coordinator.guestContainers
             )
-            let loadedDigests = Set(packagesByDigest.keys)
+            let loadedDigests = Set(artifacts.embeddedPackagesByDigest.keys)
             availableArchiveDigests = loadedDigests
-            let previewItems = backupEngine.previewBackup(
-                for: visibleApps,
-                availablePackageDigests: loadedDigests
-            )
+            let previewItems = backupEngine.previewBackup(for: visibleApps, availablePackageDigests: loadedDigests)
             let entries = visibleApps.map { app in
                 let item = previewItems.first { $0.appID == app.id }
                 return BackupAppEntry(
-                    appID: app.id,
-                    bundleIdentifier: app.bundleIdentifier,
-                    displayName: app.displayName,
-                    version: app.version,
-                    origin: app.origin,
-                    signingTeamID: app.signingTeamID,
+                    appID: app.id, bundleIdentifier: app.bundleIdentifier, displayName: app.displayName,
+                    version: app.version, origin: app.origin, signingTeamID: app.signingTeamID,
                     recoverability: item?.recoverability ?? .originalFileNeeded,
-                    packageDigestSHA256: item?.packageDigestSHA256
+                    packageDigestSHA256: item?.packageDigestSHA256,
+                    dataFileHashes: artifacts.dataFileHashesByAppID[app.id] ?? [:]
                 )
             }
 
             let outcome = try await backupEngine.recordDeduplicatedSnapshot(
                 apps: entries,
-                packagesByDigest: packagesByDigest,
+                packagesByDigest: artifacts.embeddedPackagesByDigest,
                 sourceDeviceIDHash: deviceIDHash
             )
             coordinator.backupSnapshots = await backupEngine.listSnapshots()
             let bundle = BackupPayloadBundle(
                 manifest: outcome.manifest,
-                embeddedPackagesByDigest: packagesByDigest
+                appDataBlobs: artifacts.appDataBlobs,
+                embeddedPackagesByDigest: artifacts.embeddedPackagesByDigest
             )
             let sealed = try await Task.detached(priority: .userInitiated) {
                 try backupEngine.encryptBackup(bundle: bundle, password: password)
@@ -289,10 +244,8 @@ public struct BackupRestoreView: View {
         do {
             let result = try await Task.detached(priority: .userInitiated) {
                 try backupEngine.decryptAndPreviewRestore(
-                    archiveData: data,
-                    password: password,
-                    targetDeviceIDHash: deviceIDHash,
-                    activeTeamID: activeTeamID
+                    archiveData: data, password: password,
+                    targetDeviceIDHash: deviceIDHash, activeTeamID: activeTeamID
                 )
             }.value
             stagedRestorePreview = result.preview
@@ -314,27 +267,78 @@ public struct BackupRestoreView: View {
         }
     }
 
-    private func commitStagedRestore() {
-        guard let bundle = stagedRestoreBundle else { return }
-        for entry in bundle.manifest.apps {
-            let record = AppRecord(
-                id: entry.appID,
-                bundleIdentifier: entry.bundleIdentifier,
-                displayName: entry.displayName,
-                copyKind: .inactiveBackup,
-                version: entry.version,
-                origin: AppOriginProvenance(kind: .restoredBackup, sourceID: entry.origin.sourceID, sourceDomain: entry.origin.sourceDomain),
-                signingTeamID: entry.signingTeamID,
-                backupSnapshotID: bundle.manifest.snapshotID
-            )
-            coordinator.library.upsert(record)
-        }
-        stagedRestorePreview = nil
-        stagedRestoreBundle = nil
-        pendingImportData = nil
-        feedback = BackupFeedbackBanner(
-            message: .localized(LocalizedStringResource("Staged backup records restored into Library.", comment: "Success banner after confirming restore.")),
-            tone: .positive
+    private func commitStagedRestore(retryAppIDs: Set<UUID>?) async {
+        guard !isWorking else { return }
+        let sourceBundle = retryAppIDs != nil ? (incompleteRestoreBundle ?? stagedRestoreBundle) : stagedRestoreBundle
+        guard let bundle = sourceBundle else { return }
+
+        isWorking = true
+        defer { isWorking = false }
+
+        let activeJob = prepareRestoreJob(for: bundle, retryAppIDs: retryAppIDs)
+        coordinator.activity.upsertJob(activeJob)
+        coordinator.refreshLibraryBanner()
+
+        let outcome = await BackupRestoreHydrator().hydrateRestoredBackup(
+            bundle: bundle, fileStore: coordinator.fileStore,
+            containerStore: coordinator.guestContainers, library: coordinator.library, onlyAppIDs: retryAppIDs
         )
+        coordinator.systemHealthSnapshot = await coordinator.healthGuard.captureSnapshot(for: coordinator.fileStore.rootDirectory)
+
+        let priorFailed = Set(incompleteRestoreOutcome?.failedAppIDs ?? [])
+        let attemptedIDs = retryAppIDs ?? Set(bundle.manifest.apps.map(\.appID))
+        let remainingSet = priorFailed.subtracting(attemptedIDs).union(outcome.failedAppIDs)
+        let remainingFailedIDs = bundle.manifest.apps.map(\.appID).filter { remainingSet.contains($0) }
+        let totalApps = (incompleteRestoreOutcome?.restoredAppCount ?? 0) + outcome.restoredAppCount
+        let totalArchives = (incompleteRestoreOutcome?.restoredArchiveCount ?? 0) + outcome.restoredArchiveCount
+        let totalContainers = (incompleteRestoreOutcome?.restoredContainerCount ?? 0) + outcome.restoredContainerCount
+
+        if remainingFailedIDs.isEmpty {
+            coordinator.activity.upsertJob(activeJob.transitioning(to: .completed))
+            stagedRestorePreview = nil; stagedRestoreBundle = nil; pendingImportData = nil
+            clearIncompleteRestore()
+            feedback = BackupFeedbackBanner(
+                message: .localized(LocalizedStringResource("Restored \(totalApps) app(s), \(totalArchives) archive(s), and \(totalContainers) container(s).", comment: "Success banner after full backup hydration. First value is app count, second is verified IPA count, third is guest container count.")),
+                tone: .positive
+            )
+        } else {
+            let mergedOutcome = BackupHydrationOutcome(
+                restoredAppCount: totalApps, restoredArchiveCount: totalArchives, restoredContainerCount: totalContainers,
+                failedAppIDs: remainingFailedIDs, isIncomplete: true, diagnosticNotes: outcome.diagnosticNotes
+            )
+            let restoreError = VelaError(
+                category: .restoreIncomplete, stage: "backup_restore",
+                userSummary: outcome.diagnosticNotes.first ?? "Some backup items could not be restored.",
+                correctiveAction: "Use Retry Restore to finish remaining items without touching already-restored apps.",
+                technicalCode: "BACKUP_RESTORE_INCOMPLETE", isRetryable: true
+            )
+            coordinator.activity.upsertJob(activeJob.transitioning(to: .restoreIncomplete, error: restoreError))
+            stagedRestorePreview = nil; stagedRestoreBundle = nil
+            incompleteRestoreBundle = bundle; incompleteRestoreOutcome = mergedOutcome; incompleteRestoreJobID = activeJob.id
+            feedback = BackupFeedbackBanner(
+                message: .localized(LocalizedStringResource("Restore finished with \(remainingFailedIDs.count) item(s) needing retry. Already-restored apps were preserved.", comment: "Attention banner when backup restore is partially incomplete. Value is number of failed apps.")),
+                tone: .attention
+            )
+        }
+        await refreshBackupInventory()
+        coordinator.refreshLibraryBanner()
+    }
+
+    private func prepareRestoreJob(for bundle: BackupPayloadBundle, retryAppIDs: Set<UUID>?) -> JobRecord {
+        if let jobID = incompleteRestoreJobID, let existing = coordinator.activity.job(id: jobID) {
+            return existing.transitioning(to: .restoringData)
+        }
+        let targetedApps = retryAppIDs.map { ids in bundle.manifest.apps.filter { ids.contains($0.appID) } } ?? bundle.manifest.apps
+        let single = targetedApps.count == 1 ? targetedApps.first : nil
+        return JobRecord(
+            appID: single?.appID,
+            bundleIdentifier: single?.bundleIdentifier ?? bundle.manifest.apps.first?.bundleIdentifier ?? "app.vela.backup",
+            appName: single?.displayName ?? "Vela Backup", outcome: .runInVela, stage: .restoringData,
+            progress: .indeterminate(), isCancellable: false
+        )
+    }
+
+    private func clearIncompleteRestore() {
+        incompleteRestoreBundle = nil; incompleteRestoreOutcome = nil; incompleteRestoreJobID = nil
     }
 }

@@ -8,6 +8,100 @@ enum SigningStatusBannerContent: Equatable {
     case verbatim(String)
 }
 
+struct PendingP12Replacement: Sendable, Equatable {
+    let p12Data: Data
+    let passphrase: String
+    let incoming: SigningIdentityRecord
+    let existingTeamID: String?
+    let impact: CredentialReplacementImpact
+
+    static func extractPreviewIdentity(p12Data: Data, passphrase: String) throws -> SigningIdentityRecord {
+        let material = try SystemPKCS12Importer().extract(p12Data: p12Data, passphrase: passphrase)
+        guard material.hasPrivateKey else {
+            throw VelaError.credentialMissing(
+                stage: "p12_import",
+                summary: "Vela recognizes this certificate, but the matching private signing key is missing.",
+                action: "Import a PKCS#12 file that includes its private key.",
+                code: "P12_MISSING_PRIVATE_KEY"
+            )
+        }
+        let info = material.certificateInfo
+        return SigningIdentityRecord(
+            fingerprintSHA256: info.sha256Fingerprint,
+            commonName: info.commonName ?? "Signing Certificate",
+            teamID: info.organizationalUnit,
+            organization: info.organization,
+            notBefore: info.notBefore,
+            notAfter: info.notAfter,
+            hasPrivateKey: true,
+            trustStatus: info.isExpired() ? .expired : .valid,
+            lastTrustCheckedAt: nil,
+            keychainAccount: "preview-\(info.sha256Fingerprint)"
+        )
+    }
+}
+
+struct ImportCredentialsSectionView: View {
+    let palette: VelaPalette
+    let onImportP12: @MainActor () -> Void
+    let onImportProfile: @MainActor () -> Void
+
+    var body: some View {
+        Section {
+            Button(action: onImportP12) {
+                Label("Import Signing Identity (.p12)", systemImage: "key.fill")
+            }
+            .frame(minHeight: 44)
+
+            Button(action: onImportProfile) {
+                Label("Import Provisioning Profile (.mobileprovision)", systemImage: "doc.badge.gearshape")
+            }
+            .frame(minHeight: 44)
+        } header: {
+            Text("Import Credentials", comment: "Section header for importing .p12 and .mobileprovision files.")
+        } footer: {
+            Text(
+                "Private keys are stored exclusively in Vela's host-only Keychain vault and are never accessible to VelaLiveProcess or exported in backups.",
+                comment: "Keychain isolation footer under Signing Identities import controls."
+            )
+        }
+    }
+}
+
+struct SavedProfilesSectionView: View {
+    let profiles: [StoredProvisioningProfile]
+    let identities: [SigningIdentityRecord]
+    let palette: VelaPalette
+    let onRequestRemove: @MainActor (StoredProvisioningProfile) -> Void
+
+    var body: some View {
+        Section {
+            if profiles.isEmpty {
+                Text(
+                    "No provisioning profiles imported yet. Import a .mobileprovision file matching your app bundle identifier and signing identity to enable signing.",
+                    comment: "Empty description when no provisioning profiles are persisted."
+                )
+                .font(.footnote)
+                .foregroundStyle(palette.secondaryForeground)
+            } else {
+                ForEach(profiles) { profile in
+                    let matchesKey = identities.contains { identity in
+                        profile.info.authorizesCertificate(fingerprintSHA256: identity.fingerprintSHA256)
+                    }
+                    SavedProfileRowCard(
+                        profile: profile,
+                        matchesSavedIdentity: matchesKey,
+                        palette: palette,
+                        onRequestRemove: { onRequestRemove(profile) }
+                    )
+                }
+            }
+        } header: {
+            Text("Saved Provisioning Profiles", comment: "Section header listing persisted .mobileprovision profiles.")
+        }
+    }
+}
+
 struct SigningIdentityRowCard: View {
     let identity: SigningIdentityRecord
     let palette: VelaPalette
@@ -52,12 +146,8 @@ struct SigningIdentityRowCard: View {
             }
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    actionButtons
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    actionButtons
-                }
+                HStack(spacing: 10) { actionButtons }
+                VStack(alignment: .leading, spacing: 8) { actionButtons }
             }
         }
         .padding(.vertical, 4)
@@ -75,27 +165,151 @@ struct SigningIdentityRowCard: View {
     }
 }
 
-struct InspectedProfileSectionView: View {
-    let profile: ProvisioningProfileInfo
+struct SavedProfileRowCard: View {
+    let profile: StoredProvisioningProfile
+    let matchesSavedIdentity: Bool
     let palette: VelaPalette
+    let onRequestRemove: @MainActor () -> Void
+
+    var body: some View {
+        let info = profile.info
+        let isExpired = info.isExpired()
+        let appIDPattern = info.entitlements.applicationIdentifier ?? info.appIDName
+
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: info.name)
+                        .font(.headline)
+                        .foregroundStyle(palette.primaryForeground)
+                    LTRIsolatedText(appIDPattern, font: .caption)
+                        .foregroundStyle(palette.secondaryForeground)
+                }
+                Spacer(minLength: 8)
+                VelaStatusTag(
+                    badgeLabel(isExpired: isExpired),
+                    tone: badgeTone(isExpired: isExpired)
+                )
+            }
+
+            AdaptiveDetailRow("App ID Pattern", technicalValue: appIDPattern)
+
+            if let team = info.primaryTeamID {
+                AdaptiveDetailRow("Team ID", technicalValue: team)
+            }
+
+            AdaptiveDetailRow("Profile Type", technicalValue: info.kind.rawValue)
+
+            AdaptiveDetailRow("Profile Expiry") {
+                Text(info.expirationDate, format: .dateTime.year().month().day())
+                    .font(.caption)
+                    .foregroundStyle(isExpired ? palette.criticalForeground : palette.secondaryForeground)
+            }
+
+            Button("Remove", role: .destructive, action: onRequestRemove)
+                .buttonStyle(.bordered)
+                .frame(minHeight: 44)
+        }
+        .padding(.vertical, 4)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Remove", systemImage: "trash", role: .destructive, action: onRequestRemove)
+        }
+    }
+
+    private func badgeLabel(isExpired: Bool) -> LocalizedStringResource {
+        if isExpired { return "Expired" }
+        return matchesSavedIdentity ? "Matches Key" : "No Matching Key"
+    }
+
+    private func badgeTone(isExpired: Bool) -> VelaStatusTone {
+        if isExpired { return .critical }
+        return matchesSavedIdentity ? .positive : .attention
+    }
+}
+
+struct CredentialReplacementWarningCard: View {
+    let pending: PendingP12Replacement
+    let palette: VelaPalette
+    let onConfirmImport: @MainActor () -> Void
+    let onCancel: @MainActor () -> Void
 
     var body: some View {
         Section {
-            AdaptiveDetailRow("Profile Name", verbatimValue: profile.name)
-            AdaptiveDetailRow("Profile Type", technicalValue: profile.kind.rawValue)
-            if let team = profile.primaryTeamID {
-                AdaptiveDetailRow("Team ID", technicalValue: team)
-            }
-            if let prefix = profile.primaryAppIDPrefix {
-                AdaptiveDetailRow("App ID Prefix", technicalValue: prefix)
-            }
-            AdaptiveDetailRow("Profile Expiry") {
-                Text(profile.expirationDate, format: .dateTime.year().month().day())
+            VStack(alignment: .leading, spacing: 10) {
+                VelaStatusBanner(
+                    "Signing Team Change Review",
+                    message: nil,
+                    systemImage: "exclamationmark.triangle.fill",
+                    tone: .attention
+                )
+
+                Text(verbatim: pending.impact.warningSummary)
                     .font(.footnote)
                     .foregroundStyle(palette.secondaryForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if let existingTeamID = pending.existingTeamID {
+                    AdaptiveDetailRow("Existing Team", technicalValue: existingTeamID)
+                }
+                if let incomingTeamID = pending.incoming.teamID {
+                    AdaptiveDetailRow("New Team", technicalValue: incomingTeamID)
+                }
+                AdaptiveDetailRow("Affected Apps", verbatimValue: pending.impact.affectedApps.count.formatted())
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { actionButtons }
+                    VStack(alignment: .leading, spacing: 8) { actionButtons }
+                }
             }
-        } header: {
-            Text("Inspected Provisioning Profile", comment: "Section header for recently inspected .mobileprovision file.")
+            .padding(.vertical, 4)
+        }
+    }
+
+    @ViewBuilder
+    private var actionButtons: some View {
+        Button("Import New Identity Anyway", action: onConfirmImport)
+            .buttonStyle(.borderedProminent)
+            .frame(minHeight: 44)
+
+        Button("Cancel", role: .cancel, action: onCancel)
+            .buttonStyle(.bordered)
+            .frame(minHeight: 44)
+    }
+}
+
+struct ReviewProfilePreviewSection: View {
+    let profile: StoredProvisioningProfile?
+    let onOpenSigningIdentities: @MainActor () -> Void
+
+    var body: some View {
+        Section("Entitlement & Profile Preview") {
+            if let profile {
+                let info = profile.info
+                let pattern = info.entitlements.applicationIdentifier ?? info.appIDName
+                AdaptiveDetailRow("Profile Name", verbatimValue: info.name)
+                AdaptiveDetailRow("App ID Pattern", technicalValue: pattern)
+                if let team = info.primaryTeamID { AdaptiveDetailRow("Team ID", technicalValue: team) }
+                AdaptiveDetailRow("Profile Expiry") {
+                    Text(info.expirationDate, format: .dateTime.year().month().day())
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                AdaptiveDetailRow("Authorized Entitlements", verbatimValue: info.entitlements.values.count.formatted())
+                if !info.entitlements.appGroups.isEmpty {
+                    AdaptiveDetailRow("App Groups", verbatimValue: info.entitlements.appGroups.count.formatted())
+                }
+                if !info.entitlements.keychainAccessGroups.isEmpty {
+                    AdaptiveDetailRow("Keychain Groups", verbatimValue: info.entitlements.keychainAccessGroups.count.formatted())
+                }
+            } else {
+                VelaStatusBanner(
+                    "No Matching Profile Saved",
+                    message: "No non-expired provisioning profile matches this bundle identifier yet. Import a .mobileprovision file in Signing Identities before signing.",
+                    systemImage: "doc.badge.gearshape",
+                    tone: .attention,
+                    actionTitle: "Open Signing Identities",
+                    action: onOpenSigningIdentities
+                )
+            }
         }
     }
 }

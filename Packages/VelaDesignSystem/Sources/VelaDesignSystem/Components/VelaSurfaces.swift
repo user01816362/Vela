@@ -9,6 +9,7 @@ import SwiftUI
 /// with a crisp separator border while keeping structural view identity intact.
 public struct VelaGlassBar<BarShape: InsettableShape, Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -37,11 +38,7 @@ public struct VelaGlassBar<BarShape: InsettableShape, Content: View>: View {
     }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
-        )
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
         let activeGlass = resolvedGlass()
 
         content
@@ -119,6 +116,7 @@ public struct VelaGlassControlGroup<Content: View>: View {
 /// explicit separator border (never shadow-only boundaries).
 public struct VelaGroupedCard<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -141,11 +139,7 @@ public struct VelaGroupedCard<Content: View>: View {
     }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
-        )
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
         let cardShape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let strokeColor = borderTint ?? palette.borderColor(for: colorSchemeContrast)
 
@@ -170,6 +164,7 @@ public struct VelaGroupedCard<Content: View>: View {
 /// is never truncated.
 public struct VelaStatusBanner: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -241,11 +236,7 @@ public struct VelaStatusBanner: View {
     }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
-        )
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
         let toneColor = palette.foregroundColor(for: tone)
         let cardShape = RoundedRectangle(cornerRadius: 16, style: .continuous)
 

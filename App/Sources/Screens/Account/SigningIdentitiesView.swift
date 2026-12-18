@@ -4,8 +4,8 @@ import VelaCore
 import VelaDesignSystem
 import VelaSigning
 
-/// Manages signing identities (`.p12`), provisioning profiles (`.mobileprovision`),
-/// OCSP/offline trust checks, and 4-layer Host vs `VelaLiveProcess` entitlement diagnostics.
+/// Manages signing identities (`.p12`), persisted provisioning profiles (`.mobileprovision`),
+/// OCSP/offline trust checks, team-change impact review, and 4-layer Host vs `VelaLiveProcess` diagnostics.
 public struct SigningIdentitiesView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
@@ -20,10 +20,11 @@ public struct SigningIdentitiesView: View {
     @State private var pendingP12Data: Data? = nil
     @State private var p12Passphrase: String = ""
     @State private var isPassphrasePromptPresented: Bool = false
-    @State private var importedProfile: ProvisioningProfileInfo? = nil
+    @State private var pendingReplacement: PendingP12Replacement? = nil
     @State private var statusBanner: SigningStatusBannerContent? = nil
     @State private var statusBannerTone: VelaStatusTone = .neutral
     @State private var pendingDeleteIdentity: SigningIdentityRecord? = nil
+    @State private var pendingDeleteProfile: StoredProvisioningProfile? = nil
 
     public let coordinator: VelaAppCoordinator
 
@@ -69,6 +70,17 @@ public struct SigningIdentitiesView: View {
                 .listRowBackground(Color.clear)
             }
 
+            if let pendingReplacement {
+                CredentialReplacementWarningCard(
+                    pending: pendingReplacement,
+                    palette: palette,
+                    onConfirmImport: {
+                        Task { await finalizeP12Import(pendingReplacement.p12Data, passphrase: pendingReplacement.passphrase, allowTeamChange: true) }
+                    },
+                    onCancel: { self.pendingReplacement = nil }
+                )
+            }
+
             if let statusBanner {
                 Section {
                     Group {
@@ -84,12 +96,18 @@ public struct SigningIdentitiesView: View {
                 }
             }
 
-            importCredentialsSection(palette: palette)
+            ImportCredentialsSectionView(
+                palette: palette,
+                onImportP12: { activeImporter = .p12 },
+                onImportProfile: { activeImporter = .mobileprovision }
+            )
             savedIdentitiesSection(palette: palette)
-
-            if let profile = importedProfile {
-                InspectedProfileSectionView(profile: profile, palette: palette)
-            }
+            SavedProfilesSectionView(
+                profiles: coordinator.storedProvisioningProfiles,
+                identities: coordinator.signingIdentities,
+                palette: palette,
+                onRequestRemove: { pendingDeleteProfile = $0 }
+            )
 
             EntitlementAuditSectionView(
                 title: "Vela Host Entitlements",
@@ -121,12 +139,16 @@ public struct SigningIdentitiesView: View {
             }
         }
         .task {
+            _ = await coordinator.loadStoredProvisioningProfiles()
             await consumePendingImportedFileIfNeeded()
+        }
+        .onChange(of: coordinator.pendingImportedFileURL) { _, _ in
+            Task { await consumePendingImportedFileIfNeeded() }
         }
         .alert("Certificate Password", isPresented: $isPassphrasePromptPresented) {
             SecureField("Password (leave blank if empty)", text: $p12Passphrase)
             Button("Import") {
-                Task { await commitPendingP12Import() }
+                Task { await reviewAndCommitPendingP12Import() }
             }
             Button("Cancel", role: .cancel) {
                 pendingP12Data = nil
@@ -138,11 +160,7 @@ public struct SigningIdentitiesView: View {
                 comment: "Prompt asking for the PKCS#12 passphrase during import."
             )
         }
-        .confirmationDialog(
-            "Remove signing identity?",
-            item: $pendingDeleteIdentity,
-            titleVisibility: .visible
-        ) { identity in
+        .confirmationDialog("Remove signing identity?", item: $pendingDeleteIdentity, titleVisibility: .visible) { identity in
             Button("Remove \(identity.commonName)", role: .destructive) {
                 Task { await removeIdentity(identity) }
             }
@@ -152,29 +170,14 @@ public struct SigningIdentitiesView: View {
                 comment: "Confirmation message when removing a saved signing identity."
             )
         }
-    }
-
-    private func importCredentialsSection(palette: VelaPalette) -> some View {
-        Section {
-            Button {
-                activeImporter = .p12
-            } label: {
-                Label("Import Signing Identity (.p12)", systemImage: "key.fill")
+        .confirmationDialog("Remove provisioning profile?", item: $pendingDeleteProfile, titleVisibility: .visible) { profile in
+            Button("Remove \(profile.info.name)", role: .destructive) {
+                Task { await removeProfile(profile) }
             }
-            .frame(minHeight: 44)
-
-            Button {
-                activeImporter = .mobileprovision
-            } label: {
-                Label("Inspect Provisioning Profile (.mobileprovision)", systemImage: "doc.badge.gearshape")
-            }
-            .frame(minHeight: 44)
-        } header: {
-            Text("Import Credentials", comment: "Section header for importing .p12 and .mobileprovision files.")
-        } footer: {
+        } message: { profile in
             Text(
-                "Private keys are stored exclusively in Vela's host-only Keychain vault and are never accessible to VelaLiveProcess or exported in backups.",
-                comment: "Keychain isolation footer under Signing Identities import controls."
+                "Removing \(profile.info.name) deletes the saved .mobileprovision file from Vela. Already-installed apps are not affected.",
+                comment: "Confirmation message when deleting a persisted provisioning profile."
             )
         }
     }
@@ -232,18 +235,45 @@ public struct SigningIdentitiesView: View {
         }
     }
 
-    private func commitPendingP12Import() async {
+    private func reviewAndCommitPendingP12Import() async {
         guard let data = pendingP12Data else { return }
         let password = p12Passphrase
         pendingP12Data = nil
         p12Passphrase = ""
         do {
-            let record = try await coordinator.identityStore.importIdentity(
+            let preview = try await Task.detached(priority: .userInitiated) {
+                try PendingP12Replacement.extractPreviewIdentity(p12Data: data, passphrase: password)
+            }.value
+            if let impact = await coordinator.evaluateCredentialReplacementWarning(incoming: preview) {
+                let existingTeam = coordinator.signingIdentities.first(where: { $0.fingerprintSHA256 == impact.outgoingFingerprint })?.teamID
+                    ?? coordinator.hostEntitlementAudit?.teamID
+                pendingReplacement = PendingP12Replacement(
+                    p12Data: data,
+                    passphrase: password,
+                    incoming: preview,
+                    existingTeamID: existingTeam,
+                    impact: impact
+                )
+                return
+            }
+            await finalizeP12Import(data, passphrase: password, allowTeamChange: false)
+        } catch let error as VelaError {
+            statusBanner = .verbatim("\(error.userSummary) \(error.correctiveAction)")
+            statusBannerTone = .critical
+        } catch {
+            statusBanner = .verbatim(error.localizedDescription)
+            statusBannerTone = .critical
+        }
+    }
+
+    private func finalizeP12Import(_ data: Data, passphrase: String, allowTeamChange: Bool) async {
+        pendingReplacement = nil
+        do {
+            let record = try await coordinator.commitP12IdentityImport(
                 p12Data: data,
-                passphrase: password,
-                expectedHostTeamID: coordinator.hostEntitlementAudit?.teamID
+                passphrase: passphrase,
+                allowTeamChange: allowTeamChange
             )
-            coordinator.signingIdentities = await coordinator.identityStore.listIdentities()
             statusBanner = .localized(
                 LocalizedStringResource("Imported signing identity \(record.commonName).", comment: "Success banner after importing a PKCS#12 identity.")
             )
@@ -260,15 +290,9 @@ public struct SigningIdentitiesView: View {
     private func loadProfileFile(from result: Result<URL, Error>) async {
         guard case .success(let url) = result else { return }
         do {
-            let parsed = try await Task.detached(priority: .userInitiated) {
-                let accessed = url.startAccessingSecurityScopedResource()
-                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                let data = try Data(contentsOf: url)
-                return try ProvisioningProfileReader.parse(profileData: data)
-            }.value
-            importedProfile = parsed
+            let stored = try await coordinator.importProvisioningProfile(from: url)
             statusBanner = .localized(
-                LocalizedStringResource("Provisioning profile parsed. Installed app entitlements remain unchanged.", comment: "Banner after parsing a .mobileprovision file.")
+                LocalizedStringResource("Provisioning profile \(stored.info.name) saved. Installed app entitlements remain unchanged.", comment: "Banner after persisting a .mobileprovision profile.")
             )
             statusBannerTone = .positive
         } catch let error as VelaError {
@@ -284,6 +308,7 @@ public struct SigningIdentitiesView: View {
         do {
             let updated = try await coordinator.identityStore.recheckTrust(for: identity.fingerprintSHA256)
             coordinator.signingIdentities = await coordinator.identityStore.listIdentities()
+            await coordinator.refreshStagedImportReadiness()
             statusBannerTone = SigningTrustDisplay.tone(updated.trustStatus)
             statusBanner = updated.trustStatus == .inconclusiveOffline
                 ? .localized(LocalizedStringResource("Certificate status couldn't be checked. Your saved identity is unchanged.", comment: "Offline trust check banner."))
@@ -300,5 +325,21 @@ public struct SigningIdentitiesView: View {
     private func removeIdentity(_ identity: SigningIdentityRecord) async {
         try? await coordinator.identityStore.removeIdentity(fingerprintSHA256: identity.fingerprintSHA256)
         coordinator.signingIdentities = await coordinator.identityStore.listIdentities()
+        await coordinator.refreshStagedImportReadiness()
+        coordinator.refreshLibraryBanner()
+    }
+
+    private func removeProfile(_ profile: StoredProvisioningProfile) async {
+        do {
+            try await coordinator.removeProvisioningProfile(id: profile.id)
+            statusBanner = .localized(LocalizedStringResource("Provisioning profile removed.", comment: "Banner confirming a saved provisioning profile was deleted."))
+            statusBannerTone = .neutral
+        } catch let error as VelaError {
+            statusBanner = .verbatim(error.userSummary)
+            statusBannerTone = .critical
+        } catch {
+            statusBanner = .verbatim(error.localizedDescription)
+            statusBannerTone = .critical
+        }
     }
 }

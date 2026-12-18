@@ -98,29 +98,83 @@ public struct CredentialReplacementImpact: Sendable, Codable, Hashable {
     }
 }
 
+public struct LoadedSigningCredential: @unchecked Sendable {
+    public let privateKey: SecKey
+    public let leafCertificateDER: Data
+    public let certificateChainDER: [Data]
+    public let certificateInfo: X509CertificateInfo
+    public let teamIdentifier: String?
+
+    public init(
+        privateKey: SecKey,
+        leafCertificateDER: Data,
+        certificateChainDER: [Data] = [],
+        certificateInfo: X509CertificateInfo,
+        teamIdentifier: String? = nil
+    ) {
+        self.privateKey = privateKey
+        self.leafCertificateDER = leafCertificateDER
+        self.certificateChainDER = certificateChainDER
+        self.certificateInfo = certificateInfo
+        self.teamIdentifier = teamIdentifier ?? certificateInfo.organizationalUnit
+    }
+}
+
 public protocol PKCS12ImporterProtocol: Sendable {
     func extract(p12Data: Data, passphrase: String) throws -> PKCS12ExtractedMaterial
 }
 
 public protocol IdentityTrustEvaluatorProtocol: Sendable {
-    func evaluate(
-        certificateDER: Data,
-        chainDER: [Data],
-        referenceDate: Date
-    ) async -> CertificateTrustStatus
+    func evaluate(certificateDER: Data, chainDER: [Data], referenceDate: Date) async -> CertificateTrustStatus
 }
 
-/// Real Apple Security PKCS#12 importer supporting empty passphrase `""` and in-memory inspection.
+/// Real Apple Security PKCS#12 importer supporting empty passphrase `""` and in-memory loading.
 public struct SystemPKCS12Importer: PKCS12ImporterProtocol {
     public init() {}
 
     public func extract(p12Data: Data, passphrase: String) throws -> PKCS12ExtractedMaterial {
-        guard !p12Data.isEmpty else {
-            throw VelaError.credentialInvalid(
-                stage: "p12_import",
-                summary: "The PKCS#12 file is empty.",
-                code: "P12_EMPTY"
+        let imported = try importIdentityMaterial(p12Data: p12Data, passphrase: passphrase)
+        return PKCS12ExtractedMaterial(
+            leafCertificateDER: imported.leafDER,
+            certificateChainDER: imported.chainDER,
+            hasPrivateKey: imported.privateKey != nil,
+            certificateInfo: imported.certInfo
+        )
+    }
+
+    public func loadCredential(p12Data: Data, passphrase: String) throws -> LoadedSigningCredential {
+        let imported = try importIdentityMaterial(p12Data: p12Data, passphrase: passphrase)
+        guard let privateKey = imported.privateKey else {
+            throw VelaError.credentialMissing(
+                stage: "p12_load",
+                summary: "This signing identity does not contain an accessible private key.",
+                action: "Re-import a PKCS#12 (.p12) file that includes its private key.",
+                code: "P12_MISSING_PRIVATE_KEY"
             )
+        }
+        let augmentedChain = Self.augmentCertificateChain(
+            leafCert: imported.leafCert, leafDER: imported.leafDER, initialChainDER: imported.chainDER
+        )
+        return LoadedSigningCredential(
+            privateKey: privateKey,
+            leafCertificateDER: imported.leafDER,
+            certificateChainDER: augmentedChain,
+            certificateInfo: imported.certInfo,
+            teamIdentifier: imported.certInfo.organizationalUnit
+        )
+    }
+
+    private struct ImportedIdentityMaterial {
+        let leafCert: SecCertificate
+        let privateKey: SecKey?
+        let leafDER: Data
+        let certInfo: X509CertificateInfo
+        let chainDER: [Data]
+    }
+
+    private func importIdentityMaterial(p12Data: Data, passphrase: String) throws -> ImportedIdentityMaterial {
+        guard !p12Data.isEmpty else {
+            throw VelaError.credentialInvalid(stage: "p12_import", summary: "The PKCS#12 file is empty.", code: "P12_EMPTY")
         }
 
         let options: [String: Any] = [
@@ -129,7 +183,6 @@ public struct SystemPKCS12Importer: PKCS12ImporterProtocol {
         ]
         var rawItems: CFArray?
         let status = SecPKCS12Import(p12Data as CFData, options as CFDictionary, &rawItems)
-
         if status == errSecAuthFailed {
             throw VelaError.credentialInvalid(
                 stage: "p12_import",
@@ -147,7 +200,6 @@ public struct SystemPKCS12Importer: PKCS12ImporterProtocol {
                 code: "P12_DECODE_FAILED_\(status)"
             )
         }
-
         guard let items = rawItems as? [[String: Any]], let first = items.first else {
             throw VelaError.credentialInvalid(
                 stage: "p12_import",
@@ -155,11 +207,7 @@ public struct SystemPKCS12Importer: PKCS12ImporterProtocol {
                 code: "P12_NO_IDENTITIES"
             )
         }
-
-        guard let identity: SecIdentity = Self.castCF(
-            first[kSecImportItemIdentity as String],
-            expectedTypeID: SecIdentityGetTypeID()
-        ) else {
+        guard let identity: SecIdentity = Self.castCF(first[kSecImportItemIdentity as String], expectedTypeID: SecIdentityGetTypeID()) else {
             throw VelaError.credentialMissing(
                 stage: "p12_import",
                 summary: "This file does not contain a private signing key.",
@@ -178,7 +226,7 @@ public struct SystemPKCS12Importer: PKCS12ImporterProtocol {
         }
 
         var privateKeyRef: SecKey?
-        let hasPrivateKey = (SecIdentityCopyPrivateKey(identity, &privateKeyRef) == errSecSuccess) && (privateKeyRef != nil)
+        let keyOK = SecIdentityCopyPrivateKey(identity, &privateKeyRef) == errSecSuccess
         let leafDER = SecCertificateCopyData(leafCert) as Data
         let certInfo = try X509CertificateParser.parse(derData: leafDER)
 
@@ -190,13 +238,39 @@ public struct SystemPKCS12Importer: PKCS12ImporterProtocol {
                 }
             }
         }
-
-        return PKCS12ExtractedMaterial(
-            leafCertificateDER: leafDER,
-            certificateChainDER: chainDER,
-            hasPrivateKey: hasPrivateKey,
-            certificateInfo: certInfo
+        return ImportedIdentityMaterial(
+            leafCert: leafCert, privateKey: keyOK ? privateKeyRef : nil,
+            leafDER: leafDER, certInfo: certInfo, chainDER: chainDER
         )
+    }
+
+    private static func augmentCertificateChain(
+        leafCert: SecCertificate,
+        leafDER: Data,
+        initialChainDER: [Data]
+    ) -> [Data] {
+        var certs: [SecCertificate] = [leafCert]
+        for der in initialChainDER where der != leafDER {
+            if let cert = SecCertificateCreateWithData(nil, der as CFData) { certs.append(cert) }
+        }
+        var ordered: [Data] = [leafDER]
+        var seen: Set<Data> = [leafDER]
+
+        var trustRef: SecTrust?
+        if SecTrustCreateWithCertificates(certs as CFArray, SecPolicyCreateBasicX509(), &trustRef) == errSecSuccess,
+           let trust = trustRef {
+            _ = SecTrustEvaluateWithError(trust, nil)
+            if let chain = SecTrustCopyCertificateChain(trust) as? [Any] {
+                for item in chain {
+                    if let cert: SecCertificate = castCF(item, expectedTypeID: SecCertificateGetTypeID()) {
+                        let der = SecCertificateCopyData(cert) as Data
+                        if seen.insert(der).inserted { ordered.append(der) }
+                    }
+                }
+            }
+        }
+        for der in initialChainDER where seen.insert(der).inserted { ordered.append(der) }
+        return ordered
     }
 
     private static func castCF<T>(_ value: Any?, expectedTypeID: CFTypeID) -> T? {
@@ -224,55 +298,33 @@ public struct SystemIdentityTrustEvaluator: IdentityTrustEvaluatorProtocol {
                     continuation.resume(returning: .untrustedChain)
                     return
                 }
-
                 var certificates: [SecCertificate] = [leafCert]
                 for der in chainDER where der != certificateDER {
-                    if let cert = SecCertificateCreateWithData(nil, der as CFData) {
-                        certificates.append(cert)
-                    }
+                    if let cert = SecCertificateCreateWithData(nil, der as CFData) { certificates.append(cert) }
                 }
 
                 var policies: [SecPolicy] = [SecPolicyCreateBasicX509()]
-                let revFlags = CFOptionFlags(
-                    kSecRevocationUseAnyAvailableMethod | kSecRevocationRequirePositiveResponse
-                )
-                if let revocationPolicy = SecPolicyCreateRevocation(revFlags) {
-                    policies.append(revocationPolicy)
-                }
+                let revFlags = CFOptionFlags(kSecRevocationUseAnyAvailableMethod | kSecRevocationRequirePositiveResponse)
+                if let revocationPolicy = SecPolicyCreateRevocation(revFlags) { policies.append(revocationPolicy) }
 
                 var trustRef: SecTrust?
-                let createStatus = SecTrustCreateWithCertificates(
-                    certificates as CFArray,
-                    policies as CFArray,
-                    &trustRef
-                )
-                guard createStatus == errSecSuccess, let trust = trustRef else {
+                guard SecTrustCreateWithCertificates(certificates as CFArray, policies as CFArray, &trustRef) == errSecSuccess,
+                      let trust = trustRef else {
                     continuation.resume(returning: .inconclusiveOffline)
                     return
                 }
-
                 SecTrustSetVerifyDate(trust, referenceDate as CFDate)
 
                 let evalStatus = SecTrustEvaluateAsyncWithError(trust, queue) { _, isTrusted, cfError in
-                    if isTrusted {
-                        continuation.resume(returning: .valid)
-                        return
-                    }
-                    let status = Self.classifyTrustError(cfError as Error?)
-                    continuation.resume(returning: status)
+                    continuation.resume(returning: isTrusted ? .valid : Self.classifyTrustError(cfError as Error?))
                 }
-
-                if evalStatus != errSecSuccess {
-                    continuation.resume(returning: .inconclusiveOffline)
-                }
+                if evalStatus != errSecSuccess { continuation.resume(returning: .inconclusiveOffline) }
             }
         }
     }
 
     public static func classifyTrustError(_ error: Error?) -> CertificateTrustStatus {
-        guard let nsError = error as NSError? else {
-            return .inconclusiveOffline
-        }
+        guard let nsError = error as NSError? else { return .inconclusiveOffline }
         switch nsError.code {
         case Int(errSecCertificateRevoked):
             return .revoked

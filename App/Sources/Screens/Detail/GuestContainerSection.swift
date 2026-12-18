@@ -7,17 +7,21 @@ import VelaStore
 
 struct GuestContainerSection: View {
     @State private var containers: [GuestContainer] = []
-    @State private var activeContainerID: UUID?
-    @State private var missingFolderAlert: MissingFolderNotice?
+    @State private var activeContainerID: UUID? = nil
+    @State private var missingFolderAlert: MissingFolderNotice? = nil
+    @State private var externalAccessibilityByID: [UUID: Bool] = [:]
+    @State private var credentialCapacity: CredentialCapacitySnapshot? = nil
     @State private var installedVersions: [GuestInstalledVersion] = []
     @State private var activeVersionRules: [VersionSuppressionRule] = []
-    @State private var crashState: GuestCrashState?
-    @State private var pendingConfirmation: GuestPendingConfirmation?
-    @State private var isCreatingContainer = false
-    @State private var newContainerName = ""
-    @State private var isPickingFolder = false
-    @State private var reconnectingContainerID: UUID?
-    @State private var statusFeedback: GuestStatusFeedback?
+    @State private var crashState: GuestCrashState? = nil
+    @State private var pendingConfirmation: GuestPendingConfirmation? = nil
+    @State private var isCreatingContainer: Bool = false
+    @State private var newContainerName: String = ""
+    @State private var renamingContainer: GuestContainer? = nil
+    @State private var renameContainerName: String = ""
+    @State private var isPickingFolder: Bool = false
+    @State private var reconnectingContainerID: UUID? = nil
+    @State private var statusFeedback: GuestStatusFeedback? = nil
 
     let coordinator: VelaAppCoordinator
     let appID: UUID
@@ -50,10 +54,7 @@ struct GuestContainerSection: View {
                 GuestCrashRecoveryCard(
                     crashState: crashState,
                     previousVersion: installedVersions.first { !$0.isActiveVersion },
-                    onStartNewData: {
-                        newContainerName = ""
-                        isCreatingContainer = true
-                    },
+                    onStartNewData: { newContainerName = ""; isCreatingContainer = true },
                     onRestorePreviousVersion: { activateVersion($0) },
                     onViewDiagnostics: { coordinator.buildSupportReport(for: nil) }
                 )
@@ -79,14 +80,15 @@ struct GuestContainerSection: View {
         } message: {
             Text("Creates a separate on-device data set for this app without changing your current default.")
         }
-        .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
-            handlePickedFolder(result)
+        .alert("Rename Data Container", item: $renamingContainer) { container in
+            TextField("Container name", text: $renameContainerName)
+            Button("Rename") { renameContainer(container.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { container in
+            Text("Choose a new name for \(container.name). Saved app data and its internal identifier stay unchanged.", comment: "Alert message explaining that renaming a guest data container preserves data and ID.")
         }
-        .confirmationDialog(
-            pendingConfirmation?.dialogTitle ?? "Confirm Data Action",
-            item: $pendingConfirmation,
-            titleVisibility: .visible
-        ) { pending in
+        .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { handlePickedFolder($0) }
+        .confirmationDialog(pendingConfirmation?.dialogTitle ?? "Confirm Data Action", item: $pendingConfirmation, titleVisibility: .visible) { pending in
             switch pending {
             case .containerAction(let impact):
                 if !impact.blockedByActiveSession {
@@ -96,9 +98,7 @@ struct GuestContainerSection: View {
                 }
             case .deleteVersion(let version):
                 let isolatedVersion = "\u{2066}\(version.displayVersion)\u{2069}"
-                Button("Delete \(isolatedVersion)", role: .destructive) {
-                    deleteInstalledVersion(version.id)
-                }
+                Button("Delete \(isolatedVersion)", role: .destructive) { deleteInstalledVersion(version.id) }
             }
             Button("Cancel", role: .cancel) {}
         } message: { pending in
@@ -141,12 +141,20 @@ struct GuestContainerSection: View {
                     GuestContainerRow(
                         container: container,
                         isActive: container.id == activeContainerID,
+                        externalFolderAccessible: externalAccessibilityByID[container.id],
                         recommendedRemoval: container.storageLocation.isExternal ? .detach : .deleteContainer,
                         onSelectActive: { selectContainer(container.id) },
                         onMakeDefault: { makeDefault(container.id) },
+                        onRequestRename: { renameContainerName = container.name; renamingContainer = container },
+                        onReconnectFolder: container.storageLocation.isExternal ? { reconnectingContainerID = container.id; isPickingFolder = true } : nil,
                         onRequestAction: { previewContainerAction($0, on: container.id) }
                     )
                     if container.id != containers.last?.id { Divider() }
+                }
+
+                if let credentialCapacity {
+                    Divider()
+                    GuestCredentialCapacityFooter(snapshot: credentialCapacity)
                 }
 
                 if let statusFeedback {
@@ -174,14 +182,29 @@ struct GuestContainerSection: View {
         containers = list
         activeContainerID = active?.id
         coordinator.library.containersByAppID[appID] = list
+
+        var accessMap: [UUID: Bool] = [:]
+        var activeMissingNotice: MissingFolderNotice?
+        for container in list where container.storageLocation.isExternal {
+            let resolution = await coordinator.guestContainers.resolveForLaunch(containerID: container.id)
+            switch resolution {
+            case .ready:
+                accessMap[container.id] = true
+            case .missingLocation(let id, let name, let provider, _, _):
+                accessMap[container.id] = false
+                if container.id == active?.id {
+                    activeMissingNotice = MissingFolderNotice(containerID: id, containerName: name, providerLabel: provider)
+                }
+            case .deletedOrUnknown:
+                accessMap[container.id] = false
+            }
+        }
+        externalAccessibilityByID = accessMap
+        missingFolderAlert = activeMissingNotice
+        credentialCapacity = await coordinator.credentialAllocator.capacitySnapshot()
+
         if let active {
             coordinator.library.activeContainerNameByAppID[appID] = active.name
-            let resolution = await coordinator.guestContainers.resolveForLaunch(containerID: active.id)
-            if case .missingLocation(let id, let name, let provider, _, _) = resolution {
-                missingFolderAlert = MissingFolderNotice(containerID: id, containerName: name, providerLabel: provider)
-            } else {
-                missingFolderAlert = nil
-            }
             crashState = await coordinator.guestLauncher.crashTracker.state(for: appID, containerID: active.id)
         }
 
@@ -191,76 +214,56 @@ struct GuestContainerSection: View {
     }
 
     private func selectContainer(_ id: UUID) {
-        runGuestMutation {
-            _ = try await coordinator.guestContainers.setActiveSelection(containerID: id, for: appID)
-        }
+        runGuestMutation { _ = try await coordinator.guestContainers.setActiveSelection(containerID: id, for: appID) }
     }
 
     private func makeDefault(_ id: UUID) {
-        runGuestMutation {
-            _ = try await coordinator.guestContainers.setDefaultContainer(id: id)
-        }
+        runGuestMutation { _ = try await coordinator.guestContainers.setDefaultContainer(id: id) }
     }
 
     private func createLocalContainer() {
         let name = newContainerName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
+        runGuestMutation { _ = try await coordinator.guestContainers.createContainer(for: appID, name: name) }
+    }
+
+    private func renameContainer(_ id: UUID) {
+        let trimmed = renameContainerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
         runGuestMutation {
-            _ = try await coordinator.guestContainers.createContainer(for: appID, name: name)
+            let renamed = try await coordinator.guestContainers.renameContainer(id: id, to: trimmed)
+            statusFeedback = .localized(LocalizedStringResource("Renamed container to \(renamed.name).", comment: "Feedback after renaming a guest data container."))
         }
     }
 
     private func handlePickedFolder(_ result: Result<URL, any Error>) {
-        guard case .success(let url) = result else {
-            reconnectingContainerID = nil
-            return
-        }
+        guard case .success(let url) = result else { reconnectingContainerID = nil; return }
         let targetReconnectID = reconnectingContainerID
         reconnectingContainerID = nil
         let captured = GuestFolderBookmarkHelper.createBookmark(for: url)
-        let location = ContainerStorageLocation.externalLinkedFolder(
-            bookmarkHash: captured.bookmarkHash,
-            displayProvider: captured.folderName
-        )
+        let location = ContainerStorageLocation.externalLinkedFolder(bookmarkHash: captured.bookmarkHash, displayProvider: captured.folderName)
 
         runGuestMutation {
-            try await coordinator.fileStore.saveRawData(
-                captured.bookmarkData,
-                to: "Guests/Bookmarks/\(captured.bookmarkHash).bookmark"
-            )
+            try await coordinator.fileStore.saveRawData(captured.bookmarkData, to: "Guests/Bookmarks/\(captured.bookmarkHash).bookmark")
             if let existingID = targetReconnectID {
-                let updated = try await coordinator.guestContainers.reconnectExternalFolder(
-                    containerID: existingID,
-                    storageLocation: location
-                )
+                let updated = try await coordinator.guestContainers.reconnectExternalFolder(containerID: existingID, storageLocation: location)
                 missingFolderAlert = nil
                 statusFeedback = .localized("Reconnected \(updated.name) to \(captured.folderName).")
             } else {
-                _ = try await coordinator.guestContainers.createContainer(
-                    for: appID,
-                    name: captured.folderName,
-                    storageLocation: location
-                )
+                _ = try await coordinator.guestContainers.createContainer(for: appID, name: captured.folderName, storageLocation: location)
             }
         }
     }
 
     private func previewContainerAction(_ action: GuestDataAction, on containerID: UUID) {
         Task {
-            do {
-                let summary = try await coordinator.guestContainers.previewAction(action, on: containerID)
-                pendingConfirmation = .containerAction(summary)
-            } catch {
-                recordFeedback(for: error)
-            }
+            do { pendingConfirmation = .containerAction(try await coordinator.guestContainers.previewAction(action, on: containerID)) }
+            catch { recordFeedback(for: error) }
         }
     }
 
     private func executeContainerAction(_ action: GuestDataAction, on containerID: UUID) {
-        runGuestMutation {
-            let outcome = try await coordinator.guestContainers.executeAction(action, on: containerID)
-            statusFeedback = .verbatim(outcome.summary)
-        }
+        runGuestMutation { statusFeedback = .verbatim(try await coordinator.guestContainers.executeAction(action, on: containerID).summary) }
     }
 
     private func activateVersion(_ version: GuestInstalledVersion) {
@@ -275,11 +278,8 @@ struct GuestContainerSection: View {
                     nil
                 }
                 _ = try await coordinator.guestVersions.prepareDowngrade(
-                    appID: appID,
-                    containerID: activeID,
-                    toVersionID: version.id,
-                    currentDataBytes: 0,
-                    sourceContainerDirectory: sourceDir
+                    appID: appID, containerID: activeID, toVersionID: version.id,
+                    currentDataBytes: 0, sourceContainerDirectory: sourceDir
                 )
             }
             _ = try await coordinator.guestVersions.activateVersion(id: version.id, for: appID)
@@ -318,29 +318,19 @@ struct GuestContainerSection: View {
 
     private func resumeUpdates() {
         Task {
-            await coordinator.versionDecisions.resumeUpdates(
-                bundleID: bundleIdentifier, sourceID: sourceID, channel: releaseChannel
-            )
+            await coordinator.versionDecisions.resumeUpdates(bundleID: bundleIdentifier, sourceID: sourceID, channel: releaseChannel)
             await reloadGuestState()
         }
     }
 
     private func runGuestMutation(_ operation: @escaping @MainActor () async throws -> Void) {
         Task {
-            do {
-                try await operation()
-                await reloadGuestState()
-            } catch {
-                recordFeedback(for: error)
-            }
+            do { try await operation(); await reloadGuestState() }
+            catch { recordFeedback(for: error) }
         }
     }
 
     private func recordFeedback(for error: Error) {
-        if let velaError = error as? VelaError {
-            statusFeedback = .verbatim(velaError.userSummary)
-        } else {
-            statusFeedback = .verbatim(error.localizedDescription)
-        }
+        statusFeedback = .verbatim((error as? VelaError)?.userSummary ?? error.localizedDescription)
     }
 }

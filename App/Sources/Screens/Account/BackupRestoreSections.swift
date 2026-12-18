@@ -15,6 +15,46 @@ struct BackupFeedbackBanner: Equatable {
     let tone: VelaStatusTone
 }
 
+struct BackupFeedbackSection: View {
+    let feedback: BackupFeedbackBanner
+
+    var body: some View {
+        Section {
+            Group {
+                switch feedback.message {
+                case .localized(let resource): VelaStatusBanner(resource, tone: feedback.tone)
+                case .verbatim(let text): VelaStatusBanner(verbatim: text, tone: feedback.tone)
+                }
+            }
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowBackground(Color.clear)
+        }
+    }
+}
+
+struct BackupCreateSection: View {
+    @Binding var exportPassword: String
+    @Binding var confirmPassword: String
+    let isWorking: Bool
+    let onCreateBackup: @MainActor () -> Void
+
+    var body: some View {
+        Section {
+            SecureField("Backup password (min 8 characters)", text: $exportPassword)
+            SecureField("Confirm backup password", text: $confirmPassword)
+            Button(action: onCreateBackup) {
+                Label("Create & Export Encrypted Backup", systemImage: "lock.doc")
+            }
+            .frame(minHeight: 44)
+            .disabled(isWorking || exportPassword.count < 8 || exportPassword != confirmPassword)
+        } header: {
+            Text("Create Encrypted Backup", comment: "Section header to create a password-protected local backup.")
+        } footer: {
+            Text("Protected with AES-GCM encryption and PBKDF2-SHA256 key derivation. Keep your password safe; Vela cannot recover forgotten backup passwords.", comment: "Footer describing encryption guarantees for Vela backups.")
+        }
+    }
+}
+
 enum BackupArchiveLoader: Sendable {
     static func existingArchiveDigests(
         for apps: [AppRecord],
@@ -29,24 +69,6 @@ enum BackupArchiveLoader: Sendable {
             }
         }
         return digests
-    }
-
-    static func loadVerifiedPackages(
-        for apps: [AppRecord],
-        fileStore: AtomicFileStore
-    ) async -> [String: Data] {
-        var loaded: [String: Data] = [:]
-        for app in apps {
-            guard let digest = app.version.sha256Digest, !digest.isEmpty, loaded[digest] == nil else {
-                continue
-            }
-            let path = resolvedArchivePath(for: app, digest: digest)
-            guard let bytes = try? await fileStore.loadRawData(from: path) else { continue }
-            if VelaDigestHelper.sha256Hex(bytes) == digest.lowercased() {
-                loaded[digest] = bytes
-            }
-        }
-        return loaded
     }
 
     private static func resolvedArchivePath(for app: AppRecord, digest: String) -> String {
@@ -113,7 +135,10 @@ struct BackupRecoverabilityRow: View {
 /// Staged restore preview section inspecting a decrypted `.velabackup` before committing changes.
 struct BackupStagedRestoreSection: View {
     let preview: BackupRestorePreview
+    let embeddedPackageCount: Int
+    let guestDataAppCount: Int
     let palette: VelaPalette
+    let isWorking: Bool
     let onDiscard: @MainActor () -> Void
     let onCommitRestore: @MainActor () -> Void
 
@@ -125,6 +150,8 @@ struct BackupStagedRestoreSection: View {
                     .foregroundStyle(palette.secondaryForeground)
             }
             AdaptiveDetailRow("Format Version", technicalValue: "v\(preview.formatVersion)")
+            AdaptiveDetailRow("Embedded Packages", verbatimValue: "\(embeddedPackageCount)")
+            AdaptiveDetailRow("Guest App Data Sets", verbatimValue: "\(guestDataAppCount)")
             AdaptiveDetailRow("Credentials Excluded") {
                 VelaStatusTag(preview.excludesCredentials ? "Yes" : "Included", tone: .positive)
             }
@@ -137,12 +164,8 @@ struct BackupStagedRestoreSection: View {
             }
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    actionButtons
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    actionButtons
-                }
+                HStack(spacing: 10) { actionButtons }
+                VStack(alignment: .leading, spacing: 8) { actionButtons }
             }
         } header: {
             Text("Staged Restore Preview", comment: "Section header showing decrypted backup contents before committing restore.")
@@ -154,10 +177,93 @@ struct BackupStagedRestoreSection: View {
         Button("Discard Preview", action: onDiscard)
             .buttonStyle(.bordered)
             .frame(minHeight: 44)
+            .disabled(isWorking)
 
-        Button("Restore Metadata", action: onCommitRestore)
+        Button("Restore Backup", action: onCommitRestore)
             .buttonStyle(.borderedProminent)
             .frame(minHeight: 44)
+            .disabled(isWorking)
+    }
+}
+
+/// Recovery section displayed when restore reaches `.restoreIncomplete`, allowing targeted
+/// per-app or full retry without touching already-restored items.
+struct BackupIncompleteRestoreSection: View {
+    let outcome: BackupHydrationOutcome
+    let failedApps: [BackupAppEntry]
+    let palette: VelaPalette
+    let isWorking: Bool
+    let onRetryAll: @MainActor () -> Void
+    let onRetryApp: @MainActor (UUID) -> Void
+    let onDismiss: @MainActor () -> Void
+
+    var body: some View {
+        Section {
+            VelaStatusBanner(
+                "Restore Incomplete",
+                message: "Restored \(outcome.restoredAppCount) app(s) and \(outcome.restoredContainerCount) container(s). \(outcome.failedAppIDs.count) item(s) still need retry.",
+                systemImage: "exclamationmark.triangle",
+                tone: .attention
+            )
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowBackground(Color.clear)
+
+            ForEach(failedApps) { app in
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 10) {
+                        failedAppLabels(for: app)
+                        Spacer(minLength: 8)
+                        retryAppButton(for: app)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        failedAppLabels(for: app)
+                        retryAppButton(for: app)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { recoveryActions }
+                VStack(alignment: .leading, spacing: 8) { recoveryActions }
+            }
+        } header: {
+            Text("Restore Incomplete", comment: "Section header when backup restore finished partially and needs retry.")
+        }
+    }
+
+    private func failedAppLabels(for app: BackupAppEntry) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: app.displayName)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(palette.primaryForeground)
+            if let note = outcome.diagnosticNotes.first(where: { $0.hasPrefix("\(app.displayName):") }) {
+                Text(verbatim: note)
+                    .font(.caption)
+                    .foregroundStyle(palette.secondaryForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func retryAppButton(for app: BackupAppEntry) -> some View {
+        Button("Retry Restore") { onRetryApp(app.appID) }
+            .buttonStyle(.bordered)
+            .frame(minHeight: 44)
+            .disabled(isWorking)
+    }
+
+    @ViewBuilder
+    private var recoveryActions: some View {
+        Button("Retry Restore", action: onRetryAll)
+            .buttonStyle(.borderedProminent)
+            .frame(minHeight: 44)
+            .disabled(isWorking)
+
+        Button("Dismiss", action: onDismiss)
+            .buttonStyle(.bordered)
+            .frame(minHeight: 44)
+            .disabled(isWorking)
     }
 }
 
@@ -184,11 +290,9 @@ struct BackupSavedSnapshotsSection: View {
                                 .foregroundStyle(palette.secondaryForeground)
                         }
                         Spacer()
-                        Button("Delete", role: .destructive) {
-                            onDeleteSnapshot(snapshot.snapshotID)
-                        }
-                        .buttonStyle(.bordered)
-                        .frame(minHeight: 44)
+                        Button("Delete", role: .destructive) { onDeleteSnapshot(snapshot.snapshotID) }
+                            .buttonStyle(.bordered)
+                            .frame(minHeight: 44)
                     }
                 }
             }

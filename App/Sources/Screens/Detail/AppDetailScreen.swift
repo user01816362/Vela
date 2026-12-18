@@ -13,6 +13,9 @@ struct AppDetailScreen: View {
     @State private var pendingRemovalRecord: AppRecord?
     @State private var showTechnicalError = false
     @State private var actionFeedback: DetailActionFeedback?
+    @State private var exportDocument: VelaSignedIPADocument?
+    @State private var exportFilename: String = "SignedApp.ipa"
+    @State private var isExportingSignedIPA = false
 
     let coordinator: VelaAppCoordinator
     let subject: AppDetailSubject
@@ -55,6 +58,11 @@ struct AppDetailScreen: View {
         let matchingListing = findStoreListing(for: record)
         let accentColor = resolvedAccent(hex: record.iconAccentHex)
         let preferInspector = horizontalSizeClass != .compact
+        let localIcon = AppIconCache.shared.image(
+            forRelativePath: record.iconRelativePath,
+            rootDirectory: coordinator.fileStore.rootDirectory
+        )
+        let exportableSignedURL = resolvedSignedArchiveURL(for: record)
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -65,12 +73,21 @@ struct AppDetailScreen: View {
                     originLine: originSummary(record.origin),
                     copyKindLabel: copyKindTag(record.copyKind),
                     copyKindTone: copyKindTone(record.copyKind, expiry: record.effectiveExpiryDate),
+                    iconImage: localIcon,
                     iconAccentHex: record.iconAccentHex,
                     accentColor: accentColor,
                     actionID: libraryPrimaryActionID(record: record, job: activeJob),
                     actionTitle: libraryPrimaryActionTitle(record: record, job: activeJob)
                 ) {
                     handleLibraryPrimaryAction(record: record, job: activeJob)
+                }
+
+                if let exportableSignedURL {
+                    SignedIPAExportActionsBar(signedArchiveURL: exportableSignedURL) {
+                        exportDocument = VelaSignedIPADocument(fileURL: exportableSignedURL)
+                        exportFilename = "\(SafePath.sanitizeDisplayFilename(record.displayName, fallback: "SignedApp")).ipa"
+                        isExportingSignedIPA = true
+                    }
                 }
 
                 if let actionFeedback {
@@ -93,20 +110,12 @@ struct AppDetailScreen: View {
 
                 if let activeJob {
                     AppDetailJobSection(
-                        job: activeJob,
-                        accentColor: accentColor,
-                        showTechnicalError: $showTechnicalError,
+                        job: activeJob, accentColor: accentColor, showTechnicalError: $showTechnicalError,
                         onCancel: { cancelJob(activeJob) },
-                        onOpenJob: { targetID in
-                            coordinator.router.open(.job(jobID: targetID, accountScope: activeJob.accountID))
-                        },
+                        onOpenJob: { coordinator.router.open(.job(jobID: $0, accountScope: activeJob.accountID)) },
                         onRetryRestore: { retryRestoreOnly(activeJob) },
                         onExplain: {
-                            coordinator.openContextualHelp(
-                                appID: record.id,
-                                jobID: activeJob.id,
-                                preferInspector: preferInspector
-                            )
+                            coordinator.openContextualHelp(appID: record.id, jobID: activeJob.id, preferInspector: preferInspector)
                         }
                     )
                 }
@@ -153,15 +162,9 @@ struct AppDetailScreen: View {
 
                 AppDetailHelpCard(
                     onAskAboutApp: {
-                        coordinator.openContextualHelp(
-                            appID: record.id,
-                            jobID: activeJob?.id,
-                            preferInspector: preferInspector
-                        )
+                        coordinator.openContextualHelp(appID: record.id, jobID: activeJob?.id, preferInspector: preferInspector)
                     },
-                    onReviewOptions: {
-                        coordinator.router.activeSheet = .reviewOptions(appID: record.id)
-                    }
+                    onReviewOptions: { coordinator.router.activeSheet = .reviewOptions(appID: record.id) }
                 )
             }
             .padding()
@@ -192,12 +195,26 @@ struct AppDetailScreen: View {
                     }
                     if !record.isHostApp {
                         Divider()
+                        Button(
+                            record.isHidden ? "Unhide App" : "Hide App",
+                            systemImage: record.isHidden ? "eye" : "eye.slash"
+                        ) {
+                            Task { await coordinator.toggleHiddenState(for: record.id) }
+                        }
                         Button("Remove from Vela", systemImage: "trash", role: .destructive) {
                             pendingRemovalRecord = record
                         }
                     }
                 }
             }
+        }
+        .fileExporter(
+            isPresented: $isExportingSignedIPA,
+            document: exportDocument,
+            contentType: VelaSignedIPADocument.ipaContentType,
+            defaultFilename: exportFilename
+        ) { _ in
+            exportDocument = nil
         }
         .confirmationDialog(
             "Remove app from Vela?",
@@ -240,6 +257,7 @@ struct AppDetailScreen: View {
                     originLine: "\(listing.developerName) · \u{2066}\(feed.domain)\u{2069}",
                     copyKindLabel: "Store Listing",
                     copyKindTone: .neutral,
+                    remoteIconURL: listing.iconURL,
                     iconAccentHex: listing.tintColorHex,
                     accentColor: accentColor,
                     actionID: storeActionID(for: route),
@@ -261,6 +279,7 @@ struct AppDetailScreen: View {
                 }
 
                 StoreRouteEvidenceCard(route: route)
+                storeScreenshotsSection(for: listing)
 
                 if let latest {
                     AppDetailChangesCard(
@@ -284,17 +303,11 @@ struct AppDetailScreen: View {
                     sourcePrivacyText: listing.privacyTextDeclaredBySource
                 )
 
-                if !listing.versions.isEmpty {
-                    StoreVersionHistoryCard(versions: listing.versions)
-                }
+                storeVersionHistorySection(feed: feed, listing: listing)
 
                 AppDetailHelpCard(
                     onAskAboutApp: {
-                        coordinator.openContextualHelp(
-                            appID: installedMatch?.id,
-                            jobID: nil,
-                            preferInspector: preferInspector
-                        )
+                        coordinator.openContextualHelp(appID: installedMatch?.id, jobID: nil, preferInspector: preferInspector)
                     },
                     onReviewOptions: nil
                 )
@@ -308,6 +321,17 @@ struct AppDetailScreen: View {
 
     func setActionFeedback(_ feedback: DetailActionFeedback?) {
         actionFeedback = feedback
+    }
+
+    private func resolvedSignedArchiveURL(for record: AppRecord) -> URL? {
+        guard record.copyKind == .signedOutput,
+              let relativePath = record.archiveRelativePath,
+              !relativePath.isEmpty,
+              let safe = try? SafePath.resolve(relativePath: relativePath, inside: coordinator.fileStore.rootDirectory),
+              FileManager.default.fileExists(atPath: safe.resolvedURL.path) else {
+            return nil
+        }
+        return safe.resolvedURL
     }
 
     private func resolvedAccent(hex: String?) -> Color? {

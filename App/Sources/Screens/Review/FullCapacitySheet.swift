@@ -84,9 +84,19 @@ struct FullCapacitySheet: View {
         if !coordinator.activity.swapCandidates.isEmpty {
             return coordinator.activity.swapCandidates
         }
+        var backupSupport: [UUID: BackupSupportStatus] = [:]
+        let backedUpIDs = Set(coordinator.backupSnapshots.flatMap { $0.apps.map(\.appID) })
+        for record in coordinator.library.records where record.copyKind == .installedOnDevice {
+            if backedUpIDs.contains(record.id) {
+                backupSupport[record.id] = .verifiedRecoverable(
+                    requiresHelperApp: false,
+                    excludedDataDescriptions: ["Keychain credentials and device pairing records stay excluded."]
+                )
+            }
+        }
         return coordinator.swapPlanner.evaluateCandidates(
             installedApps: coordinator.library.records,
-            backupSupportByAppID: [:],
+            backupSupportByAppID: backupSupport,
             availableDiskBytes: coordinator.systemHealthSnapshot?.availableDiskBytes
         )
     }

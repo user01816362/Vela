@@ -1,45 +1,104 @@
 import Foundation
+import Observation
 import VelaAssistant
 import VelaCore
 
-/// Coordinates deterministic diagnosis refresh, redacted context budgeting, provider routing,
-/// and incremental Markdown streaming for `ContextualHelpView`.
+/// Token count snapshot emitted at the end of a cloud streaming turn.
+public struct CloudTokenUsage: Equatable, Sendable {
+    public let inputTokens: Int?
+    public let outputTokens: Int?
+}
+
+/// Coordinates live deterministic diagnostics, thread & draft persistence, redacted context
+/// budgeting, host-only cloud API key resolution, and real SSE / on-device Markdown streaming.
 @MainActor
-enum ContextualHelpDriver {
-    static func refreshDeterministicGuidance(coordinator: VelaAppCoordinator) {
-        let app = coordinator.help.isContextChipAttached
-            ? coordinator.help.anchorAppID.flatMap { coordinator.library.record(id: $0) }
-            : nil
-        let job = coordinator.help.isContextChipAttached
-            ? coordinator.help.anchorJobID.flatMap { coordinator.activity.job(id: $0) }
-            : nil
-        let input = HelpDiagnosticInput(
-            app: app,
-            job: job,
-            readinessReport: nil,
-            capacity: coordinator.activity.capacitySummary,
-            activeAccountID: coordinator.store.activePurchasingAccountID,
-            activeTeamID: coordinator.signingIdentities.first?.teamID,
-            developerMode: .unknown,
-            redactionPolicy: RedactionPolicy.fromApps(coordinator.library.records)
-        )
+@Observable
+final class ContextualHelpDriver {
+    private(set) var cloudAPIKeyStore: CloudAPIKeyStore
+    let cloudStreamingClient: CloudSSEStreamingClient
+
+    private(set) var configuredCloudProviderIDs: Set<String> = []
+    private(set) var activeStatusNote: String? = nil
+    private(set) var lastTokenUsage: CloudTokenUsage? = nil
+    private(set) var lastSubmittedQuestion: String? = nil
+
+    private let hasInjectedKeyStore: Bool
+    private var didBindCoordinatorKeyStore: Bool = false
+    private var cachedSecretTokens: [String] = []
+
+    init(
+        cloudAPIKeyStore: CloudAPIKeyStore? = nil,
+        cloudStreamingClient: CloudSSEStreamingClient = CloudSSEStreamingClient()
+    ) {
+        if let cloudAPIKeyStore {
+            self.cloudAPIKeyStore = cloudAPIKeyStore
+            self.hasInjectedKeyStore = true
+        } else {
+            self.cloudAPIKeyStore = CloudAPIKeyStore()
+            self.hasInjectedKeyStore = false
+        }
+        self.cloudStreamingClient = cloudStreamingClient
+    }
+
+    func syncProviders(coordinator: VelaAppCoordinator) async {
+        if !hasInjectedKeyStore && !didBindCoordinatorKeyStore {
+            cloudAPIKeyStore = coordinator.makeCloudAPIKeyStore()
+            didBindCoordinatorKeyStore = true
+        }
+        configuredCloudProviderIDs = await coordinator.syncAssistantProviders(using: cloudAPIKeyStore)
+        cachedSecretTokens = await cloudAPIKeyStore.allSecretsForRedaction()
+    }
+
+    func refreshDeterministicGuidance(coordinator: VelaAppCoordinator) async {
+        let context = currentHelpContext(coordinator: coordinator, question: nil)
+        let policy = await coordinator.redactionPolicy(using: cloudAPIKeyStore)
+        cachedSecretTokens = policy.customSecretTokens
+        let input = await coordinator.makeLiveHelpDiagnosticInput(for: context, redactionPolicy: policy)
         let answer = coordinator.diagnosticsEngine.diagnose(input)
         coordinator.help.deterministicAnswer = answer
         coordinator.help.currentContextFingerprint = answer.contextFingerprint
     }
 
-    static func buildTranscriptSnapshot(coordinator: VelaAppCoordinator) -> ConversationTranscript {
+    func restoreThreadAndDraft(coordinator: VelaAppCoordinator) async {
+        let threadID = coordinator.help.threadID
+        if coordinator.help.messages.isEmpty,
+           let saved = try? await coordinator.providerRouter.thread(id: threadID) {
+            let restored = saved.activeMessages().map { msg in
+                HelpRenderedMessage(
+                    id: msg.id,
+                    role: msg.role,
+                    rawMarkdown: msg.content,
+                    blocks: StreamingMarkdownEngine.parse(msg.content),
+                    createdAt: msg.createdAt
+                )
+            }
+            if !restored.isEmpty {
+                coordinator.help.messages = restored
+            }
+        }
+        if coordinator.help.draftText.isEmpty {
+            let savedDraft = await coordinator.providerRouter.draft(forThread: threadID)
+            if !savedDraft.isEmpty {
+                coordinator.help.draftText = savedDraft
+            }
+        }
+    }
+
+    func persistDraft(_ draft: String, coordinator: VelaAppCoordinator) {
+        let threadID = coordinator.help.threadID
+        Task {
+            await coordinator.providerRouter.saveDraft(draft, forThread: threadID)
+        }
+    }
+
+    func buildTranscriptSnapshot(coordinator: VelaAppCoordinator) -> ConversationTranscript {
         var transcript = ConversationTranscript(
+            threadID: coordinator.help.threadID,
             accountScopeID: coordinator.store.activePurchasingAccountID,
             title: coordinator.help.anchorAppName ?? "Vela Help"
         )
         for msg in coordinator.help.messages {
-            let role: TranscriptRole = {
-                switch msg.role {
-                case .user: return .user
-                default: return .assistant
-                }
-            }()
+            let role: TranscriptRole = (msg.role == .user) ? .user : .assistant
             transcript.append(
                 TranscriptMessage(
                     id: msg.id,
@@ -53,12 +112,15 @@ enum ContextualHelpDriver {
         return transcript
     }
 
-    static func buildRedactedTranscriptExport(coordinator: VelaAppCoordinator) -> String {
-        let policy = RedactionPolicy.fromApps(coordinator.library.records)
+    func buildRedactedTranscriptExport(coordinator: VelaAppCoordinator) -> String {
+        let policy = RedactionPolicy.fromApps(
+            coordinator.library.records,
+            customSecretTokens: cachedSecretTokens
+        )
         return buildTranscriptSnapshot(coordinator: coordinator).exportRedactedMarkdown(policy: policy)
     }
 
-    static func buildEvidenceJournal(coordinator: VelaAppCoordinator) -> TaskEvidenceJournal {
+    func buildEvidenceJournal(coordinator: VelaAppCoordinator) -> TaskEvidenceJournal {
         var facts: [VerifiedFact] = []
         if let answer = coordinator.help.deterministicAnswer {
             for (index, bullet) in answer.evidenceBullets.enumerated() {
@@ -72,25 +134,52 @@ enum ContextualHelpDriver {
                 )
             }
         }
+        let context = currentHelpContext(coordinator: coordinator, question: nil)
+        facts.append(contentsOf: coordinator.liveDiagnosticContextFacts(for: context))
         return TaskEvidenceJournal(
             currentGoal: coordinator.help.anchorAppName.map { "Diagnose \($0)" },
             verifiedFacts: facts
         )
     }
 
-    static func sendFollowUp(
+    func stopStreaming(coordinator: VelaAppCoordinator) {
+        let threadID = coordinator.help.threadID
+        coordinator.help.stopStreaming()
+        activeStatusNote = nil
+        Task {
+            await coordinator.providerRouter.stopGeneration(threadID: threadID)
+        }
+    }
+
+    func startFreshThread(coordinator: VelaAppCoordinator) {
+        let previousThreadID = coordinator.help.threadID
+        stopStreaming(coordinator: coordinator)
+        coordinator.help.startFreshThread()
+        activeStatusNote = nil
+        lastTokenUsage = nil
+        lastSubmittedQuestion = nil
+        Task {
+            await coordinator.providerRouter.saveDraft("", forThread: previousThreadID)
+        }
+    }
+
+    func sendFollowUp(
         coordinator: VelaAppCoordinator,
         locale: Locale,
         questionOverride: String? = nil,
         appendUserMessage: Bool = true,
         approvedConsent: CloudTransmissionConsent?,
-        onProviderNotice: @escaping @MainActor (HelpBannerNotice?) -> Void
+        onProviderNotice: @escaping @MainActor (HelpBannerNotice?) -> Void,
+        onMissingAPIKey: @escaping @MainActor (AssistantProviderDescriptor) -> Void
     ) {
         let sourceText = questionOverride ?? coordinator.help.draftText
         let trimmed = sourceText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
-        let policy = RedactionPolicy.fromApps(coordinator.library.records)
+        lastSubmittedQuestion = trimmed
+        activeStatusNote = nil
+        lastTokenUsage = nil
+
         if appendUserMessage {
             let userMessage = HelpRenderedMessage(
                 id: UUID(),
@@ -101,23 +190,34 @@ enum ContextualHelpDriver {
             )
             coordinator.help.messages.append(userMessage)
             coordinator.help.draftText = ""
+        } else if let last = coordinator.help.messages.last,
+                  last.role == .assistant,
+                  last.wasInterrupted,
+                  last.rawMarkdown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            coordinator.help.messages.removeLast()
         }
         onProviderNotice(nil)
 
-        let outgoing = ContextBudgetManager().buildOutgoingContext(
-            providerID: coordinator.help.selectedProviderID,
-            systemInstructions: "Explain Vela signing, slot, refresh, and guest evidence concisely using verified facts only.",
-            transcript: buildTranscriptSnapshot(coordinator: coordinator),
-            journal: buildEvidenceJournal(coordinator: coordinator),
-            configuration: ContextBudgetConfiguration(
-                contextWindowTokens: coordinator.help.selectedProvider.contextWindowTokens
-            ),
-            redactionPolicy: policy
-        )
-        coordinator.help.retainedContextSummary = outgoing.retainedSummary
-
         coordinator.help.activeStreamTask?.cancel()
         coordinator.help.activeStreamTask = Task { @MainActor in
+            let threadID = coordinator.help.threadID
+            let policy = await coordinator.redactionPolicy(using: cloudAPIKeyStore)
+            cachedSecretTokens = policy.customSecretTokens
+            await coordinator.providerRouter.saveDraft("", forThread: threadID)
+            try? await coordinator.providerRouter.storeThread(buildTranscriptSnapshot(coordinator: coordinator))
+
+            let outgoing = ContextBudgetManager().buildOutgoingContext(
+                providerID: coordinator.help.selectedProviderID,
+                systemInstructions: "Explain Vela signing, slot, refresh, store, and guest evidence concisely using verified facts only.",
+                transcript: buildTranscriptSnapshot(coordinator: coordinator),
+                journal: buildEvidenceJournal(coordinator: coordinator),
+                configuration: ContextBudgetConfiguration(
+                    contextWindowTokens: coordinator.help.selectedProvider.contextWindowTokens
+                ),
+                redactionPolicy: policy
+            )
+            coordinator.help.retainedContextSummary = outgoing.retainedSummary
+
             let decision = await coordinator.providerRouter.prepareRoute(
                 for: outgoing,
                 providerID: coordinator.help.selectedProviderID,
@@ -126,159 +226,122 @@ enum ContextualHelpDriver {
             )
             await handleRouteDecision(
                 decision,
+                outgoing: outgoing,
                 coordinator: coordinator,
                 question: trimmed,
                 policy: policy,
-                onProviderNotice: onProviderNotice
+                onProviderNotice: onProviderNotice,
+                onMissingAPIKey: onMissingAPIKey
             )
         }
     }
 
-    private static func handleRouteDecision(
+    func emitOfflineFallbackReply(coordinator: VelaAppCoordinator, question: String?) async {
+        let offline = AssistantProviderDescriptor.offlineDeterministicPreset()
+        coordinator.help.selectedProviderID = offline.id
+        coordinator.help.pendingCloudPreview = nil
+        coordinator.help.pendingQuestionForConsent = nil
+        coordinator.help.streamState = .idle
+        activeStatusNote = nil
+
+        let policy = await coordinator.redactionPolicy(using: cloudAPIKeyStore)
+        cachedSecretTokens = policy.customSecretTokens
+        _ = try? await coordinator.providerRouter.switchProvider(
+            to: offline.id,
+            threadID: coordinator.help.threadID,
+            journal: buildEvidenceJournal(coordinator: coordinator),
+            explicitApprovalAfterPartialOutput: true,
+            policy: policy
+        )
+        await emitDeterministicReply(
+            coordinator: coordinator,
+            question: question ?? lastSubmittedQuestion ?? "",
+            policy: policy
+        )
+    }
+
+    func setActiveStatusNote(_ note: String?) {
+        activeStatusNote = note
+    }
+
+    func setLastTokenUsage(_ usage: CloudTokenUsage?) {
+        lastTokenUsage = usage
+    }
+
+    func currentHelpContext(coordinator: VelaAppCoordinator, question: String?) -> HelpContext {
+        guard coordinator.help.isContextChipAttached else {
+            return HelpContext(appID: nil, jobID: nil, question: question)
+        }
+        return HelpContext(
+            appID: coordinator.help.anchorAppID,
+            jobID: coordinator.help.anchorJobID,
+            question: question
+        )
+    }
+
+    private func handleRouteDecision(
         _ decision: ProviderRouteDecision,
+        outgoing: OutgoingModelContext,
         coordinator: VelaAppCoordinator,
         question: String,
         policy: RedactionPolicy,
-        onProviderNotice: @escaping @MainActor (HelpBannerNotice?) -> Void
+        onProviderNotice: @escaping @MainActor (HelpBannerNotice?) -> Void,
+        onMissingAPIKey: @escaping @MainActor (AssistantProviderDescriptor) -> Void
     ) async {
         switch decision {
-        case .requiresCloudConsent(_, let preview):
+        case .requiresCloudConsent(let provider, let preview):
+            let savedKey = try? await cloudAPIKeyStore.loadAPIKey(forProviderID: provider.id)
+            guard let savedKey, !savedKey.isEmpty else {
+                coordinator.help.pendingQuestionForConsent = question
+                coordinator.help.pendingCloudPreview = nil
+                onMissingAPIKey(provider)
+                return
+            }
             coordinator.help.pendingQuestionForConsent = question
             coordinator.help.pendingCloudPreview = preview
+
         case .offlineDeterministic(_, let notice):
             coordinator.help.pendingQuestionForConsent = nil
             onProviderNotice(notice.map(HelpBannerNotice.verbatim))
-            emitDeterministicReply(coordinator: coordinator, question: question, policy: policy)
+            await emitDeterministicReply(coordinator: coordinator, question: question, policy: policy)
+
         case .readyLocalOnDevice:
             coordinator.help.pendingQuestionForConsent = nil
             await streamOnDeviceReply(coordinator: coordinator, question: question, policy: policy)
-        case .readyOptInCloud(let provider, _, _, _):
+
+        case .readyOptInCloud(let provider, let validatedEndpoint, let effortResolution, let consent):
             coordinator.help.pendingQuestionForConsent = nil
-            onProviderNotice(
-                .localized(
-                    LocalizedStringResource(
-                        "Cloud consent verified for \(provider.displayName). Using verified offline diagnostics until an external cloud adapter is configured.",
-                        comment: "Notice shown when cloud consent succeeds without an external cloud transport configured."
-                    )
-                )
+            let preview = RedactedOutgoingPreview.build(
+                from: outgoing,
+                provider: provider,
+                destinationHost: validatedEndpoint.host
             )
-            emitDeterministicReply(coordinator: coordinator, question: question, policy: policy)
+            guard consent.satisfies(preview) else {
+                coordinator.help.pendingQuestionForConsent = question
+                coordinator.help.pendingCloudPreview = preview
+                return
+            }
+            guard let apiKey = try? await cloudAPIKeyStore.loadAPIKey(forProviderID: provider.id),
+                  !apiKey.isEmpty else {
+                coordinator.help.pendingQuestionForConsent = question
+                onMissingAPIKey(provider)
+                return
+            }
+            await streamCloudReply(
+                provider: provider,
+                preview: preview,
+                consent: consent,
+                outgoing: outgoing,
+                effort: effortResolution.effective,
+                apiKey: apiKey,
+                policy: policy,
+                coordinator: coordinator
+            )
+
         case .blocked(let reason, _, let nextStep):
             coordinator.help.pendingQuestionForConsent = nil
             onProviderNotice(.verbatim("\(reason) \(nextStep)"))
-            emitDeterministicReply(coordinator: coordinator, question: question, policy: policy)
+            await emitDeterministicReply(coordinator: coordinator, question: question, policy: policy)
         }
-    }
-
-    private static func emitDeterministicReply(
-        coordinator: VelaAppCoordinator,
-        question: String,
-        policy: RedactionPolicy
-    ) {
-        let app = coordinator.help.isContextChipAttached
-            ? coordinator.help.anchorAppID.flatMap { coordinator.library.record(id: $0) }
-            : nil
-        let job = coordinator.help.isContextChipAttached
-            ? coordinator.help.anchorJobID.flatMap { coordinator.activity.job(id: $0) }
-            : nil
-        let input = HelpDiagnosticInput(
-            question: question,
-            app: app,
-            job: job,
-            capacity: coordinator.activity.capacitySummary,
-            activeAccountID: coordinator.store.activePurchasingAccountID,
-            activeTeamID: coordinator.signingIdentities.first?.teamID,
-            redactionPolicy: policy
-        )
-        let answer = coordinator.diagnosticsEngine.diagnose(input)
-        var lines = ["### \(answer.headline)", "", answer.explanation]
-        if !answer.evidenceBullets.isEmpty {
-            lines.append("")
-            lines.append("**Evidence**")
-            for bullet in answer.evidenceBullets {
-                lines.append("- \(bullet)")
-            }
-        }
-        let markdown = lines.joined(separator: "\n")
-        coordinator.help.messages.append(
-            HelpRenderedMessage(
-                id: UUID(),
-                role: .assistant,
-                rawMarkdown: markdown,
-                blocks: StreamingMarkdownEngine.parse(markdown),
-                createdAt: Date()
-            )
-        )
-    }
-
-    private static func streamOnDeviceReply(
-        coordinator: VelaAppCoordinator,
-        question: String,
-        policy: RedactionPolicy
-    ) async {
-        let requestID = UUID()
-        let messageID = UUID()
-        var engine = StreamingMarkdownEngine()
-        coordinator.help.streamState = .streaming(requestID: requestID, partialText: "")
-        coordinator.help.messages.append(
-            HelpRenderedMessage(
-                id: messageID,
-                role: .assistant,
-                rawMarkdown: "",
-                blocks: [],
-                createdAt: Date(),
-                isStreaming: true
-            )
-        )
-
-        let runner = AppleOnDeviceSessionRunner()
-        let safePrompt = RedactionGuard.redactString(question, policy: policy)
-        do {
-            for try await delta in runner.streamResponse(
-                instructions: "Answer concisely about Vela app signing and status without inventing dates or executing actions.",
-                prompt: safePrompt
-            ) {
-                if Task.isCancelled { break }
-                engine.append(delta)
-                updateStreamingMessage(coordinator: coordinator, id: messageID, engine: engine, isStreaming: true, interrupted: false)
-                coordinator.help.streamState = .streaming(requestID: requestID, partialText: engine.rawSource)
-            }
-            engine.finish()
-            let cancelled = Task.isCancelled
-            updateStreamingMessage(coordinator: coordinator, id: messageID, engine: engine, isStreaming: false, interrupted: cancelled)
-            coordinator.help.streamState = cancelled
-                ? .cancelled(requestID: requestID, partialText: engine.rawSource)
-                : .completed(requestID: requestID, finalText: engine.rawSource)
-        } catch {
-            engine.finish()
-            updateStreamingMessage(coordinator: coordinator, id: messageID, engine: engine, isStreaming: false, interrupted: true)
-            coordinator.help.streamState = .interrupted(
-                requestID: requestID,
-                partialText: engine.rawSource,
-                canRetry: true,
-                canContinue: false,
-                reason: error.localizedDescription
-            )
-        }
-    }
-
-    private static func updateStreamingMessage(
-        coordinator: VelaAppCoordinator,
-        id: UUID,
-        engine: StreamingMarkdownEngine,
-        isStreaming: Bool,
-        interrupted: Bool
-    ) {
-        guard let idx = coordinator.help.messages.firstIndex(where: { $0.id == id }) else { return }
-        let existing = coordinator.help.messages[idx]
-        coordinator.help.messages[idx] = HelpRenderedMessage(
-            id: existing.id,
-            role: existing.role,
-            rawMarkdown: engine.rawSource,
-            blocks: engine.blocks,
-            createdAt: existing.createdAt,
-            isStreaming: isStreaming,
-            wasInterrupted: interrupted
-        )
     }
 }

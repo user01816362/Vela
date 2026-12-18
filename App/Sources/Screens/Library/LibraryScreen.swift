@@ -51,8 +51,13 @@ struct LibraryScreen: View {
                     .accessibilityLabel("Activity, \(coordinator.activity.activeWorkCount) active")
                 }
 
-                Button {
-                    isImportingIPA = true
+                Menu {
+                    Button("Import IPA from Files…", systemImage: "doc.badge.plus") {
+                        isImportingIPA = true
+                    }
+                    Button("Download from HTTPS URL", systemImage: "link.badge.plus") {
+                        coordinator.router.presentSheet(.httpsImport, preservingCurrent: false)
+                    }
                 } label: {
                     Label("Import IPA", systemImage: "plus")
                 }
@@ -189,18 +194,25 @@ private struct LibraryPopulatedList: View {
                             )
                         }
 
+                        let iconImage = AppIconCache.shared.image(
+                            forRelativePath: record.iconRelativePath,
+                            rootDirectory: coordinator.fileStore.rootDirectory
+                        )
+
                         LibraryAppRow(
                             appID: record.id,
                             displayName: record.displayName,
                             copyKind: record.copyKind,
                             versionDisplay: record.version.formattedDisplayVersion,
                             effectiveExpiryDate: record.effectiveExpiryDate,
+                            iconImage: iconImage,
                             iconAccentHex: record.iconAccentHex,
                             activeContainerName: library.activeContainerNameByAppID[record.id],
                             hasUpdateAvailable: library.updateAvailableAppIDs.contains(record.id),
                             activeJobStage: job?.stage,
                             activeJobProgress: progressState,
                             isHostApp: record.isHostApp,
+                            isHiddenApp: record.isHidden,
                             onOpenDetail: { openDetail(for: record.id) },
                             onPrimaryAction: { action in
                                 handleRowAction(action, record: record, activeJob: job)
@@ -212,6 +224,9 @@ private struct LibraryPopulatedList: View {
                                     preferInspector: preferInspectorForHelp
                                 )
                             },
+                            onToggleHidden: {
+                                Task { await coordinator.toggleHiddenState(for: record.id) }
+                            },
                             onRequestRemove: { onRequestRemove(record) }
                         )
                     }
@@ -221,7 +236,8 @@ private struct LibraryPopulatedList: View {
         .listStyle(.insetGrouped)
         .searchable(text: $library.searchText, prompt: Text("Search apps"))
         .refreshable {
-            coordinator.activity.capacitySummary = await coordinator.capacityPlanner.currentSummary()
+            await coordinator.syncObservedCapacityState()
+            await coordinator.recomputeSourceUpdates()
             coordinator.refreshLibraryBanner()
         }
     }

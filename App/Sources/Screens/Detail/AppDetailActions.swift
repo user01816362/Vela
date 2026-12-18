@@ -226,35 +226,26 @@ extension AppDetailScreen {
         switch route {
         case .directAuthorizedDownload(let url, let digest, _, _):
             Task {
-                do {
-                    let transfer = try await coordinator.transferQueue.enqueueTransfer(
-                        bundleIdentifier: listing.bundleIdentifier,
-                        appName: listing.name,
-                        outcome: .installOnDevice,
-                        sourceURL: url,
-                        suggestedFilename: "\(listing.name).ipa",
-                        expectedTotalBytes: version?.size,
-                        expectedSHA256: digest,
-                        accountID: coordinator.store.activePurchasingAccountID,
-                        sourceID: listing.sourceID
+                let sourceName = coordinator.store.feedsBySourceID[listing.sourceID]?.name ?? listing.sourceDomain
+                let matchingAppID = coordinator.library.records.first {
+                    $0.bundleIdentifier == listing.bundleIdentifier
+                }?.id
+                if let jobID = await coordinator.startLiveDownload(
+                    appName: listing.name,
+                    bundleID: listing.bundleIdentifier,
+                    remoteURL: url,
+                    expectedSHA256: digest,
+                    sourceName: sourceName,
+                    sourceID: listing.sourceID,
+                    version: version?.version,
+                    expectedTotalBytes: version?.size,
+                    appID: matchingAppID
+                ) {
+                    coordinator.router.open(
+                        .job(jobID: jobID, accountScope: coordinator.store.activePurchasingAccountID)
                     )
-                    coordinator.activity.transfers = await coordinator.transferQueue.allTransfers()
-                    coordinator.activity.upsertJob(transfer.job)
-                    coordinator.router.open(.job(jobID: transfer.job.id, accountScope: transfer.job.accountID))
-                } catch let error as VelaError {
-                    coordinator.activity.lastError = error
+                } else if let error = coordinator.activity.lastError {
                     setActionFeedback(DetailActionFeedback(message: .verbatim(error.userSummary), tone: .critical))
-                } catch {
-                    let wrapped = VelaError(
-                        category: .networkBlocked,
-                        stage: "store_download",
-                        userSummary: "Vela could not queue this download.",
-                        correctiveAction: "Verify the source link and try again.",
-                        technicalCode: error.localizedDescription,
-                        isRetryable: true
-                    )
-                    coordinator.activity.lastError = wrapped
-                    setActionFeedback(DetailActionFeedback(message: .verbatim(error.localizedDescription), tone: .critical))
                 }
             }
         case .handoffToAppStore(let url, _, _, _), .handoffToTestFlight(let url, _, _, _):
@@ -266,6 +257,12 @@ extension AppDetailScreen {
 
     func cancelJob(_ job: JobRecord) {
         guard job.isCancellable else { return }
+        if coordinator.store.activeTransferIDByJobID[job.id] != nil {
+            Task {
+                await coordinator.cancelDownload(jobID: job.id)
+            }
+            return
+        }
         coordinator.activity.upsertJob(job.transitioning(to: .cancelled))
         Task {
             _ = await coordinator.capacityPlanner.releaseReservation(for: job.id)

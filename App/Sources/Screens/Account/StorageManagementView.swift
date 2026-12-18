@@ -4,7 +4,8 @@ import VelaDesignSystem
 import VelaGuests
 
 /// Per-app storage breakdown, opt-in cache cleanup with honest partial outcome reporting,
-/// non-destructive `Recover Unlinked Data` staging, and clear Remove Record vs Delete Files vs Uninstall guide.
+/// real unlinked data scan & non-destructive `Stage Recovery`, explicit per-app `Delete Files`,
+/// and clear Remove Record vs Delete Files vs Uninstall guide.
 public struct StorageManagementView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
@@ -16,23 +17,17 @@ public struct StorageManagementView: View {
     @State private var lastCleanupReport: CacheCleanupReport? = nil
     @State private var cacheRelativePathByItemID: [UUID: String] = [:]
     @State private var recoveryStatus: StorageRecoveryBanner? = nil
+    @State private var storedFileAppIDs: Set<UUID> = []
+    @State private var pendingDeleteFilesApp: AppRecord? = nil
+    @State private var fileDeletionStatus: StorageRecoveryBanner? = nil
 
     public let coordinator: VelaAppCoordinator
 
-    public init(coordinator: VelaAppCoordinator) {
-        self.coordinator = coordinator
-    }
-
-    private var visibleApps: [AppRecord] {
-        coordinator.library.records.filter { !$0.isHidden }
-    }
+    public init(coordinator: VelaAppCoordinator) { self.coordinator = coordinator }
+    private var visibleApps: [AppRecord] { coordinator.library.records.filter { !$0.isHidden } }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
-        )
+        let palette = VelaPalette.resolved(for: colorScheme, mode: coordinator.appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
 
         List {
             volumeOverviewSection(palette: palette)
@@ -44,8 +39,12 @@ public struct StorageManagementView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Storage Management")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            await loadStorageDiagnostics()
+        .task { await loadStorageDiagnostics() }
+        .confirmationDialog("Delete Stored Files?", item: $pendingDeleteFilesApp, titleVisibility: .visible) { app in
+            Button("Delete Files", role: .destructive) { Task { await deleteFiles(for: app) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { app in
+            Text("Deletes archived IPA and icon files stored inside Vela for \(app.displayName). Installed Home Screen apps remain untouched.", comment: "Confirmation dialog message before deleting locally stored IPA and icon files for an app.")
         }
     }
 
@@ -53,15 +52,9 @@ public struct StorageManagementView: View {
         let trackedBytes = visibleApps.compactMap(\.version.sizeBytes).reduce(0, +)
         return Section {
             if let freeBytes = coordinator.systemHealthSnapshot?.availableDiskBytes {
-                AdaptiveDetailRow(
-                    "Available Device Storage",
-                    verbatimValue: freeBytes.formatted(ByteCountFormatStyle(style: .file, locale: locale))
-                )
+                AdaptiveDetailRow("Available Device Storage", verbatimValue: freeBytes.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
             }
-            AdaptiveDetailRow(
-                "Tracked Packages",
-                verbatimValue: trackedBytes.formatted(ByteCountFormatStyle(style: .file, locale: locale))
-            )
+            AdaptiveDetailRow("Tracked Packages", verbatimValue: trackedBytes.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
         } header: {
             Text("Storage Overview", comment: "Section header for device free space and tracked app sizes.")
         }
@@ -78,25 +71,13 @@ public struct StorageManagementView: View {
                 }
 
             if let preview = cleanupPreview {
-                AdaptiveDetailRow(
-                    "Recoverable Cache",
-                    verbatimValue: preview.totalRecoverableBytes.formatted(ByteCountFormatStyle(style: .file, locale: locale))
-                )
-                AdaptiveDetailRow(
-                    "Eligible Containers",
-                    verbatimValue: "\(preview.eligibleItems.count)"
-                )
+                AdaptiveDetailRow("Recoverable Cache", verbatimValue: preview.totalRecoverableBytes.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
+                AdaptiveDetailRow("Eligible Containers", verbatimValue: "\(preview.eligibleItems.count)")
                 if !preview.skippedActiveSessions.isEmpty {
-                    AdaptiveDetailRow(
-                        "Skipped (Active Session)",
-                        verbatimValue: "\(preview.skippedActiveSessions.count)"
-                    )
+                    AdaptiveDetailRow("Skipped (Active Session)", verbatimValue: "\(preview.skippedActiveSessions.count)")
                 }
                 if !preview.unavailableExternalFolders.isEmpty {
-                    AdaptiveDetailRow(
-                        "Unavailable External Folders",
-                        verbatimValue: "\(preview.unavailableExternalFolders.count)"
-                    )
+                    AdaptiveDetailRow("Unavailable External Folders", verbatimValue: "\(preview.unavailableExternalFolders.count)")
                 }
             }
 
@@ -111,9 +92,7 @@ public struct StorageManagementView: View {
                 .listRowBackground(Color.clear)
             }
 
-            Button {
-                Task { await runEligibleCacheCleanup() }
-            } label: {
+            Button { Task { await runEligibleCacheCleanup() } } label: {
                 Label("Clean Eligible Caches", systemImage: "trash.slash")
             }
             .frame(minHeight: 44)
@@ -121,35 +100,20 @@ public struct StorageManagementView: View {
         } header: {
             Text("Opt-In Cache Cleanup", comment: "Section header for opt-in cache cleanup controls.")
         } footer: {
-            Text(
-                "Automatic cleanup stays off until enabled. Active guest sessions and unreachable external folders are skipped and reported separately.",
-                comment: "Footer explaining cache cleanup safety guarantees."
-            )
+            Text("Automatic cleanup stays off until enabled. Active guest sessions and unreachable external folders are skipped and reported separately.", comment: "Footer explaining cache cleanup safety guarantees.")
         }
     }
 
     private func unlinkedDataSection(palette: VelaPalette) -> some View {
         Section {
             if let recoveryStatus {
-                Group {
-                    switch recoveryStatus.message {
-                    case .localized(let resource):
-                        VelaStatusBanner(resource, tone: recoveryStatus.tone)
-                    case .verbatim(let text):
-                        VelaStatusBanner(verbatim: text, tone: recoveryStatus.tone)
-                    }
-                }
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                .listRowBackground(Color.clear)
+                storageBannerRow(recoveryStatus)
             }
 
             if coordinator.unlinkedDataCandidates.isEmpty {
-                Text(
-                    "No unlinked data folders detected.",
-                    comment: "Empty state when no orphaned data folders need recovery."
-                )
-                .font(.footnote)
-                .foregroundStyle(palette.secondaryForeground)
+                Text("No unlinked data folders detected.", comment: "Empty state when no orphaned data folders need recovery.")
+                    .font(.footnote)
+                    .foregroundStyle(palette.secondaryForeground)
             } else {
                 ForEach(coordinator.unlinkedDataCandidates) { candidate in
                     VStack(alignment: .leading, spacing: 6) {
@@ -162,17 +126,14 @@ public struct StorageManagementView: View {
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(palette.secondaryForeground)
                         }
-
                         Text(verbatim: candidate.evidenceDescription)
                             .font(.caption)
                             .foregroundStyle(palette.secondaryForeground)
                             .fixedSize(horizontal: false, vertical: true)
 
-                        Button("Stage Recovery") {
-                            Task { await stageRecovery(for: candidate) }
-                        }
-                        .buttonStyle(.bordered)
-                        .frame(minHeight: 44)
+                        Button("Stage Recovery") { Task { await stageRecovery(for: candidate) } }
+                            .buttonStyle(.bordered)
+                            .frame(minHeight: 44)
                     }
                     .padding(.vertical, 4)
                 }
@@ -180,41 +141,40 @@ public struct StorageManagementView: View {
         } header: {
             Text("Recover Unlinked Data", comment: "Section header for staging unlinked data folders without auto-deletion.")
         } footer: {
-            Text(
-                "Staging copies unlinked folders safely without automatic deletion. If a destination already exists, Vela preserves both copies.",
-                comment: "Safety footer explaining non-destructive unlinked data recovery."
-            )
+            Text("Staging copies unlinked folders safely without automatic deletion. If a destination already exists, Vela preserves both copies.", comment: "Safety footer explaining non-destructive unlinked data recovery.")
         }
     }
 
     private func perAppBreakdownSection(palette: VelaPalette) -> some View {
         Section {
+            if let fileDeletionStatus {
+                storageBannerRow(fileDeletionStatus)
+            }
+
             if visibleApps.isEmpty {
                 Text("No apps stored in Library.", comment: "Empty state for per-app storage breakdown.")
                     .font(.footnote)
                     .foregroundStyle(palette.secondaryForeground)
             } else {
                 ForEach(visibleApps) { app in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: app.displayName)
-                                .font(.subheadline)
-                                .foregroundStyle(palette.primaryForeground)
-                            Text(copyKindLabel(app.copyKind))
-                                .font(.caption)
-                                .foregroundStyle(palette.secondaryForeground)
+                    let hasLocalFiles = storedFileAppIDs.contains(app.id)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .center, spacing: 12) {
+                            appBreakdownLabels(app, palette: palette)
+                            Spacer(minLength: 8)
+                            appBreakdownSize(app, palette: palette)
+                            if hasLocalFiles { deleteFilesButton(for: app) }
                         }
-                        Spacer(minLength: 8)
-                        if let bytes = app.version.sizeBytes, bytes > 0 {
-                            Text(bytes.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
-                                .font(.footnote.monospacedDigit())
-                                .foregroundStyle(palette.secondaryForeground)
-                        } else {
-                            Text("Size unknown", comment: "Placeholder when an app package size is unknown.")
-                                .font(.caption)
-                                .foregroundStyle(palette.tertiaryForeground)
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                appBreakdownLabels(app, palette: palette)
+                                Spacer(minLength: 8)
+                                appBreakdownSize(app, palette: palette)
+                            }
+                            if hasLocalFiles { deleteFilesButton(for: app) }
                         }
                     }
+                    .padding(.vertical, 2)
                 }
             }
         } header: {
@@ -222,20 +182,53 @@ public struct StorageManagementView: View {
         }
     }
 
+    private func appBreakdownLabels(_ app: AppRecord, palette: VelaPalette) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: app.displayName)
+                .font(.subheadline)
+                .foregroundStyle(palette.primaryForeground)
+            Text(copyKindLabel(app.copyKind))
+                .font(.caption)
+                .foregroundStyle(palette.secondaryForeground)
+        }
+    }
+
+    @ViewBuilder
+    private func appBreakdownSize(_ app: AppRecord, palette: VelaPalette) -> some View {
+        if let bytes = app.version.sizeBytes, bytes > 0 {
+            Text(bytes.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(palette.secondaryForeground)
+        } else {
+            Text("Size unknown", comment: "Placeholder when an app package size is unknown.")
+                .font(.caption)
+                .foregroundStyle(palette.tertiaryForeground)
+        }
+    }
+
+    private func deleteFilesButton(for app: AppRecord) -> some View {
+        Button("Delete Files", role: .destructive) { pendingDeleteFilesApp = app }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .frame(minHeight: 44)
+    }
+
+    private func storageBannerRow(_ banner: StorageRecoveryBanner) -> some View {
+        Group {
+            switch banner.message {
+            case .localized(let resource): VelaStatusBanner(resource, tone: banner.tone)
+            case .verbatim(let text): VelaStatusBanner(verbatim: text, tone: banner.tone)
+            }
+        }
+        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+        .listRowBackground(Color.clear)
+    }
+
     private func actionDistinctionSection(palette: VelaPalette) -> some View {
         Section {
-            AdaptiveDetailRow(
-                "Remove Record",
-                value: "Removes the entry from Vela's Library list while leaving saved files and Home Screen apps untouched."
-            )
-            AdaptiveDetailRow(
-                "Delete Files",
-                value: "Deletes archived IPAs or signed output stored inside Vela without uninstalling Home Screen apps."
-            )
-            AdaptiveDetailRow(
-                "Uninstall",
-                value: "Removes the installed app from this device's Home Screen and frees an active device slot."
-            )
+            AdaptiveDetailRow("Remove Record", value: "Removes the entry from Vela's Library list while leaving saved files and Home Screen apps untouched.")
+            AdaptiveDetailRow("Delete Files", value: "Deletes archived IPAs or signed output stored inside Vela without uninstalling Home Screen apps.")
+            AdaptiveDetailRow("Uninstall", value: "Removes the installed app from this device's Home Screen and frees an active device slot.")
         } header: {
             Text("Storage Actions Explained", comment: "Section header explaining Remove Record vs Delete Files vs Uninstall.")
         }
@@ -243,8 +236,37 @@ public struct StorageManagementView: View {
 
     private func loadStorageDiagnostics() async {
         isAutoCleanOptIn = await coordinator.cacheCleanup.isAutoCleanOptInEnabled
-        await coordinator.guestVersions.registerUnlinkedCandidates(coordinator.unlinkedDataCandidates)
+        await coordinator.refreshUnlinkedDataCandidates()
+        await refreshStoredFileInventory()
         await refreshCleanupPreview()
+    }
+
+    private func refreshStoredFileInventory() async {
+        var idsWithFiles: Set<UUID> = []
+        for app in visibleApps where await coordinator.hasStoredLocalFiles(for: app.id) {
+            idsWithFiles.insert(app.id)
+        }
+        storedFileAppIDs = idsWithFiles
+    }
+
+    private func deleteFiles(for app: AppRecord) async {
+        do {
+            let reclaimed = try await coordinator.deleteStoredFiles(for: app.id)
+            await refreshStoredFileInventory()
+            await refreshCleanupPreview()
+            let formattedBytes = reclaimed.formatted(ByteCountFormatStyle(style: .file, locale: locale))
+            fileDeletionStatus = StorageRecoveryBanner(
+                message: .localized(LocalizedStringResource(
+                    "Deleted stored files for \(app.displayName) (\(formattedBytes) freed).",
+                    comment: "Success banner after deleting locally stored IPA/icon files. First value is app name, second is formatted byte count."
+                )),
+                tone: .positive
+            )
+        } catch let error as VelaError {
+            fileDeletionStatus = StorageRecoveryBanner(message: .verbatim(error.userSummary), tone: .critical)
+        } catch {
+            fileDeletionStatus = StorageRecoveryBanner(message: .verbatim(error.localizedDescription), tone: .critical)
+        }
     }
 
     private func buildCleanupItems() async -> ([CacheCleanupItem], [UUID: String]) {
@@ -255,10 +277,7 @@ public struct StorageManagementView: View {
             }
         }
         return await Task.detached(priority: .utility) {
-            StorageCacheInspector.measureCacheEntries(
-                rootDirectory: rootDirectory,
-                containerInputs: containerInputs
-            )
+            StorageCacheInspector.measureCacheEntries(rootDirectory: rootDirectory, containerInputs: containerInputs)
         }.value
     }
 
@@ -272,17 +291,11 @@ public struct StorageManagementView: View {
         let (items, paths) = await buildCleanupItems()
         cacheRelativePathByItemID = paths
         let fileStore = coordinator.fileStore
-        lastCleanupReport = await coordinator.cacheCleanup.executeCleanup(
-            items: items,
-            clearCache: { item in
-                guard let relativePath = paths[item.id] else { return false }
-                let report = await fileStore.removeDisposableFile(
-                    at: relativePath,
-                    preservedPreviousGoodFile: true
-                )
-                return report.outcome == .removed
-            }
-        )
+        lastCleanupReport = await coordinator.cacheCleanup.executeCleanup(items: items) { item in
+            guard let relativePath = paths[item.id] else { return false }
+            let report = await fileStore.removeDisposableFile(at: relativePath, preservedPreviousGoodFile: true)
+            return report.outcome == .removed
+        }
         await refreshCleanupPreview()
     }
 
@@ -298,17 +311,10 @@ public struct StorageManagementView: View {
             case .stagedForRecovery(_, let path, _):
                 let isolatedPath = "\u{2066}\(path)\u{2069}"
                 recoveryStatus = StorageRecoveryBanner(
-                    message: .localized(
-                        LocalizedStringResource(
-                            "Staged safely at \(isolatedPath). Original copy preserved.",
-                            comment: "Status banner after staging unlinked data recovery."
-                        )
-                    ),
+                    message: .localized(LocalizedStringResource("Staged safely at \(isolatedPath). Original copy preserved.", comment: "Status banner after staging unlinked data recovery.")),
                     tone: .positive
                 )
-            case .preservedBothCopiesOnConflict(_, _, let reason):
-                recoveryStatus = StorageRecoveryBanner(message: .verbatim(reason), tone: .attention)
-            case .deferredProviderOffline(_, let reason):
+            case .preservedBothCopiesOnConflict(_, _, let reason), .deferredProviderOffline(_, let reason):
                 recoveryStatus = StorageRecoveryBanner(message: .verbatim(reason), tone: .attention)
             }
         } catch let error as VelaError {

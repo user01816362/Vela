@@ -187,6 +187,47 @@ public actor PKCS12IdentityStore {
         recordsByFingerprint[fingerprintSHA256]
     }
 
+    /// Loads the stored PKCS#12 payload and passphrase from `.hostOnly` KeychainVault,
+    /// imports it strictly in memory (`kSecImportToMemoryOnly`), and returns a ready-to-sign credential.
+    public func loadSigningCredential(for fingerprintSHA256: String) async throws -> LoadedSigningCredential {
+        guard let existing = recordsByFingerprint[fingerprintSHA256] else {
+            throw VelaError.credentialMissing(
+                stage: "credential_load",
+                summary: "Saved signing identity was not found.",
+                code: "IDENTITY_NOT_FOUND"
+            )
+        }
+        guard let blob = try await vault.loadCodable(
+            StoredPKCS12Blob.self,
+            for: makeHostOnlyKey(account: existing.keychainAccount)
+        ) else {
+            throw VelaError.credentialMissing(
+                stage: "credential_load",
+                summary: "The signing key material is no longer accessible in Keychain.",
+                code: "IDENTITY_MATERIAL_MISSING"
+            )
+        }
+
+        let systemImporter = (importer as? SystemPKCS12Importer) ?? SystemPKCS12Importer()
+        let loaded = try systemImporter.loadCredential(p12Data: blob.p12Data, passphrase: blob.passphrase)
+
+        var mergedChain: [Data] = [loaded.leafCertificateDER]
+        var seen: Set<Data> = [loaded.leafCertificateDER]
+        for certDER in loaded.certificateChainDER + blob.certificateChainDER {
+            if seen.insert(certDER).inserted {
+                mergedChain.append(certDER)
+            }
+        }
+
+        return LoadedSigningCredential(
+            privateKey: loaded.privateKey,
+            leafCertificateDER: loaded.leafCertificateDER,
+            certificateChainDER: mergedChain,
+            certificateInfo: loaded.certificateInfo,
+            teamIdentifier: existing.teamID ?? loaded.teamIdentifier
+        )
+    }
+
     public func removeIdentity(fingerprintSHA256: String) async throws {
         guard let existing = recordsByFingerprint[fingerprintSHA256] else { return }
         try await vault.deleteSecret(for: makeHostOnlyKey(account: existing.keychainAccount))

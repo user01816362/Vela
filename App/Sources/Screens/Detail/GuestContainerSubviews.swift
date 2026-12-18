@@ -31,16 +31,12 @@ struct GuestMissingFolderCard: View {
 
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
-                        Button("Reconnect Folder", action: onReconnectFolder)
-                            .buttonStyle(.borderedProminent)
-                        Button(alternateTitle, action: onChooseAnother)
-                            .buttonStyle(.bordered)
+                        Button("Reconnect Folder", action: onReconnectFolder).buttonStyle(.borderedProminent)
+                        Button(alternateTitle, action: onChooseAnother).buttonStyle(.bordered)
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        Button("Reconnect Folder", action: onReconnectFolder)
-                            .buttonStyle(.borderedProminent)
-                        Button(alternateTitle, action: onChooseAnother)
-                            .buttonStyle(.bordered)
+                        Button("Reconnect Folder", action: onReconnectFolder).buttonStyle(.borderedProminent)
+                        Button(alternateTitle, action: onChooseAnother).buttonStyle(.bordered)
                     }
                 }
             }
@@ -67,19 +63,15 @@ struct GuestCrashRecoveryCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Button("Start with New Data", action: onStartNewData)
-                        .buttonStyle(.bordered)
+                    Button("Start with New Data", action: onStartNewData).buttonStyle(.bordered)
 
                     if let previousVersion {
                         let isolatedVersion = "\u{2066}\(previousVersion.displayVersion)\u{2069}"
-                        Button("Restore \(isolatedVersion)") {
-                            onRestorePreviousVersion(previousVersion)
-                        }
-                        .buttonStyle(.bordered)
+                        Button("Restore \(isolatedVersion)") { onRestorePreviousVersion(previousVersion) }
+                            .buttonStyle(.bordered)
                     }
 
-                    Button("View Diagnostics", action: onViewDiagnostics)
-                        .buttonStyle(.bordered)
+                    Button("View Diagnostics", action: onViewDiagnostics).buttonStyle(.bordered)
                 }
             }
         }
@@ -89,9 +81,12 @@ struct GuestCrashRecoveryCard: View {
 struct GuestContainerRow: View {
     let container: GuestContainer
     let isActive: Bool
+    let externalFolderAccessible: Bool?
     let recommendedRemoval: GuestDataAction
     let onSelectActive: @MainActor () -> Void
     let onMakeDefault: @MainActor () -> Void
+    let onRequestRename: @MainActor () -> Void
+    let onReconnectFolder: (@MainActor () -> Void)?
     let onRequestAction: @MainActor (GuestDataAction) -> Void
 
     var body: some View {
@@ -101,7 +96,7 @@ struct GuestContainerRow: View {
                     HStack(spacing: 8) {
                         Image(systemName: isActive ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(isActive ? .primary : .secondary)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 6) {
                                 Text(container.name)
                                     .font(.subheadline.weight(.semibold))
@@ -110,9 +105,10 @@ struct GuestContainerRow: View {
                                     VelaStatusTag("Default", systemImage: "checkmark", tone: .neutral)
                                 }
                             }
-                            Text(container.storageLocation.locationDisplayLabel)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 6) { locationStatusContent }
+                                VStack(alignment: .leading, spacing: 4) { locationStatusContent }
+                            }
                         }
                     }
                     .contentShape(Rectangle())
@@ -122,30 +118,22 @@ struct GuestContainerRow: View {
                 Spacer(minLength: 8)
 
                 Menu("Container Actions", systemImage: "ellipsis.circle") {
+                    Button("Rename Container", systemImage: "pencil", action: onRequestRename)
+                    if externalFolderAccessible == false, let onReconnectFolder {
+                        Button("Reconnect Folder", systemImage: "link", action: onReconnectFolder)
+                    }
                     if !container.isDefault {
                         Button("Make Default", systemImage: "star", action: onMakeDefault)
                     }
-                    Button("Reset App Data", systemImage: "arrow.counterclockwise") {
-                        onRequestAction(.resetAppData)
-                    }
-                    Button("Clear Saved Sign-ins", systemImage: "key.slash") {
-                        onRequestAction(.clearSavedSignIns)
-                    }
+                    Button("Reset App Data", systemImage: "arrow.counterclockwise") { onRequestAction(.resetAppData) }
+                    Button("Clear Saved Sign-ins", systemImage: "key.slash") { onRequestAction(.clearSavedSignIns) }
                     Divider()
                     if recommendedRemoval == .detach {
-                        Button("Detach Folder", systemImage: "link.badge.minus", role: .destructive) {
-                            onRequestAction(.detach)
-                        }
-                        Button("Delete Container", systemImage: "trash", role: .destructive) {
-                            onRequestAction(.deleteContainer)
-                        }
+                        Button("Detach Folder", systemImage: "link.badge.minus", role: .destructive) { onRequestAction(.detach) }
+                        Button("Delete Container", systemImage: "trash", role: .destructive) { onRequestAction(.deleteContainer) }
                     } else {
-                        Button("Detach", systemImage: "link.badge.minus") {
-                            onRequestAction(.detach)
-                        }
-                        Button("Delete Container", systemImage: "trash", role: .destructive) {
-                            onRequestAction(.deleteContainer)
-                        }
+                        Button("Detach", systemImage: "link.badge.minus") { onRequestAction(.detach) }
+                        Button("Delete Container", systemImage: "trash", role: .destructive) { onRequestAction(.deleteContainer) }
                     }
                 }
                 .disabled(container.isLockedByActiveSession)
@@ -155,6 +143,59 @@ struct GuestContainerRow: View {
                 Text("In use by an active session")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var locationStatusContent: some View {
+        Text(container.storageLocation.locationDisplayLabel)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
+        if let externalFolderAccessible {
+            if externalFolderAccessible {
+                VelaStatusTag("Folder Accessible", systemImage: "checkmark.circle", tone: .positive)
+            } else {
+                VelaStatusTag("Folder Unavailable", systemImage: "exclamationmark.triangle", tone: .critical)
+            }
+        }
+    }
+}
+
+struct GuestCredentialCapacityFooter: View {
+    let snapshot: CredentialCapacitySnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            AdaptiveDetailRow("Protected Sign-In Groups") {
+                if snapshot.remainingCount == 0 {
+                    VelaStatusTag("Groups Full", systemImage: "exclamationmark.triangle", tone: .attention)
+                } else {
+                    Text(
+                        "\(snapshot.occupiedCount) of \(snapshot.capacity) active · \(snapshot.remainingCount) remaining",
+                        comment: "Active and remaining isolated Keychain credential groups. First value is occupied count, second is total capacity, third is remaining slots."
+                    )
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
+            }
+            if snapshot.remainingCount == 0 {
+                Text(
+                    "\(snapshot.occupiedCount) of \(snapshot.capacity) active · \(snapshot.remainingCount) remaining",
+                    comment: "Active and remaining isolated Keychain credential groups. First value is occupied count, second is total capacity, third is remaining slots."
+                )
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+            }
+            if snapshot.detachedPendingClearanceCount > 0 {
+                Text(
+                    "\(snapshot.detachedPendingClearanceCount) detached group(s) pending sign-in clearance.",
+                    comment: "Note reporting detached credential groups still reserved until Keychain clearance is verified."
+                )
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -173,12 +214,10 @@ struct GuestVersionHistoryCard: View {
         VelaGroupedCard {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Versions & Updates")
-                        .font(.headline)
+                    Text("Versions & Updates").font(.headline)
                     Spacer()
                     if !activeRules.isEmpty {
-                        Button("Resume Updates", action: onResumeUpdates)
-                            .font(.footnote.weight(.semibold))
+                        Button("Resume Updates", action: onResumeUpdates).font(.footnote.weight(.semibold))
                     }
                 }
 
@@ -211,21 +250,13 @@ struct GuestVersionHistoryCard: View {
                             Spacer()
                             Menu("Version Actions", systemImage: "ellipsis.circle") {
                                 if !version.isActiveVersion {
-                                    Button("Use This Version", systemImage: "arrow.uturn.backward") {
-                                        onActivateVersion(version)
-                                    }
+                                    Button("Use This Version", systemImage: "arrow.uturn.backward") { onActivateVersion(version) }
                                 }
-                                Button("Skip this build", systemImage: "forward.end") {
-                                    onSkipBuild(version)
-                                }
+                                Button("Skip this build", systemImage: "forward.end") { onSkipBuild(version) }
                                 let isolatedVersion = "\u{2066}\(version.displayVersion)\u{2069}"
-                                Button("Pause through \(isolatedVersion)", systemImage: "pause.circle") {
-                                    onPauseThrough(version)
-                                }
+                                Button("Pause through \(isolatedVersion)", systemImage: "pause.circle") { onPauseThrough(version) }
                                 Divider()
-                                Button("Delete Version Binary", systemImage: "trash", role: .destructive) {
-                                    onRequestDeleteVersion(version)
-                                }
+                                Button("Delete Version Binary", systemImage: "trash", role: .destructive) { onRequestDeleteVersion(version) }
                             }
                         }
                     }

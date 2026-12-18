@@ -91,27 +91,177 @@ struct StoreRouteEvidenceCard: View {
 }
 
 struct StoreVersionHistoryCard: View {
+    @Environment(\.locale) private var locale
+
+    @State private var isShowingAllVersions: Bool = false
+
     let versions: [SourceVersionEntry]
+    let onDownloadVersion: (@MainActor (SourceVersionEntry) -> Void)?
+
+    init(
+        versions: [SourceVersionEntry],
+        onDownloadVersion: (@MainActor (SourceVersionEntry) -> Void)? = nil
+    ) {
+        self.versions = versions
+        self.onDownloadVersion = onDownloadVersion
+    }
+
+    private var displayedVersions: [SourceVersionEntry] {
+        isShowingAllVersions ? versions : Array(versions.prefix(5))
+    }
 
     var body: some View {
         VelaGroupedCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Source Versions")
-                    .font(.headline)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Source Versions")
+                        .font(.headline)
+                    Spacer()
+                    Text(verbatim: "\(versions.count)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
 
-                ForEach(versions.prefix(5), id: \.stableVersionKey) { entry in
-                    AdaptiveDetailRow(
-                        verbatim: "\u{2066}\(entry.displayVersionWithBuild)\u{2069}",
-                        verbatimValue: "\u{2066}\(entry.channel)\u{2069}",
-                        subtitle: entry.minOSVersion.map { "\u{2066}iOS \($0)+\u{2069}" }
-                    )
+                ForEach(displayedVersions, id: \.stableVersionKey) { entry in
+                    if entry.stableVersionKey != displayedVersions.first?.stableVersionKey {
+                        Divider()
+                    }
+                    versionRow(entry)
+                }
+
+                if versions.count > 5 {
+                    Button {
+                        isShowingAllVersions.toggle()
+                    } label: {
+                        if isShowingAllVersions {
+                            Text("Show Fewer Versions", comment: "Toggle button collapsing an expanded version history list.")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        } else {
+                            Text(
+                                "Show All Versions (\(versions.count))",
+                                comment: "Toggle button expanding the full version history list with total version count."
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                    }
+                    .buttonStyle(.bordered)
                 }
             }
+        }
+    }
+
+    private func versionRow(_ entry: SourceVersionEntry) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 10) {
+                    versionHeaderMeta(entry)
+                    Spacer(minLength: 8)
+                    versionDownloadButton(entry)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    versionHeaderMeta(entry)
+                    versionDownloadButton(entry)
+                }
+            }
+
+            if let notes = entry.localizedDescription?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !notes.isEmpty {
+                Text(verbatim: notes)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func versionHeaderMeta(_ entry: SourceVersionEntry) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
+                LTRIsolatedText(entry.displayVersionWithBuild, font: .subheadline, isSelectable: false)
+                    .fontWeight(.semibold)
+                LTRIsolatedText(entry.channel, font: .caption, isSelectable: false)
+                    .foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 10) {
+                if let size = entry.size, size > 0 {
+                    Text(size.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                if let minOS = entry.minOSVersion, !minOS.isEmpty {
+                    LTRIsolatedText("iOS \(minOS)+", font: .caption, isSelectable: false)
+                        .foregroundStyle(.secondary)
+                }
+                if let releaseDate = entry.parsedDate {
+                    Text(releaseDate, format: .dateTime.year().month().day())
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func versionDownloadButton(_ entry: SourceVersionEntry) -> some View {
+        if let onDownloadVersion, entry.downloadURL != nil {
+            Button("Download") {
+                onDownloadVersion(entry)
+            }
+            .buttonStyle(.bordered)
+            .frame(minHeight: 44)
         }
     }
 }
 
 extension AppDetailScreen {
+    @ViewBuilder
+    func storeScreenshotsSection(for listing: SourceAppListing) -> some View {
+        ScreenshotGallerySection(urls: listing.screenshotURLs)
+    }
+
+    func storeVersionHistorySection(feed: AltSourceFeed, listing: SourceAppListing) -> some View {
+        StoreVersionHistoryCard(versions: listing.versions) { entry in
+            downloadStoreVersion(entry, feed: feed, listing: listing)
+        }
+    }
+
+    func downloadStoreVersion(
+        _ entry: SourceVersionEntry,
+        feed: AltSourceFeed,
+        listing: SourceAppListing
+    ) {
+        let route = resolveStoreRoute(listing: listing, version: entry)
+        switch route {
+        case .directAuthorizedDownload(let url, let digest, _, _):
+            Task {
+                let matchingAppID = coordinator.library.records.first {
+                    $0.bundleIdentifier == listing.bundleIdentifier
+                }?.id
+                if let jobID = await coordinator.startLiveDownload(
+                    appName: listing.name,
+                    bundleID: listing.bundleIdentifier,
+                    remoteURL: url,
+                    expectedSHA256: digest,
+                    sourceName: feed.name,
+                    sourceID: listing.sourceID,
+                    version: entry.version,
+                    expectedTotalBytes: entry.size,
+                    appID: matchingAppID
+                ) {
+                    coordinator.router.open(
+                        .job(jobID: jobID, accountScope: coordinator.store.activePurchasingAccountID)
+                    )
+                } else if let error = coordinator.activity.lastError {
+                    setActionFeedback(DetailActionFeedback(message: .verbatim(error.userSummary), tone: .critical))
+                }
+            }
+        case .blocked(let error, _):
+            setActionFeedback(DetailActionFeedback(message: .verbatim(error.userSummary), tone: .critical))
+        case .handoffToAppStore, .handoffToTestFlight:
+            break
+        }
+    }
     func libraryPrimaryActionID(record: AppRecord, job: JobRecord?) -> String {
         if let job, !job.stage.isTerminal {
             return job.stage == .checkingInstallation ? "checkStatus" : "cancel"
@@ -180,5 +330,7 @@ extension AppDetailScreen {
 }
 
 private extension SourceVersionEntry {
-    var stableVersionKey: String { "\(version)::\(buildVersion ?? "none")::\(channel)" }
+    var stableVersionKey: String {
+        "\(version)::\(buildVersion ?? "none")::\(channel)::\(downloadURL?.absoluteString ?? dateString ?? "entry")"
+    }
 }

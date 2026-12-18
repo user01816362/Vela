@@ -14,28 +14,23 @@ public enum ExecutionLocation: Sendable, Codable, Hashable {
 
     public var displayLabel: String {
         switch self {
-        case .offlineDeterministic:
-            return "On this device (offline)"
-        case .appleOnDevice:
-            return "On this device (Apple Intelligence)"
-        case .optInCloud(let host):
-            return "Cloud (\(host))"
+        case .offlineDeterministic: return "On this device (offline)"
+        case .appleOnDevice: return "On this device (Apple Intelligence)"
+        case .optInCloud(let host): return "Cloud (\(host))"
         }
     }
 }
 
 public enum ProviderInputKind: String, Sendable, Codable, Hashable, CaseIterable {
-    case text
-    case image
-    case structuredDiagnostics
+    case text, image, structuredDiagnostics
+}
+
+public enum CloudWireProtocol: String, Codable, Sendable, CaseIterable, Equatable, Hashable {
+    case openAIResponses, anthropicMessages, googleGemini
 }
 
 public enum ReasoningEffortLevel: String, Sendable, Codable, Hashable, CaseIterable {
-    case auto
-    case low
-    case medium
-    case high
-    case max
+    case auto, low, medium, high, max
 }
 
 public struct ReasoningEffortOption: Sendable, Codable, Hashable {
@@ -45,12 +40,7 @@ public struct ReasoningEffortOption: Sendable, Codable, Hashable {
     public let wireValue: String?
     public let increasesLatencyOrCost: Bool
 
-    public init(
-        level: ReasoningEffortLevel,
-        displayName: String,
-        wireValue: String?,
-        increasesLatencyOrCost: Bool
-    ) {
+    public init(level: ReasoningEffortLevel, displayName: String, wireValue: String?, increasesLatencyOrCost: Bool) {
         self.level = level
         self.displayName = displayName
         self.wireValue = wireValue
@@ -64,17 +54,12 @@ public struct ReasoningEffortOption: Sendable, Codable, Hashable {
     }
 
     public static let auto = ReasoningEffortOption(
-        level: .auto,
-        displayName: "Auto",
-        wireValue: nil,
-        increasesLatencyOrCost: false
+        level: .auto, displayName: "Auto", wireValue: nil, increasesLatencyOrCost: false
     )
 
     /// Keeps only distinct verified wire settings so aliases such as `.high` and `.max`
     /// mapping to the same wire value (e.g. `"high"`) are never shown as separate choices.
-    public static func deduplicatedVerifiedOptions(
-        from rawOptions: [ReasoningEffortOption]
-    ) -> [ReasoningEffortOption] {
+    public static func deduplicatedVerifiedOptions(from rawOptions: [ReasoningEffortOption]) -> [ReasoningEffortOption] {
         var seenLevels: Set<ReasoningEffortLevel> = []
         var seenWireValues: Set<String> = []
         var sawAutoOmission = false
@@ -82,8 +67,7 @@ public struct ReasoningEffortOption: Sendable, Codable, Hashable {
 
         for option in rawOptions {
             guard !seenLevels.contains(option.level) else { continue }
-            if let wire = option.wireValue?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-               !wire.isEmpty {
+            if let wire = option.wireValue?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), !wire.isEmpty {
                 guard !seenWireValues.contains(wire) else { continue }
                 seenWireValues.insert(wire)
             } else {
@@ -93,11 +77,7 @@ public struct ReasoningEffortOption: Sendable, Codable, Hashable {
             seenLevels.insert(option.level)
             verified.append(option)
         }
-
-        if verified.isEmpty {
-            return [.auto]
-        }
-        return verified
+        return verified.isEmpty ? [.auto] : verified
     }
 }
 
@@ -107,12 +87,7 @@ public struct EffortResolution: Sendable, Codable, Hashable {
     public let didFallback: Bool
     public let notice: String?
 
-    public init(
-        requested: ReasoningEffortLevel,
-        effective: ReasoningEffortOption,
-        didFallback: Bool,
-        notice: String? = nil
-    ) {
+    public init(requested: ReasoningEffortLevel, effective: ReasoningEffortOption, didFallback: Bool, notice: String? = nil) {
         self.requested = requested
         self.effective = effective
         self.didFallback = didFallback
@@ -125,6 +100,7 @@ public struct AssistantProviderDescriptor: Identifiable, Sendable, Codable, Hash
     public let displayName: String
     public let executionLocation: ExecutionLocation
     public let endpointURL: URL?
+    public let wireProtocol: CloudWireProtocol?
     public let modelIdentifier: String
     public let region: String?
     public let apiVersion: String?
@@ -137,12 +113,15 @@ public struct AssistantProviderDescriptor: Identifiable, Sendable, Codable, Hash
     public let retentionPolicySummary: String
     public let lastVerifiedDate: Date
 
+    private static let cloudPresetsVerifiedDate = Date(timeIntervalSince1970: 1_775_001_600)
+
     public init(
         id: String,
         displayName: String,
         executionLocation: ExecutionLocation,
         endpointURL: URL? = nil,
-        modelIdentifier: String,
+        wireProtocol: CloudWireProtocol? = nil,
+        modelIdentifier: String = "",
         region: String? = nil,
         apiVersion: String? = nil,
         supportedInputs: Set<ProviderInputKind> = [.text, .structuredDiagnostics],
@@ -158,6 +137,7 @@ public struct AssistantProviderDescriptor: Identifiable, Sendable, Codable, Hash
         self.displayName = displayName
         self.executionLocation = executionLocation
         self.endpointURL = endpointURL
+        self.wireProtocol = wireProtocol
         self.modelIdentifier = modelIdentifier
         self.region = region
         self.apiVersion = apiVersion
@@ -166,9 +146,7 @@ public struct AssistantProviderDescriptor: Identifiable, Sendable, Codable, Hash
         self.supportsToolCalling = supportsToolCalling
         self.supportsNativeCompaction = supportsNativeCompaction
         self.contextWindowTokens = contextWindowTokens
-        self.supportedReasoningEfforts = ReasoningEffortOption.deduplicatedVerifiedOptions(
-            from: supportedReasoningEfforts
-        )
+        self.supportedReasoningEfforts = ReasoningEffortOption.deduplicatedVerifiedOptions(from: supportedReasoningEfforts)
         self.retentionPolicySummary = retentionPolicySummary
         self.lastVerifiedDate = lastVerifiedDate
     }
@@ -197,14 +175,8 @@ public struct AssistantProviderDescriptor: Identifiable, Sendable, Codable, Hash
             id: "vela.offline.deterministic",
             displayName: "Offline Diagnostics",
             executionLocation: .offlineDeterministic,
-            endpointURL: nil,
             modelIdentifier: "deterministic-rules-v1",
-            supportedInputs: [.text, .structuredDiagnostics],
             supportsStreaming: false,
-            supportsToolCalling: false,
-            supportsNativeCompaction: false,
-            contextWindowTokens: nil,
-            supportedReasoningEfforts: [.auto],
             retentionPolicySummary: "Processed strictly on this device. No network transmission.",
             lastVerifiedDate: verifiedDate
         )
@@ -218,17 +190,57 @@ public struct AssistantProviderDescriptor: Identifiable, Sendable, Codable, Hash
             id: "apple.foundationmodels.ondevice",
             displayName: "Apple On-Device",
             executionLocation: .appleOnDevice,
-            endpointURL: nil,
             modelIdentifier: "SystemLanguageModel.default",
-            supportedInputs: [.text, .structuredDiagnostics],
-            supportsStreaming: true,
-            supportsToolCalling: false,
-            supportsNativeCompaction: false,
             contextWindowTokens: contextWindowTokens,
-            supportedReasoningEfforts: [.auto],
             retentionPolicySummary: "Processed on device with Apple Intelligence. No external cloud upload.",
             lastVerifiedDate: verifiedDate
         )
+    }
+
+    private static func effort(
+        _ level: ReasoningEffortLevel, _ name: String, _ wire: String, cost: Bool
+    ) -> ReasoningEffortOption {
+        ReasoningEffortOption(level: level, displayName: name, wireValue: wire, increasesLatencyOrCost: cost)
+    }
+
+    /// Three verified opt-in HTTPS cloud provider presets with explicit host pinning and deduplicated effort options.
+    public static var verifiedCloudPresets: [AssistantProviderDescriptor] {
+        [
+            AssistantProviderDescriptor(
+                id: "openai-responses",
+                displayName: "OpenAI",
+                executionLocation: .optInCloud(host: "api.openai.com"),
+                endpointURL: URL(string: "https://api.openai.com/v1/responses"),
+                wireProtocol: .openAIResponses,
+                modelIdentifier: "gpt-4.1-mini",
+                supportedReasoningEfforts: [.auto, effort(.low, "Low", "low", cost: false), effort(.medium, "Medium", "medium", cost: true), effort(.high, "High", "high", cost: true)],
+                retentionPolicySummary: "Opt-in cloud via OpenAI API (api.openai.com). Subject to your OpenAI API retention policy; API inputs are not used to train models by default.",
+                lastVerifiedDate: cloudPresetsVerifiedDate
+            ),
+            AssistantProviderDescriptor(
+                id: "anthropic-messages",
+                displayName: "Anthropic Claude",
+                executionLocation: .optInCloud(host: "api.anthropic.com"),
+                endpointURL: URL(string: "https://api.anthropic.com/v1/messages"),
+                wireProtocol: .anthropicMessages,
+                modelIdentifier: "claude-sonnet-4-5",
+                apiVersion: "2023-06-01",
+                supportedReasoningEfforts: [.auto, effort(.low, "Low", "low", cost: false), effort(.medium, "Medium", "medium", cost: true), effort(.high, "High", "high", cost: true), effort(.max, "Max", "max", cost: true)],
+                retentionPolicySummary: "Opt-in cloud via Anthropic API (api.anthropic.com). Subject to Anthropic commercial API retention policy; API inputs are not used to train models by default.",
+                lastVerifiedDate: cloudPresetsVerifiedDate
+            ),
+            AssistantProviderDescriptor(
+                id: "google-gemini",
+                displayName: "Google Gemini",
+                executionLocation: .optInCloud(host: "generativelanguage.googleapis.com"),
+                endpointURL: URL(string: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse"),
+                wireProtocol: .googleGemini,
+                modelIdentifier: "gemini-2.5-flash",
+                supportedReasoningEfforts: [.auto, effort(.low, "Low", "LOW", cost: false), effort(.medium, "Medium", "MEDIUM", cost: true), effort(.high, "High", "HIGH", cost: true)],
+                retentionPolicySummary: "Opt-in cloud via Google Gemini API (generativelanguage.googleapis.com). Retention and training terms depend on your Google AI API billing tier.",
+                lastVerifiedDate: cloudPresetsVerifiedDate
+            ),
+        ]
     }
 }
 
@@ -243,14 +255,9 @@ public struct RedactedOutgoingPreview: Sendable, Codable, Hashable {
     public let retentionPolicySummary: String
 
     public init(
-        providerID: String,
-        destinationHost: String,
-        accountScopeID: String?,
-        previewText: String,
-        previewSHA256: String,
-        attachmentCount: Int,
-        redactionCategories: [RedactionCategory],
-        retentionPolicySummary: String
+        providerID: String, destinationHost: String, accountScopeID: String?,
+        previewText: String, previewSHA256: String, attachmentCount: Int,
+        redactionCategories: [RedactionCategory], retentionPolicySummary: String
     ) {
         self.providerID = providerID
         self.destinationHost = destinationHost
@@ -286,13 +293,9 @@ public struct RedactedOutgoingPreview: Sendable, Codable, Hashable {
         let joined = lines.joined(separator: "\n")
         let hash = SHA256.hash(data: Data(joined.utf8)).map { String(format: "%02x", $0) }.joined()
         return RedactedOutgoingPreview(
-            providerID: provider.id,
-            destinationHost: destinationHost.lowercased(),
-            accountScopeID: context.accountScopeID,
-            previewText: joined,
-            previewSHA256: hash,
-            attachmentCount: attachmentTotal,
-            redactionCategories: context.redactionCategories,
+            providerID: provider.id, destinationHost: destinationHost.lowercased(),
+            accountScopeID: context.accountScopeID, previewText: joined, previewSHA256: hash,
+            attachmentCount: attachmentTotal, redactionCategories: context.redactionCategories,
             retentionPolicySummary: provider.retentionPolicySummary
         )
     }
@@ -308,13 +311,9 @@ public struct CloudTransmissionConsent: Sendable, Codable, Hashable {
     public let grantedAt: Date
 
     public init(
-        consentID: UUID = UUID(),
-        providerID: String,
-        approvedHost: String,
-        accountScopeID: String?,
-        approvedPreviewHash: String,
-        includesAttachments: Bool,
-        grantedAt: Date = Date()
+        consentID: UUID = UUID(), providerID: String, approvedHost: String,
+        accountScopeID: String?, approvedPreviewHash: String,
+        includesAttachments: Bool, grantedAt: Date = Date()
     ) {
         self.consentID = consentID
         self.providerID = providerID

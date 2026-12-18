@@ -28,6 +28,7 @@ public struct AccountAndSettingsSheet: View {
         @Bindable var coordinatorBindable = coordinator
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: coordinator.appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -122,7 +123,7 @@ public struct AccountAndSettingsSheet: View {
                 }
 
                 if matches(.privacyAndDiagnostics) {
-                    privacyAndDiagnosticsSection(palette: palette)
+                    PrivacyAndDiagnosticsSection(coordinator: coordinator, palette: palette)
                 }
             }
             .listStyle(.insetGrouped)
@@ -144,8 +145,7 @@ public struct AccountAndSettingsSheet: View {
             .onAppear {
                 guard !didApplyInitialSection else { return }
                 didApplyInitialSection = true
-                if let initialSection,
-                   initialSection != .appearance && initialSection != .privacyAndDiagnostics {
+                if let initialSection {
                     navigationPath = [initialSection]
                 }
             }
@@ -165,68 +165,10 @@ public struct AccountAndSettingsSheet: View {
             BackupRestoreView(coordinator: coordinator)
         case .storage:
             StorageManagementView(coordinator: coordinator)
-        case .appearance, .privacyAndDiagnostics:
-            SigningIdentitiesView(coordinator: coordinator)
-        }
-    }
-
-    private func privacyAndDiagnosticsSection(palette: VelaPalette) -> some View {
-        Section {
-            if let health = coordinator.systemHealthSnapshot {
-                if let diskBytes = health.availableDiskBytes {
-                    AdaptiveDetailRow(
-                        "Available Storage",
-                        verbatimValue: diskBytes.formatted(ByteCountFormatStyle(style: .file, locale: locale))
-                    )
-                }
-
-                AdaptiveDetailRow("Thermal State") {
-                    VelaStatusTag(
-                        thermalLabel(health.thermalStatus),
-                        tone: health.thermalStatus == .nominal || health.thermalStatus == .fair ? .positive : .attention
-                    )
-                }
-
-                AdaptiveDetailRow("Low Power Mode") {
-                    Text(health.isLowPowerModeEnabled ? "On" : "Off")
-                        .font(.subheadline)
-                        .foregroundStyle(palette.secondaryForeground)
-                }
-
-                if let memory = health.availableMemoryBytes {
-                    AdaptiveDetailRow(
-                        "Available Memory",
-                        verbatimValue: Int64(clamping: memory).formatted(ByteCountFormatStyle(style: .memory, locale: locale))
-                    )
-                }
-
-                if health.isCrashLoopDetected {
-                    VelaStatusBanner(
-                        "Repeated Unexpected Exits Detected",
-                        message: "Vela recorded \(health.recentAbortCount) recent unexpected terminations. Guest auto-relaunch stays paused.",
-                        systemImage: "exclamationmark.octagon",
-                        tone: .critical
-                    )
-                }
-            } else {
-                Text("System health snapshot unavailable.", comment: "Placeholder before system health snapshot loads.")
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryForeground)
-            }
-
-            Button {
-                coordinator.buildSupportReport(for: nil)
-            } label: {
-                Label("Preview Support Report", systemImage: "doc.text.magnifyingglass")
-            }
-            .frame(minHeight: 44)
-        } header: {
-            Text("Privacy & Diagnostics", comment: "Settings section header for system health and redacted support reports.")
-        } footer: {
-            Text(
-                "Support reports preview all redacted fields before you copy or share them. Signing keys, passwords, and pairing records are never exported.",
-                comment: "Privacy footer under Diagnostics in Account & Settings."
-            )
+        case .appearance:
+            AppearanceSettingsDestinationView(coordinator: coordinator)
+        case .privacyAndDiagnostics:
+            PrivacyAndDiagnosticsDestinationView(coordinator: coordinator)
         }
     }
 
@@ -256,8 +198,9 @@ public struct AccountAndSettingsSheet: View {
     }
 
     private var identitiesSummary: Text {
-        let count = coordinator.signingIdentities.count
-        return Text("\(count) saved", comment: "Subtitle showing count of saved signing identities.")
+        let identityCount = coordinator.signingIdentities.count
+        let profileCount = coordinator.storedProvisioningProfiles.count
+        return Text("\(identityCount) identities · \(profileCount) profiles", comment: "Subtitle showing saved signing identity and provisioning profile counts.")
     }
 
     private var storeAccountSummary: Text {
@@ -286,15 +229,6 @@ public struct AccountAndSettingsSheet: View {
         return Text("Caches & unlinked data", comment: "Subtitle for Storage Management setting.")
     }
 
-    private func thermalLabel(_ state: ThermalStatus) -> LocalizedStringResource {
-        switch state {
-        case .nominal: "Nominal"
-        case .fair: "Fair"
-        case .serious: "Serious"
-        case .critical: "Critical"
-        }
-    }
-
     private func matches(_ section: SettingsSectionKind) -> Bool {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return true }
@@ -311,9 +245,9 @@ public struct AccountAndSettingsSheet: View {
         case .storage:
             keywords = ["storage", "cache", "cleanup", "unlinked", "delete", "تخزين", "ذاكرة"]
         case .appearance:
-            keywords = ["appearance", "theme", "light", "dark", "system", "مظهر", "داكن", "فاتح"]
+            keywords = ["appearance", "theme", "light", "dark", "oled", "black", "system", "مظهر", "داكن", "فاتح", "أسود"]
         case .privacyAndDiagnostics:
-            keywords = ["privacy", "diagnostics", "health", "support", "report", "crash", "خصوصية", "تشخيص", "تقرير"]
+            keywords = ["privacy", "diagnostics", "health", "support", "report", "crash", "lock", "face id", "touch id", "hidden", "cloud", "ai", "api", "openai", "claude", "gemini", "خصوصية", "تشخيص", "تقرير", "قفل", "سحابة"]
         }
         return keywords.contains { $0.localizedCaseInsensitiveContains(query) }
     }

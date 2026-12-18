@@ -49,7 +49,8 @@ public enum AltSourceFeedParser: Sendable {
                 category: rawApp.category,
                 versions: decodeVersions(from: rawApp),
                 permissions: decodePermissions(from: rawApp),
-                privacyTextDeclaredBySource: rawApp.privacyDescription
+                privacyTextDeclaredBySource: rawApp.privacyDescription,
+                screenshotURLs: decodeScreenshots(from: rawApp)
             )
         }
 
@@ -132,6 +133,32 @@ public enum AltSourceFeedParser: Sendable {
         }
     }
 
+    private static func decodeScreenshots(from rawApp: RawAltSourceApp) -> [String] {
+        var rawCandidates: [String] = []
+        if let legacy = rawApp.screenshotURLs {
+            rawCandidates.append(contentsOf: legacy.rawURLs)
+        }
+        if let v2 = rawApp.screenshots {
+            rawCandidates.append(contentsOf: v2.rawURLs)
+        }
+
+        var seen: Set<String> = []
+        var validatedURLs: [String] = []
+        for candidate in rawCandidates {
+            let trimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty,
+                  let url = URL(string: trimmed),
+                  let validated = try? EndpointValidator.validateExternalHTTPS(url) else {
+                continue
+            }
+            let normalized = validated.url.absoluteString
+            if seen.insert(normalized).inserted {
+                validatedURLs.append(normalized)
+            }
+        }
+        return validatedURLs
+    }
+
     private static func parseISODate(_ raw: String?) -> Date? {
         guard let raw, !raw.isEmpty else { return nil }
         let iso = ISO8601DateFormatter()
@@ -175,6 +202,107 @@ private struct RawAltSourceApp: Decodable {
     let privacyDescription: String?
     let versions: [RawAltSourceVersion]?
     let permissions: [RawAltSourcePermission]?
+    let screenshotURLs: RawScreenshotsPayload?
+    let screenshots: RawScreenshotsPayload?
+
+    private enum CodingKeys: String, CodingKey {
+        case name, bundleIdentifier, developerName, subtitle, localizedDescription
+        case iconURL, tintColor, category, platform, beta, version, buildVersion
+        case versionDate, versionDescription, downloadURL, size, minOSVersion
+        case maxOSVersion, sha256, privacyDescription, versions, permissions
+        case screenshotURLs, screenshots
+    }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decodeIfPresent(String.self, forKey: .name)
+        bundleIdentifier = try c.decodeIfPresent(String.self, forKey: .bundleIdentifier)
+        developerName = try c.decodeIfPresent(String.self, forKey: .developerName)
+        subtitle = try c.decodeIfPresent(String.self, forKey: .subtitle)
+        localizedDescription = try c.decodeIfPresent(String.self, forKey: .localizedDescription)
+        iconURL = try c.decodeIfPresent(String.self, forKey: .iconURL)
+        tintColor = try c.decodeIfPresent(String.self, forKey: .tintColor)
+        category = try c.decodeIfPresent(String.self, forKey: .category)
+        platform = try c.decodeIfPresent(String.self, forKey: .platform)
+        beta = try c.decodeIfPresent(Bool.self, forKey: .beta)
+        version = try c.decodeIfPresent(String.self, forKey: .version)
+        buildVersion = try c.decodeIfPresent(String.self, forKey: .buildVersion)
+        versionDate = try c.decodeIfPresent(String.self, forKey: .versionDate)
+        versionDescription = try c.decodeIfPresent(String.self, forKey: .versionDescription)
+        downloadURL = try c.decodeIfPresent(String.self, forKey: .downloadURL)
+        size = try c.decodeIfPresent(Int64.self, forKey: .size)
+        minOSVersion = try c.decodeIfPresent(String.self, forKey: .minOSVersion)
+        maxOSVersion = try c.decodeIfPresent(String.self, forKey: .maxOSVersion)
+        sha256 = try c.decodeIfPresent(String.self, forKey: .sha256)
+        privacyDescription = try c.decodeIfPresent(String.self, forKey: .privacyDescription)
+        versions = try c.decodeIfPresent([RawAltSourceVersion].self, forKey: .versions)
+        permissions = try c.decodeIfPresent([RawAltSourcePermission].self, forKey: .permissions)
+        // Malformed screenshot entries never fail the whole feed.
+        screenshotURLs = try? c.decodeIfPresent(RawScreenshotsPayload.self, forKey: .screenshotURLs)
+        screenshots = try? c.decodeIfPresent(RawScreenshotsPayload.self, forKey: .screenshots)
+    }
+}
+
+private struct RawScreenshotEntry: Decodable {
+    let urlString: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case imageURL
+        case url
+    }
+
+    init(from decoder: any Decoder) throws {
+        if let single = try? decoder.singleValueContainer(),
+           let raw = try? single.decode(String.self) {
+            self.urlString = raw
+            return
+        }
+        if let container = try? decoder.container(keyedBy: CodingKeys.self) {
+            let image = try? container.decodeIfPresent(String.self, forKey: .imageURL)
+            let fallback = try? container.decodeIfPresent(String.self, forKey: .url)
+            self.urlString = image ?? fallback
+            return
+        }
+        self.urlString = nil
+    }
+}
+
+private struct RawScreenshotsPayload: Decodable {
+    let rawURLs: [String]
+
+    init(from decoder: any Decoder) throws {
+        if let single = try? decoder.singleValueContainer(),
+           let items = try? single.decode([RawScreenshotEntry].self) {
+            self.rawURLs = items.compactMap(\.urlString)
+            return
+        }
+        if let single = try? decoder.singleValueContainer(),
+           let grouped = try? single.decode([String: [RawScreenshotEntry]].self) {
+            let orderedKeys = grouped.keys.sorted { lhs, rhs in
+                let lp = Self.devicePriority(lhs)
+                let rp = Self.devicePriority(rhs)
+                if lp != rp { return lp < rp }
+                return lhs.lowercased() < rhs.lowercased()
+            }
+            var collected: [String] = []
+            for key in orderedKeys {
+                if let entries = grouped[key] {
+                    collected.append(contentsOf: entries.compactMap(\.urlString))
+                }
+            }
+            self.rawURLs = collected
+            return
+        }
+        self.rawURLs = []
+    }
+
+    private static func devicePriority(_ key: String) -> Int {
+        switch key.lowercased() {
+        case "iphone": 0
+        case "ipad": 1
+        default: 2
+        }
+    }
 }
 
 private struct RawAltSourceVersion: Decodable {

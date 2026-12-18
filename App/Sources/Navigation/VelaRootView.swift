@@ -10,21 +10,34 @@ struct VelaRootView: View {
     var body: some View {
         @Bindable var router = coordinator.router
 
-        Group {
-            if horizontalSizeClass == .compact {
-                CompactRootTabLayout(coordinator: coordinator)
-            } else {
-                RegularSplitRootLayout(coordinator: coordinator)
+        ZStack {
+            Group {
+                if horizontalSizeClass == .compact {
+                    CompactRootTabLayout(coordinator: coordinator)
+                } else {
+                    RegularSplitRootLayout(coordinator: coordinator)
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FloatingActivityPillView(coordinator: coordinator)
+            }
+            .sheet(item: $router.activeSheet, onDismiss: {
+                coordinator.router.handleSheetDismissed()
+            }) { destination in
+                VelaSheetContent(coordinator: coordinator, destination: destination)
+                    .velaAppearance(coordinator.appearanceMode)
+            }
+            .modifier(VelaSizeClassHelpBridge(
+                horizontalSizeClass: horizontalSizeClass,
+                router: coordinator.router
+            ))
+
+            if coordinator.biometricLock.isLocked {
+                AppLockOverlayView(controller: coordinator.biometricLock)
+                    .velaAppearance(coordinator.appearanceMode)
+                    .zIndex(100)
             }
         }
-        .sheet(item: $router.activeSheet) { destination in
-            VelaSheetContent(coordinator: coordinator, destination: destination)
-                .velaAppearance(coordinator.appearanceMode)
-        }
-        .modifier(VelaSizeClassHelpBridge(
-            horizontalSizeClass: horizontalSizeClass,
-            router: coordinator.router
-        ))
     }
 }
 
@@ -169,6 +182,17 @@ private struct VelaSheetContent: View {
 
         case .deepLinkPreview(let request):
             DeepLinkPreviewSheet(coordinator: coordinator, request: request)
+
+        case .httpsImport:
+            HTTPSImportSheet(coordinator: coordinator)
+
+        case .cloudProviders:
+            CloudProviderSettingsSheet(
+                keyStore: coordinator.makeCloudAPIKeyStore(),
+                onConfigurationChanged: {
+                    _ = await coordinator.syncAssistantProviders(using: coordinator.makeCloudAPIKeyStore())
+                }
+            )
         }
     }
 }

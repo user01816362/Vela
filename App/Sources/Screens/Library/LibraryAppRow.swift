@@ -24,15 +24,18 @@ struct LibraryAppRow: View {
     let copyKind: AppCopyKind
     let versionDisplay: String
     let effectiveExpiryDate: Date?
+    let iconImage: Image?
     let iconAccentHex: String?
     let activeContainerName: String?
     let hasUpdateAvailable: Bool
     let activeJobStage: JobStage?
     let activeJobProgress: VelaProgressState?
     let isHostApp: Bool
+    let isHiddenApp: Bool
     let onOpenDetail: @MainActor () -> Void
     let onPrimaryAction: @MainActor (LibraryRowActionID) -> Void
     let onAskHelp: @MainActor () -> Void
+    let onToggleHidden: @MainActor () -> Void
     let onRequestRemove: @MainActor () -> Void
 
     var body: some View {
@@ -66,6 +69,12 @@ struct LibraryAppRow: View {
                 Button("Remove", systemImage: "trash", role: .destructive) {
                     onRequestRemove()
                 }
+                Button(
+                    isHiddenApp ? "Unhide" : "Hide",
+                    systemImage: isHiddenApp ? "eye" : "eye.slash"
+                ) {
+                    onToggleHidden()
+                }
             }
             Button("Explain", systemImage: "questionmark.circle") {
                 onAskHelp()
@@ -88,6 +97,7 @@ struct LibraryAppRow: View {
             HStack(alignment: .center, spacing: rowSpacing) {
                 VelaAppIconBadge(
                     appName: displayName,
+                    image: iconImage,
                     artworkColor: iconAccentHex.flatMap(VelaRGBColor.init(hex:)),
                     size: .row
                 )

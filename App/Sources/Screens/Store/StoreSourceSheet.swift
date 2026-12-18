@@ -8,6 +8,7 @@ import VelaStore
 public struct StoreSourceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -20,6 +21,9 @@ public struct StoreSourceSheet: View {
     @State private var newFolderName: String = ""
     @State private var validationMessage: SourceValidationMessage? = nil
     @State private var pendingRemovalSource: RegisteredSourceDescriptor? = nil
+    @State private var folderPendingRename: SourceFolder? = nil
+    @State private var renameFolderDraft: String = ""
+    @State private var folderPendingDeletion: SourceFolder? = nil
 
     public let coordinator: VelaAppCoordinator
 
@@ -29,9 +33,8 @@ public struct StoreSourceSheet: View {
 
     public var body: some View {
         let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
+            for: colorScheme, mode: appearanceMode,
+            contrast: colorSchemeContrast, reduceTransparency: reduceTransparency
         )
 
         NavigationStack {
@@ -39,38 +42,28 @@ public struct StoreSourceSheet: View {
                 if let domainChange = coordinator.store.pendingDomainChange {
                     Section {
                         StoreDomainChangeCard(
-                            comparison: domainChange,
-                            palette: palette,
-                            onKeepPrevious: { coordinator.store.pendingDomainChange = nil },
-                            onTrustNewOrigin: { coordinator.store.pendingDomainChange = nil }
+                            comparison: domainChange, palette: palette,
+                            onKeepPrevious: { Task { await coordinator.resolveDomainChange(trustNewOrigin: false) } },
+                            onTrustNewOrigin: { Task { await coordinator.resolveDomainChange(trustNewOrigin: true) } }
                         )
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
                     } header: {
-                        Text(
-                            "Domain Change Review",
-                            comment: "Section header for comparing an app's old and new source domains before trusting an update."
-                        )
+                        Text("Domain Change Review", comment: "Section header for comparing an app's old and new source domains before trusting an update.")
                     }
                 }
-
                 if let batch = coordinator.store.lastBatchRefreshResult {
                     Section {
                         VelaStatusBanner(
                             verbatim: batch.summaryText,
-                            message: batch.failedCount > 0
-                                ? "Previously saved catalogs for failed sources remain intact."
-                                : "All sources refreshed cleanly.",
+                            message: batch.failedCount > 0 ? "Previously saved catalogs for failed sources remain intact." : "All sources refreshed cleanly.",
                             tone: batch.failedCount > 0 ? .attention : .positive,
                             actionTitle: batch.failedCount > 0 ? "Retry Failed" : nil
-                        ) {
-                            Task { await retryFailedSources(from: batch) }
-                        }
+                        ) { Task { await retryFailedSources(from: batch) } }
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
                     }
                 }
-
                 addSourceSection(palette: palette)
                 foldersSection(palette: palette)
                 registeredSourcesSection(palette: palette)
@@ -91,23 +84,30 @@ public struct StoreSourceSheet: View {
                     .disabled(coordinator.store.registeredSources.isEmpty || coordinator.store.isRefreshingSources)
                 }
             }
-            .confirmationDialog(
-                "Remove source?",
-                item: $pendingRemovalSource,
-                titleVisibility: .visible
-            ) { source in
-                Button("Remove \(source.displayName)", role: .destructive) {
-                    Task { await removeSource(source) }
-                }
+            .confirmationDialog("Remove source?", item: $pendingRemovalSource, titleVisibility: .visible) { source in
+                Button("Remove \(source.displayName)", role: .destructive) { Task { await removeSource(source) } }
             } message: { source in
                 Text(
                     "Removing \(source.displayName) clears its catalog from Store. Apps already in your Library remain untouched.",
                     comment: "Confirmation message when removing an AltStore-compatible source."
                 )
             }
-            .task {
-                await syncEngineFromStoreState()
+            .confirmationDialog("Delete this source folder?", item: $folderPendingDeletion, titleVisibility: .visible) { folder in
+                Button("Delete \(folder.name)", role: .destructive) { Task { await deleteFolder(folder) } }
+            } message: { folder in
+                Text(
+                    "Deleting \(folder.name) removes only the folder grouping. All registered sources remain intact.",
+                    comment: "Confirmation message explaining deleting a source folder does not remove sources."
+                )
             }
+            .alert("Rename Folder", item: $folderPendingRename) { folder in
+                TextField("Folder name", text: $renameFolderDraft)
+                Button("Save") { Task { await renameFolder(folder, to: renameFolderDraft) } }
+                Button("Cancel", role: .cancel) {}
+            } message: { folder in
+                Text("Enter a new name for \(folder.name).", comment: "Alert prompt for renaming a Store source folder.")
+            }
+            .task { await syncEngineFromStoreState() }
         }
     }
 
@@ -122,10 +122,8 @@ public struct StoreSourceSheet: View {
             if let validationMessage {
                 Group {
                     switch validationMessage {
-                    case .localized(let resource):
-                        Text(resource)
-                    case .verbatim(let text):
-                        Text(verbatim: text)
+                    case .localized(let resource): Text(resource)
+                    case .verbatim(let text): Text(verbatim: text)
                     }
                 }
                 .font(.footnote)
@@ -152,7 +150,15 @@ public struct StoreSourceSheet: View {
     private func foldersSection(palette: VelaPalette) -> some View {
         Section {
             ForEach(coordinator.store.sourceFolders) { folder in
-                AdaptiveDetailRow(verbatim: folder.name, verbatimValue: "\(folder.sourceIDs.count)")
+                StoreFolderRow(
+                    folder: folder,
+                    palette: palette,
+                    onRename: {
+                        renameFolderDraft = folder.name
+                        folderPendingRename = folder
+                    },
+                    onDelete: { folderPendingDeletion = folder }
+                )
             }
 
             HStack(spacing: 10) {
@@ -161,11 +167,7 @@ public struct StoreSourceSheet: View {
                     let trimmed = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !trimmed.isEmpty else { return }
                     newFolderName = ""
-                    Task {
-                        let folder = await coordinator.catalogEngine.createFolder(name: trimmed)
-                        coordinator.store.sourceFolders.append(folder)
-                        await coordinator.persistCatalogIndex()
-                    }
+                    Task { await createFolder(named: trimmed) }
                 }
                 .disabled(newFolderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
@@ -184,9 +186,11 @@ public struct StoreSourceSheet: View {
                     StoreRegisteredSourceRow(
                         source: source,
                         feed: coordinator.store.feedsBySourceID[source.id],
+                        folders: coordinator.store.sourceFolders,
                         isRefreshing: coordinator.store.isRefreshingSources,
                         palette: palette,
                         onRefresh: { Task { await refreshSingleSource(source.id) } },
+                        onToggleFolder: { folderID in Task { await toggleSource(source.id, inFolder: folderID) } },
                         onRemove: { pendingRemovalSource = source }
                     )
                 }
@@ -202,20 +206,14 @@ public struct StoreSourceSheet: View {
             coordinator.store.registeredSources = engineSources
         } else {
             for source in coordinator.store.registeredSources {
-                _ = try? await coordinator.catalogEngine.registerSource(
-                    id: source.id,
-                    feedURL: source.feedURL,
-                    displayName: source.displayName
-                )
+                _ = try? await coordinator.catalogEngine.registerSource(id: source.id, feedURL: source.feedURL, displayName: source.displayName)
             }
         }
-        let engineFolders = await coordinator.catalogEngine.allFolders()
-        if !engineFolders.isEmpty {
-            coordinator.store.sourceFolders = engineFolders
+        if !coordinator.store.hasModifiedFoldersLocally {
+            let engineFolders = await coordinator.catalogEngine.allFolders()
+            if !engineFolders.isEmpty { coordinator.store.sourceFolders = engineFolders }
         }
-        for feed in await coordinator.catalogEngine.allFeeds() {
-            coordinator.store.feedsBySourceID[feed.id] = feed
-        }
+        for feed in await coordinator.catalogEngine.allFeeds() { coordinator.store.feedsBySourceID[feed.id] = feed }
     }
 
     private func addValidatedSource() async {
@@ -232,21 +230,54 @@ public struct StoreSourceSheet: View {
             let digestPrefix = VelaDigestHelper.sha256Hex(validated.url.absoluteString).prefix(16)
             let sourceID = "\(validated.host)-\(digestPrefix)"
             let descriptor = try await coordinator.catalogEngine.registerSource(
-                id: sourceID,
-                feedURL: validated.url,
-                displayName: validated.host
+                id: sourceID, feedURL: validated.url, displayName: validated.host
             )
             if !coordinator.store.registeredSources.contains(where: { $0.feedURL == descriptor.feedURL }) {
                 coordinator.store.registeredSources.append(descriptor)
             }
             sourceURLInput = ""
-            await coordinator.persistCatalogIndex()
+            await coordinator.persistStoreCatalogState()
             await refreshSingleSource(descriptor.id)
         } catch let error as VelaError {
             validationMessage = .verbatim(error.userSummary)
         } catch {
             validationMessage = .verbatim(error.localizedDescription)
         }
+    }
+
+    private func createFolder(named name: String) async {
+        let folder = await coordinator.catalogEngine.createFolder(name: name)
+        coordinator.store.sourceFolders.append(folder)
+        coordinator.store.hasModifiedFoldersLocally = true
+        await coordinator.persistStoreCatalogState()
+    }
+
+    private func renameFolder(_ folder: SourceFolder, to rawName: String) async {
+        let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let idx = coordinator.store.sourceFolders.firstIndex(where: { $0.id == folder.id }) else { return }
+        coordinator.store.sourceFolders[idx].name = trimmed
+        coordinator.store.hasModifiedFoldersLocally = true
+        await coordinator.persistStoreCatalogState()
+    }
+
+    private func deleteFolder(_ folder: SourceFolder) async {
+        coordinator.store.sourceFolders.removeAll { $0.id == folder.id }
+        if coordinator.store.selectedFolderID == folder.id { coordinator.store.selectedFolderID = nil }
+        coordinator.store.hasModifiedFoldersLocally = true
+        await coordinator.persistStoreCatalogState()
+    }
+
+    private func toggleSource(_ sourceID: String, inFolder folderID: UUID) async {
+        guard let idx = coordinator.store.sourceFolders.firstIndex(where: { $0.id == folderID }) else { return }
+        if coordinator.store.sourceFolders[idx].sourceIDs.contains(sourceID) {
+            coordinator.store.sourceFolders[idx].sourceIDs.removeAll { $0 == sourceID }
+        } else {
+            await coordinator.catalogEngine.assignSource(sourceID, toFolder: folderID)
+            coordinator.store.sourceFolders[idx].sourceIDs.append(sourceID)
+        }
+        coordinator.store.hasModifiedFoldersLocally = true
+        await coordinator.persistStoreCatalogState()
     }
 
     private func refreshSingleSource(_ id: String) async {
@@ -258,6 +289,7 @@ public struct StoreSourceSheet: View {
             if let index = coordinator.store.registeredSources.firstIndex(where: { $0.id == id }) {
                 coordinator.store.registeredSources[index].displayName = feed.name
             }
+            await coordinator.persistStoreCatalogState()
         } else if case .failure(let err) = outcome {
             let name = coordinator.store.registeredSources.first(where: { $0.id == id })?.displayName ?? id
             coordinator.store.lastBatchRefreshResult = SourceBatchRefreshResult(
@@ -265,6 +297,7 @@ public struct StoreSourceSheet: View {
                 failedSources: [SourceFailureRecord(sourceID: id, sourceName: name, error: err)]
             )
         }
+        await coordinator.recomputeSourceUpdates()
     }
 
     private func refreshAllSources() async {
@@ -289,12 +322,17 @@ public struct StoreSourceSheet: View {
         for feed in await coordinator.catalogEngine.allFeeds() {
             coordinator.store.feedsBySourceID[feed.id] = feed
         }
+        await coordinator.recomputeSourceUpdates()
     }
 
     private func removeSource(_ source: RegisteredSourceDescriptor) async {
         await coordinator.catalogEngine.removeSource(id: source.id)
         coordinator.store.registeredSources.removeAll { $0.id == source.id }
         coordinator.store.feedsBySourceID.removeValue(forKey: source.id)
-        await coordinator.persistCatalogIndex()
+        for idx in coordinator.store.sourceFolders.indices {
+            coordinator.store.sourceFolders[idx].sourceIDs.removeAll { $0 == source.id }
+        }
+        await coordinator.persistStoreCatalogState()
+        await coordinator.recomputeSourceUpdates()
     }
 }

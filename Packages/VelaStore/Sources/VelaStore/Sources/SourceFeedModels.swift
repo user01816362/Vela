@@ -115,6 +115,24 @@ public struct SourceAppListing: Identifiable, Sendable, Codable, Hashable {
     public let versions: [SourceVersionEntry]
     public let permissions: [SourceAppPermission]
     public let privacyTextDeclaredBySource: String?
+    public let screenshotURLs: [String]
+
+    private enum CodingKeys: String, CodingKey {
+        case sourceID
+        case sourceDomain
+        case bundleIdentifier
+        case name
+        case developerName
+        case subtitle
+        case localizedDescription
+        case iconURL
+        case tintColorHex
+        case category
+        case versions
+        case permissions
+        case privacyTextDeclaredBySource
+        case screenshotURLs
+    }
 
     public init(
         sourceID: String,
@@ -129,7 +147,8 @@ public struct SourceAppListing: Identifiable, Sendable, Codable, Hashable {
         category: String? = nil,
         versions: [SourceVersionEntry] = [],
         permissions: [SourceAppPermission] = [],
-        privacyTextDeclaredBySource: String? = nil
+        privacyTextDeclaredBySource: String? = nil,
+        screenshotURLs: [String] = []
     ) {
         self.sourceID = sourceID
         self.sourceDomain = sourceDomain.lowercased()
@@ -144,6 +163,28 @@ public struct SourceAppListing: Identifiable, Sendable, Codable, Hashable {
         self.versions = versions
         self.permissions = permissions
         self.privacyTextDeclaredBySource = privacyTextDeclaredBySource
+        self.screenshotURLs = screenshotURLs
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.sourceID = try container.decode(String.self, forKey: .sourceID)
+        self.sourceDomain = try container.decode(String.self, forKey: .sourceDomain).lowercased()
+        self.bundleIdentifier = try container.decode(String.self, forKey: .bundleIdentifier)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.developerName = try container.decode(String.self, forKey: .developerName)
+        self.subtitle = try container.decodeIfPresent(String.self, forKey: .subtitle)
+        self.localizedDescription = try container.decodeIfPresent(String.self, forKey: .localizedDescription)
+        self.iconURL = try container.decodeIfPresent(URL.self, forKey: .iconURL)
+        self.tintColorHex = try container.decodeIfPresent(String.self, forKey: .tintColorHex)
+        self.category = try container.decodeIfPresent(String.self, forKey: .category)
+        self.versions = try container.decodeIfPresent([SourceVersionEntry].self, forKey: .versions) ?? []
+        self.permissions = try container.decodeIfPresent([SourceAppPermission].self, forKey: .permissions) ?? []
+        self.privacyTextDeclaredBySource = try container.decodeIfPresent(
+            String.self,
+            forKey: .privacyTextDeclaredBySource
+        )
+        self.screenshotURLs = try container.decodeIfPresent([String].self, forKey: .screenshotURLs) ?? []
     }
 }
 
