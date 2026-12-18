@@ -102,7 +102,7 @@ struct DeepLinkPreviewSheet: View {
         if request.rawURL.isFileURL, request.rawURL.pathExtension.lowercased() == "velabackup" {
             return "Backups & Restore"
         }
-        switch target {
+        return switch target {
         case .libraryApp:
             "Library App Detail"
         case .storeListing:
