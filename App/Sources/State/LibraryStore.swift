@@ -14,7 +14,7 @@ public enum LibraryFilterScope: String, Sendable, Hashable, CaseIterable, Identi
     public var id: String { rawValue }
 }
 
-public struct LibraryIssueBanner: Sendable, Equatable, Hashable {
+public struct LibraryIssueBanner: Sendable, Equatable {
     public enum Kind: String, Sendable, Equatable, Hashable {
         case expiringSoon
         case blocker
