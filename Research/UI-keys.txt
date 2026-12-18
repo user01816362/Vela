@@ -1,0 +1,1525 @@
+%@
+
+Signing in has failed several times in a row, so Apple may be blocking sign-ins for a while. Try again in an hour.
+%@ %@
+%@ (%lld of %lld)
+%@ (Apple error %@)
+%@ Can't Use JIT
+%@ Expires in 1 Day
+%@ Expires in 1 Hour
+%@ Expires in 2 Days
+%@ Expires in 30 Minutes
+%@ Expires in 4 Hours
+%@ Expires in 8 Hours
+%@ Has Expired
+%@ Is Using JIT
+%@ Is in Zeus's Queue
+%@ Lost JIT
+%@ and %@ share an App ID, so only one can be installed at a time.
+%@ connects this iPhone back to itself, so Zeus can reach the part of iOS that installs apps.
+%@ didn't turn on. Open it and turn it on, and the waiting apps continue.
+%@ didn't turn on. Open it and turn it on, then try again.
+%@ doesn't run on this version of iOS.
+%@ has JIT
+%@ is already one of your sources.
+%@ is being signed. Try again once it's done.
+%@ is in Zeus's queue. Try again once Zeus is done with it, or remove it from the queue.
+%@ is installed under the same App ID. Deactivate it first.
+%@ is missing. Add it again in Install Options.
+%@ is running with JIT, and deactivating would close it. Stop it in the Library, then try again.
+%@ is running with JIT. Stop it in the Library, then try again.
+%@ isn't a dylib.
+%@ isn't installed. Get it free on the App Store, then set it up in Settings > Device Pairing.
+%@ needs %lld new App IDs, but your Apple Account can only register %lld more this week.
+%@ needs iOS %@ or later.
+%@ on this iPhone is %@, which Zeus didn't install, so Refresh left it alone.
+%@ was installed before Zeus could open apps. Refresh it once to open it from Zeus.
+%@ was open in zContainer. Close it there, then try again.
+%@ was signed with a provisioning profile that doesn't allow debugging, which JIT needs. Sign it with a development profile or your Apple Account, then try again.
+%@ wasn't installed because there was no room for it.
+%@ would use the last of your %lld slots. zContainer runs unlimited apps in that one slot.
+%@ · %@
+%@ · Opens with JIT
+%@, ^[%lld update](inflect: true)
+%@, on %@.
+%@, paired %@
+%@: %@
+%lld App IDs Left
+%lld of %lld
+%lld of %lld Apps Active
+%lld of %lld, ^[%lld left](inflect: true)
++%lld
+1 App ID Left
+1 Hour Before
+24 Hours Before
+30 Minutes Before
+4 Hours Before
+48 Hours Before
+8 Hours Before
+A development profile lets apps start with JIT, through Device Pairing.
+A free Apple Account can have %lld active apps, including Zeus.
+A free Apple Account can have %lld active apps, including Zeus. Deactivate one to make room for %@.
+A free Apple Account can have %lld active apps, including Zeus. Queued apps hold the free slots, so remove one from the queue to make room for %@.
+A free Apple Account can have %lld active apps.
+A free Apple Account can have %lld active apps. Deactivate one to make room for %@.
+A free Apple Account can have %lld active apps. Queued apps hold the free slots, so remove one from the queue to make room for %@.
+A free Apple Account can only have 3 active apps, including Zeus. Deactivate an app in the Library, then try again.
+A free Apple Account works. Apps install through Device Pairing and %@.
+A free Apple Account works. Apps install through Device Pairing and LocalDevVPN.
+A new copy of %@ is being imported. Try again once it's done.
+A new server sees this device as new, so you'll sign in again with a verification code.
+A red crewmate dancing
+About
+Accent Color
+Account
+Acknowledgements
+Activate
+Activate App
+Active Apps
+Ad Hoc
+Add
+Add %@
+Add %@?
+Add App?
+Add Dylib
+Add LocalDevVPN
+Add LocalDevVPN Again
+Add Photos Only
+Add Refresh All Apps
+Add Source
+Add Source?
+Add a source and browse every app it offers.
+Add an Automation
+Add only sources you trust. Apps from them run on your iPhone with the access you sign them with.
+Add the Ready-Made Shortcut
+Add the Zeus Profile
+Add the Zeus Tunnel
+Add to Library
+Added
+Adding Source
+Adding sources
+Address
+Adds it to your Library, ready to install. Add only apps you trust.
+Adds it to zContainer, which runs it without using a slot.
+Ads keep Zeus alive, and only show as a banner at the bottom of an app’s details.
+Ads keep Zeus alive, and only show as a banner at the bottom of an app’s details. They only show while Share Anonymous Usage is on.
+Advanced
+Advertising
+Alerts
+All
+All apps were refreshed.
+All apps were refreshed. Zeus is refreshing itself now.
+Allow
+Allow Notifications
+Allow notifications so Zeus can remind you to refresh.
+Already Added
+Always Open with JIT
+Always Open with JIT starts the app from Zeus and stays connected while it runs. It only works for apps built for it, like most emulators, and needs Device Pairing.
+Always Open with JIT starts the app from Zeus with a debugger attached, so emulators run at full speed. It needs Device Pairing.
+Always Up to Date
+Always dark.
+Always light.
+An anisette server vouches for this iPhone. Apple isn't accepting anisette made on the iPhone right now.
+An app in Zeus's queue is waiting for you to choose whether to install zContainer instead. Do that, or remove it from the queue, and these become available.
+An app in Zeus's queue is waiting for you to pick an app to deactivate. Do that, or remove it from the queue, and these become available.
+Anisette
+Anisette Server
+Anisette servers vouch for this device when it signs in to Apple. These are the ones Apple accepted recently, Mac servers first, since Apple sometimes refuses Windows ones.
+Anonymous data is used for analytics. No personal data is collected.
+Another Account
+Another copy of this app, signed by a different team, is already installed. Delete it from your Home Screen, then try again.
+Another device's backup brings its certificate, App IDs, and sources here, and its apps if you choose them. Pairing stays with the device it was made on.
+Any
+Any App
+Any Device
+App Files
+App ID
+App IDs
+App Icon
+App Not Available
+Appearance
+Apple Account
+Apple Account and Own Certificate
+Apple Account and developer team
+Apple Developer Program
+Apple ID
+Apple asked for a new code but may not have sent one. If one doesn't arrive, cancel and sign in again.
+Apple asked for a new code but won't send one just yet. Cancel and try again in a few minutes.
+Apple asked for a new code. Enter the one it just sent.
+Apple couldn't finish two-factor authentication. Try signing in again in a moment.
+Apple couldn't set this iPhone up for anisette at the time
+Apple didn't accept this device's anisette data (error -22421). Choose another server in Settings > Privacy & Security > Anisette, then sign in again.
+Apple didn't issue a certificate for this device. Try again in a moment.
+Apple didn't issue a developer token for this Apple Account.
+Apple didn't sign what iOS needs to start apps with JIT (%@). Check your connection, then try again.
+Apple is turning sign-ins away for now, after several in a row. Try again later.
+Apple isn't accepting anisette made on this iPhone right now
+Apple isn't accepting sign-ins through this anisette server right now (error %@). Choose Automatic or a Mac server in Settings > Privacy & Security > Anisette, then sign in again.
+Apple issues a certificate for your account. Apps install through Device Pairing.
+Apple issues a free certificate for this iPhone, and Zeus signs apps with it. It only takes a moment.
+Apple issues a new one for this iPhone, and Zeus signs apps with it.
+Apple may not have sent a code. If one doesn't arrive, cancel and sign in again.
+Apple refused the anisette this iPhone made
+Apple revoked it, so iOS may not open apps signed with it. Sign with your Apple Account instead, or install with this certificate anyway.
+Apple revoked this certificate on %@, so iOS may not install or open apps signed with it. Sign with your Apple Account in Settings > Privacy & Security, or import another certificate.
+Apple revoked this certificate on %@.
+Apple revoked this certificate, maybe because another app requested a new one. Apps signed with it won't open. Replace it on the Certificate page to sign them again.
+Apple revoked this certificate, so iOS may not install or open apps signed with it. Sign with your Apple Account in Settings > Privacy & Security, or import another certificate.
+Apple revoked this certificate.
+Apple sent a code to your other devices. Tap Allow on one of them, then enter the code here.
+Apple sent a new code. Enter that one.
+Apple texted a code to %@. Enter it here to finish signing in.
+Apple won't send another code just yet. Use the last one it sent, or try again in a few minutes.
+Apple wouldn't register an App ID for “%@”, a bundle in this app: %@
+Apple wouldn't register an App ID for “%@”, an extension in %@: %@
+Apple wouldn't register an App ID for “%@”, an extension in this app: %@
+Apple wouldn't register an App ID for “%@”, part of this app's watch app: %@
+Apple wouldn't register this device (HTTP %@). Try again in a few minutes.
+Apple wouldn't set this iPhone up for anisette
+Apple wouldn't set this iPhone up to vouch for itself.
+Apple wouldn't take Zeus's shared storage off %@, so it wasn't signed. Try again in a moment.
+Apple's ADI libraries couldn't be downloaded
+Apple's developer services returned error %@.
+Apple's developer services sent a reply Zeus couldn't read (HTTP %lld). Try again in a moment.
+Apple's provisioning profile doesn't include your new certificate yet. Try again in a few minutes.
+Apple's reply couldn't be verified, so Zeus stopped signing in.
+Apple's servers refused the request
+Apple's sign-in service returned error %@.
+Apple's sign-in service sent a reply Zeus couldn't read (HTTP %@). Try again in a moment.
+Apps
+Apps are signed on this device with zsign, using this certificate and a profile Apple issues for each app.
+Apps are signed on this iPhone with zsign, using this certificate and profile, and iOS installs them from Zeus.
+Apps go straight to your Home Screen.
+Apps in Zeus's queue are waiting for %@. Turn it on so they finish, or remove them from the queue, and these become available.
+Apps in Zeus's queue are waiting for LocalDevVPN. Turn it on so they finish, or remove them from the queue, and these become available.
+Apps in Zeus's queue are waiting for Wi-Fi. Connect to Wi-Fi so they finish, or remove them from the queue, and these become available.
+Apps in Zeus's queue are waiting for a device address LocalDevVPN answers at. Fix it in Device Pairing, or remove them from the queue, and these become available.
+Apps in zContainer can't send notifications or use extensions, and they share files.
+Apps installed with it work until they expire. Signing one again registers a new App ID.
+Apps signed with a free Apple Account expire after 7 days, and up to 3 can be active at once.
+Apps signed with a free Apple Account work for 7 days. Sign them again when they expire.
+Apps signed with a paid developer account work for a year.
+Apps signed with an ad hoc profile can't start with JIT.
+Apps signed with the certificate Zeus just replaced won't open until they're signed again. Refresh All signs them with the new one.
+Apps signed with the certificate Zeus just replaced, possibly Zeus itself, won't open until they're signed again. Refresh All signs them with the new one, Zeus last, and tells you when to go to the Home Screen so it can finish.
+Apps signed with the old certificate will stop working until they're signed again.
+Apps with more than 4 days left are left alone. With a free Apple Account, that's about every 3 days.
+Apps with more than 6 days left are left alone. With a free Apple Account, that's about once a day.
+Apps you get from sources or import as .ipa files appear here.
+Apps you import or download appear here until you install them.
+Apps you install appear here.
+Apps, Developers, and Sources
+Apps, updates, and the certificate go straight to zContainer. It asks before replacing an app.
+As its first action, Clash Mi's Start VPN Service. It turns Clash Mi on, so Zeus can install in the background.
+As its first action. It turns LocalDevVPN on, so Zeus can install in the background.
+As listed by the source. iOS asks before the app uses any of these.
+Asking Apple for a new code…
+Asking Apple…
+At least %lld characters. It encrypts the private keys and pairing in your backups, and you'll need it to restore on another device. It can't be recovered, so keep it safe.
+Auto Refresh
+Automatic
+Automation
+Back
+Back Up
+Back Up Automatically
+Back Up Now
+Back Up To
+Back Up with Dropbox
+Back up or restore on this device first, then change the password.
+Back up your certificates, pairing, sources, and apps, and set up another iPhone or iPad with them.
+Backed Up
+Backed up %@
+Backed up %@.
+Backed up to Dropbox.
+Backing Up
+Backing Up %@
+Backing Up to Dropbox
+Backing Up…
+Backs up to its own folder in Zeus Backup, in your Dropbox.
+Backs up to its own folder in Zeus Backup, under Zeus in the Files app. Copy it to another device to restore it there.
+Backup
+Backup Password
+Backup password changed.
+Backups kept on this device, in the Files app, where you can copy them to another device.
+Backups to Keep
+Bad response
+Black
+Blocked by Apple
+Blue
+Bluetooth
+Browse Sources
+Build
+Bundle ID
+Calendars
+Camera
+Can't Pair Here
+Can't Refresh Right Now
+Can't Refresh Zeus
+Can't Update Zeus
+Cancel
+Categories
+Category
+Certificate
+Certificates
+Certificates replace the ones on this device. Nothing else here is changed or removed.
+Change
+Change Backup Password
+Change Password
+Chat and keep up
+Check
+Check WireGuard
+Check Your Messages
+Check the Device Address
+Check the device address
+Checking what changed
+Checks that %@ is on.
+Choose File
+Choose Photo
+Choose Your News
+Choose a Backup Password
+Choose a backup password first.
+Choose at least one, and Zeus reminds you before the first app, or Zeus itself, expires.
+Choose…
+Clear All App Data
+Clear All App Data?
+Clear All Data
+Close
+Cloud
+Colour
+Community
+Compatibility
+Confirm Password
+Connect
+Connect Dropbox
+Connect to Wi-Fi
+Connect to Wi-Fi to Refresh
+Connect to Wi-Fi, and Zeus continues.
+Connect to Wi-Fi, then try again.
+Connected
+Connected to %@
+Connecting through %@
+Connecting through LocalDevVPN
+Connecting…
+Connection
+Contacts
+Continue
+Copied
+Copy
+Copy Bundle ID
+Copy Password
+Copying files to or from this iPad failed (AFC error %llu). Make sure there's free space, then try again.
+Copying files to or from this iPhone failed (AFC error %llu). Make sure there's free space, then try again.
+Couldn't Add %@
+Couldn't Add App
+Couldn't Add Source
+Couldn't Add This Dylib
+Couldn't Back Up
+Couldn't Change the Icon
+Couldn't Change the Password
+Couldn't Connect to Dropbox
+Couldn't Create Certificate
+Couldn't Deactivate %@
+Couldn't Delete App ID
+Couldn't Delete the Backup
+Couldn't Export Certificate
+Couldn't Get %@
+Couldn't Import App
+Couldn't Import Certificate
+Couldn't Install %@
+Couldn't Install %@ in zContainer
+Couldn't Install %lld Apps
+Couldn't Load This Source
+Couldn't Open %@
+Couldn't Refresh %@
+Couldn't Refresh %lld Apps
+Couldn't Refresh Your Apps
+Couldn't Refresh Zeus
+Couldn't Restore
+Couldn't Save the File
+Couldn't Save the Files
+Couldn't Send %@ to zContainer
+Couldn't Send the Certificate
+Couldn't Send the Device Pairing
+Couldn't Sign %@
+Couldn't Sign App
+Couldn't Sign In
+Couldn't Start %@ with JIT
+Couldn't Start with JIT
+Couldn't Update %@ in zContainer
+Couldn't Update Zeus
+Couldn't Use That File
+Couldn't Use This Image
+Couldn't load
+Couldn't reach Apple's developer services. Check your connection, then try again.
+Couldn't reach Apple's sign-in service. Check your connection, then try again.
+Couldn't reach the anisette server at %@, which signing in needs.
+Couldn't refresh %@.
+Couldn't refresh %@: %@
+Couldn't register this device with Apple's sign-in service.
+Create Certificate
+Create a Certificate
+Credits
+Custom
+Custom Server
+Customize
+Daily
+Daily Backups
+Dark
+Dark Mode
+Data kept in Zeus
+Data not restored
+Data not restored · Activate to try again
+Deactivate
+Deactivate %@
+Deactivate %@ first.
+Deactivate %@?
+Deactivate an App
+Deactivate and Install
+Deactivating %@
+Deactivating %@ · %lld More
+Deactivating %@, %lld more
+Deactivating removes the app from your iPhone to free a slot. Zeus keeps its data and restores it when you activate it.
+Deactivating…
+Default Sources
+Delete
+Delete All
+Delete All Backups
+Delete App ID
+Delete App ID?
+Delete Backup
+Delete Every Backup of %@?
+Delete Folder
+Delete Signed Copy
+Delete This Backup?
+Deleted every backup of %@.
+Deleted the backup from %@.
+Deletes every app in Zeus's Library, along with the data kept for deactivated apps. Apps installed on this iPhone stay installed.
+Deleting the backup
+Deleting the backups
+Description
+Details
+Developer
+Developer Mode
+Developer Team
+Developers
+Development
+Device Address
+Device Pairing
+Devices
+Didn't load: %@
+Disconnect
+Dismiss
+Don't Allow
+Donate
+Done
+Download
+Download JIT Support?
+Downloading %@
+Downloading %@…
+Downloading App…
+Downloading…
+Downloads it from %@ to your Library. Add only apps you trust.
+Downloads version %@ and installs it over this one.
+Dropbox couldn't do that (%@).
+Dropbox didn't connect: %@
+Dropbox disconnected Zeus. Connect again in Settings > Backup > Dropbox.
+Dropbox's reply was missing its tokens.
+Dylibs
+Each app and extension needs one.
+Each app and extension needs one. Reusing one below doesn't.
+Each app's .ipa, which can be large
+Each device backs up to its own folder, and any device can restore from another's. Backups on this device appear in the Files app.
+Each device keeps its most recent backups and drops the oldest when a new one is made. A backup with no changes isn't saved again.
+Each one needs its own App ID.
+Emulators, ports, and more to play
+Encryption
+Enter it in Settings to pair this iPad with Zeus.
+Enter it in Settings to pair this iPhone with Zeus.
+Enter the Code
+Enter the backup password to open this backup.
+Enter the password the backup was made with. This device will remember it.
+Enterprise
+Entertainment
+Erase
+Erases everything Zeus has stored, from your Apple Account to its Library, and starts over from the welcome screens. Apps installed on this iPhone, and files in Zeus's folder in Files, stay where they are.
+Every 3 Days
+Every Time
+Every app in your Library is already installed. Add one from Sources or Files first.
+Every app is deleted from Zeus, along with the data kept for ^[%lld deactivated app](inflect: true), which can't be recovered.
+Every app is deleted from Zeus. Apps installed on this iPhone stay installed.
+Every app is refreshed each time the automation runs.
+Every app you import stays in Zeus, along with its latest signed copy. To remove them all, go to Settings > General > Reset.
+Everything else worth a look
+Everything in the backup is already here.
+Experimental
+Expired
+Expired · Refresh before you close Zeus
+Expired · Refresh to open
+Expired · Update before you close Zeus
+Expires
+Expires %@
+Expires in %@
+Expires in less than a minute
+Expires in less than a minute.
+Expires on %@.
+Expiry
+Export
+Export Certificate
+Export Signed App
+Export This Certificate?
+Export for zContainer
+Extensions
+Face ID
+Failed
+Featured app %lld of %lld
+Featured apps %lld to %lld of %lld
+Files
+Find Apps
+Find an app you like and install it in a tap.
+Fingerprint
+Finish in Settings
+Folders
+Follow
+Follow %@
+Follow More
+Follow the sources you want to hear from. You can change this anytime.
+Following
+For every day
+For pairing files made elsewhere. Zeus also finds one in its folder in the Files app.
+Forget
+Free
+Free Slots
+Free a Slot
+Free a Slot Instead
+Free on the App Store. Turn it on before you pair.
+Free on the App Store. Turn it on to install apps.
+From %@. Add only sources you trust.
+From then on, Zeus turns %@ on whenever it needs it. Zeus's profile carries only Zeus's own connections, so it can stay on.
+From your sources
+Games
+General
+Get
+Get %@
+Get App
+Get LocalDevVPN
+Get WireGuard
+Get a reminder before your apps expire, while there's still time to refresh them.
+Get it from Zeus's source.
+Get the free %@ app and pair this iPad, both from here. Until then, you can sign and export apps.
+Get the free %@ app and pair this iPhone, both from here. Until then, you can sign and export apps.
+Get the free LocalDevVPN app and pair this iPad, both from here. Until then, you can sign and export apps.
+Get the free LocalDevVPN app and pair this iPhone, both from here. Until then, you can sign and export apps.
+Get zContainer
+Get zContainer from Zeus's source, then try again.
+Get zContainer?
+Getting ^[%lld App](inflect: true) Ready
+Getting ready
+Go to the Home Screen
+Go to the Home Screen to Finish
+Gold
+Green
+Handy tools for your iPad
+Handy tools for your iPhone
+Health
+Help
+Help keep Zeus going
+Hide
+Hide Other Devices
+Hide Password
+History
+Home
+Home Screen
+How Often
+How to Set It Up
+IP Address
+Icon
+If you install zContainer, %@ waits in your Library, ready to open in zContainer. Apps in zContainer can't send notifications or use extensions, and they share files.
+Import
+Import %@ to zContainer?
+Import %@ where you want to sign with it, then enter the password. Delete the file once it's imported.
+Import Anyway
+Import Certificate
+Import Certificate…
+Import New Certificate
+Import Pairing File…
+Import Your Certificate
+Import a .p12 with its password, and the .mobileprovision made for it. They stay on this iPhone, in the keychain.
+Import a Pairing File
+Import a Pairing File…
+Import an .ipa File
+Import to zContainer
+Import your own .p12 and provisioning profile to sign apps.
+Importing…
+In Progress
+In Settings > General > VPN & Device Management, tap your Apple Account, then Trust.
+In Shortcuts, add an automation for when the charger connects, set to run immediately.
+In WireGuard, before you install. Zeus Tunnel above shows On once it is.
+In Your Library
+In the Settings app, tap Privacy & Security, then Developer Mode, then Pair with Zeus.
+In zContainer
+In zContainer · Version %@
+In zContainer · Version %@ available
+In zContainer, open Settings, then Zeus, and tap Import Certificate. If only Remove appears, remove the current certificate first. Pick %@, then paste the password. Delete the file once zContainer has it.
+Inactive
+Indigo
+Info
+Information
+Injected into the app when it's signed.
+Install
+Install %@ Anyway
+Install Anyway
+Install App
+Install Apps
+Install Options
+Install Zeus
+Install an App
+Install apps right on this iPhone.
+Install on This iPad
+Install on This iPhone
+Install to zContainer
+Install zContainer
+Installed
+Installed %@
+Installed Right Here
+Installed · Version %@
+Installing
+Installing %@
+Installing %@ · %lld More
+Installing %@, %lld more
+Installing now
+Installing with your Apple Account needs Wi-Fi.
+Installing…
+Installs one of your apps with this App ID instead of a new one.
+Issued To
+It belongs to a different team than the one that signed zContainer. Refresh zContainer in Zeus, then send it again.
+It comes with the steps in place. Set it to run when the charger connects. If its Zeus steps are missing, add Zeus's Refresh All Apps in their place.
+It holds your certificate, so it can't be exported.
+It installs as %@, so it needs no new App ID. You can change its name and icon first.
+It keeps running, but without JIT. An app that asks for JIT again will close.
+It needs a free slot. Pick an app to deactivate.
+It runs unlimited apps in one slot. It'll be in Zeus's source soon.
+It stays on your iPad and keeps its slot, and Zeus can no longer deactivate it.
+It stays on your iPad and keeps its slot, and Zeus can no longer deactivate it. The data Zeus kept from deactivating it is deleted too.
+It stays on your iPad, and Zeus can no longer deactivate it.
+It stays on your iPad, and Zeus can no longer deactivate it. The data Zeus kept from deactivating it is deleted too.
+It stays on your iPhone and keeps its slot, and Zeus can no longer deactivate it.
+It stays on your iPhone and keeps its slot, and Zeus can no longer deactivate it. The data Zeus kept from deactivating it is deleted too.
+It stays on your iPhone, and Zeus can no longer deactivate it.
+It stays on your iPhone, and Zeus can no longer deactivate it. The data Zeus kept from deactivating it is deleted too.
+It stopped before it finished. Try again.
+It takes a moment. Try again once it's done.
+It's deleted from this device, with any app files no other backup uses. This can't be undone.
+It's deleted from your Dropbox, with any app files no other backup uses. This can't be undone.
+It's next. Zeus installs one app at a time.
+Its extensions are left out.
+Its source has no release for this version of iOS, so it may not install or open.
+Its source has no release that runs on this iPhone.
+Its source no longer has a release that runs on this iPhone.
+Its source no longer lists it.
+Its source no longer lists that version.
+JIT Needs a Newer iOS
+JIT Needs a Newer iPadOS
+Join the Zeus community
+Keep
+Keep It On
+Last Run
+Last Synced
+Last, with Enable changed to Disable, so it turns off when Zeus is done.
+Latest
+Learn More
+Leave a field empty to keep the app's value.
+Left This Week
+Lets Zeus install apps on this iPhone.
+Library
+Lifestyle
+Light
+Light Mode
+Loading Sources…
+Loading…
+Local Backup
+Local Network
+LocalDevVPN Address
+LocalDevVPN connects this iPhone back to itself, so Zeus can reach the part of iOS that installs apps.
+LocalDevVPN didn't turn on. Open it and turn it on, and the waiting apps continue.
+LocalDevVPN didn't turn on. Open it and turn it on, then try again.
+LocalDevVPN doesn't answer at the device address in Settings > Device Pairing > Advanced. Fix it, and Zeus continues.
+LocalDevVPN is no longer on the App Store. It keeps working where it's installed. If it isn't, pick Clash Mi.
+LocalDevVPN isn't installed, and it's no longer on the App Store. Switch to Clash Mi in Settings > Device Pairing.
+Location
+Location (Always)
+Location (While Using)
+Log In
+Log Out
+Look
+Make Room
+Makes a .p12 of the certificate and its private key, protected by a password Zeus generates, for other signing apps and devices to import.
+Manage Backups
+Matches your device.
+Maybe Later
+Media & Apple Music
+Membership
+Microphone
+Mono
+More
+Motion & Fitness
+Move to Folder
+Name
+Need More Apps?
+Needs a Newer zContainer
+Never
+Never Lose Your Setup
+New & Updated
+New App ID
+New Device
+New Folder
+News
+News shows posts from the sources you follow. Sources without news aren't listed.
+Next Available
+No App IDs left this week.
+No App IDs left this week. One frees up %@.
+No App IDs left this week. Reuse one above.
+No App IDs yet. Zeus registers one when it first signs an app.
+No Apps
+No Apps Yet
+No Apps to Deactivate
+No Apps to Install
+No Installed Apps
+No News
+No News Yet
+No Sources
+No Updates
+No apps yet. Tap + to import an .ipa file, or get apps from your sources.
+No backups here yet. Back up, or copy another device's folder into Zeus Backup in the Files app.
+No device has backed up here yet.
+No device has backed up to this Dropbox yet.
+None
+None of your sources have posted news yet.
+Not Available
+Not Available for This iOS
+Not Checked
+Not Created Yet
+Not Installed
+Not Now
+Not Paired
+Not Set Up
+Not Signed
+Not Signed In
+Not a source
+Not loaded yet
+Nothing Here Yet
+Nothing changed since the last backup.
+Nothing to Refresh
+Notifications
+Notifications are off for Zeus, so reminders can't arrive. Turn them on in the Settings app.
+Notify When Refreshed
+OK
+OLED is Dark with a true black background, which turns off pixels on most newer iPhone screens.
+Off
+Offline
+Older Backups
+Older Versions
+On
+On This iPad
+On This iPhone
+On your Home Screen
+On-Device Anisette
+Once a Day
+Once a day when Zeus opens, on Wi-Fi
+Once it can, get zContainer, which can run %@ without an App ID.
+Once it's installed, come back to Zeus, and the waiting apps continue.
+Once it's installed, try again.
+Once it's set up, your apps are refreshed whenever you plug in, with nothing to tap.
+One Slot Left
+Only restored to this iPad
+Only restored to this iPhone
+Open
+Open App
+Open Link
+Open LocalDevVPN
+Open Settings
+Open Shortcuts
+Open Source
+Open Zeus
+Open Zeus Again
+Open Zeus to finish setting it up, then try again.
+Open Zeus to turn on %@, and it refreshes your apps.
+Open in zContainer
+Open with JIT
+Open without JIT
+Open zContainer
+Open zContainer to finish.
+Opens in Discord or your browser.
+Opens in GitHub or your browser.
+Opens in Instagram or your browser.
+Opens in X or your browser.
+Opens in your browser.
+Opens it in zContainer.
+Opens the source
+Opens the story
+Opens with JIT · Version %@
+Optional. Turn on On-Demand Activation for Wi-Fi in the tunnel, so it's on whenever you're on Wi-Fi.
+Options
+Orange
+Original
+Other
+Other Servers
+Own Certificate
+Pair
+Pair Again
+Pair This iPad
+Pair This iPad First
+Pair This iPhone
+Pair This iPhone First
+Pair this iPad in Settings > Device Pairing, then try again.
+Pair this iPad in Settings first.
+Pair this iPad in Settings to deactivate apps.
+Pair this iPad so Zeus can install apps on it.
+Pair this iPhone in Settings > Device Pairing, then try again.
+Pair this iPhone in Settings first.
+Pair this iPhone in Settings to deactivate apps.
+Pair this iPhone so Zeus can install apps on it.
+Paired
+Paired as %@
+Pairing
+Pairing Failed
+Pairing File
+Pairing code %@
+Pairing on this iPad itself needs iPadOS 27. Import a pairing file instead.
+Pairing on this iPhone itself needs iOS 27. Import a pairing file instead.
+Pairing wasn't restored: %@
+Password
+Peer
+Permissions
+Photo & Video
+Photos
+Pick how Zeus signs the apps you install. You can change it later in Settings > Privacy & Security.
+Picks a working server, Mac servers first
+Pink
+Posted %@
+Preparing…
+Previews
+Previous Backups
+Privacy & Security
+Private Key
+Private keys and pairing are encrypted with your backup password before they leave this device.
+Private keys are encrypted with a password only you know.
+Private to You
+Profile
+Provisioning Profile
+Pull down to load this source.
+Purple
+Read
+Reading the backup
+Reading the backups
+Ready
+Ready for zContainer
+Ready to Reuse
+Ready, answered in %@
+Recommended
+Red
+Refresh
+Refresh %@ to Open It
+Refresh All
+Refresh All Apps
+Refresh App
+Refresh Apps Automatically
+Refresh Apps from the Widget
+Refresh Reminders
+Refresh Your Apps Now?
+Refresh Zeus
+Refresh Zeus once to send the certificate straight to zContainer. In zContainer, open Settings, then Zeus, and tap Import Certificate. If only Remove appears, remove the current certificate first. Pick %@, then paste the password. Delete the file once zContainer has it.
+Refresh it before then to keep it working.
+Refresh zContainer
+Refreshes the apps Zeus installed so they keep working.
+Refreshing %@
+Refreshing %@ · %lld More
+Refreshing %@, %lld more
+Refreshing Zeus
+Registers a new App ID.
+Registers a new App ID. %lld left this week.
+Reload
+Remind Me
+Reminders
+Remove
+Remove %@
+Remove %@?
+Remove All Apps
+Remove All Apps?
+Remove App Extensions
+Remove App Extensions?
+Remove Pairing
+Remove Pairing?
+Remove Source
+Remove This Certificate?
+Remove and Install
+Remove and Sign
+Remove from Folder
+Remove from Library
+Remove from Queue
+Remove from Zeus
+Removes it from the queue to make room.
+Removes it from the queue. Nothing on your iPad has changed.
+Removes it from the queue. Nothing on your iPhone has changed.
+Rename Folder
+Replace
+Replace %@?
+Replace Certificate
+Replace Certificate…
+Replace Your Certificate?
+Replace with a Pairing File
+Replace with a Pairing File…
+Repos
+Repositories
+Requires
+Reset
+Restore
+Restore Data
+Restore Default Sources
+Restore Finished
+Restore From
+Restore a backup to pick up where you left off, then turn on backups for this device.
+Restored %@.
+Restoring %@
+Restoring from %@
+Restoring from another device brings its certificates, sources, and apps here. Pairing is only restored to the device it was made on.
+Restoring the certificate
+Restoring…
+Reuse
+Reuse %@'s App ID?
+Reuse an App ID
+Reuse one below to install more apps now.
+Revoked
+Right where you left off
+Run %@ in zContainer
+Running with JIT
+SSL error
+Save
+Save to Files
+Saves %@ together in the folder you pick.
+Saves the .p12 and the .mobileprovision as you imported them, and shows the .p12's password.
+Saves the .p12 and the .mobileprovision as you imported them, for another signing app or device.
+Saves the certificate and its private key as a .p12, for another signing app or device, or for a zContainer that didn't get it from Zeus.
+Saving the backup
+Saving the new password
+Schedule
+Screenshot %lld of %lld
+Search
+Select All
+Send Certificate to zContainer
+Send a New Code
+Send to iPad
+Send to iPhone
+Send to zContainer
+Sending %@
+Sending…
+Serial Number
+Server
+Server error %lld
+Server not found
+Server not responding
+Set Up
+Set Up %@
+Set Up Installing
+Set Up Later
+Set Up WireGuard
+Set a name, bundle ID or version, then install.
+Set up an automation in Shortcuts once, and your apps are refreshed whenever you plug in.
+Set up another iPhone or iPad from this backup, certificate included.
+Settings
+Settings is asking for a code. Enter this one.
+Share
+Share Anonymous Usage
+Share Certificate and Device Pairing with zContainer?
+Share Certificate with zContainer?
+Share Device Pairing with zContainer?
+Shared with Zeus
+Shoot, edit, and share
+Shortcuts
+Show
+Show Ads
+Show Less
+Show Me How
+Show More
+Show News
+Show No Wi-Fi Notification
+Show Other Devices
+Show Password
+Show Refresh Reminder
+Show in Files
+Shows a Zeus notification that says it's time to refresh your apps.
+Shows a Zeus notification that says to connect to Wi-Fi to refresh your apps.
+Shows all
+Shows when an automation in Shortcuts last ran Refresh All Apps.
+Sign
+Sign Again
+Sign App
+Sign Apps With
+Sign In
+Sign In to Continue
+Sign In to Refresh
+Sign In with Dropbox
+Sign Out
+Sign Out of Zeus?
+Sign With
+Sign apps with your Apple Account.
+Sign in so Zeus can get a free certificate from Apple and sign apps for this iPhone.
+Sign in with Dropbox to keep your setup safe and bring it to your other devices.
+Sign in with the Apple Account that installed Zeus and zContainer.
+Sign in with your Apple Account in Settings first.
+Sign in with your Apple Account in Settings to create a certificate.
+Sign in with your Apple Account in Settings, then refresh your apps from the Library.
+Sign in with your Apple Account to sign apps.
+Sign in with your Apple Account, and Zeus gets a development certificate from Apple and keeps it on this device.
+Sign in with your Apple Account.
+Signed
+Signed %@
+Signed %@ with %@.
+Signed Copy
+Signed Out
+Signed apps keep working until they expire. Signing back in with the same Apple Account restores this device's certificate.
+Signed on Your iPhone
+Signed on this device with zsign, then installed from Zeus.
+Signed on this device with zsign.
+Signed with your provisioning profile, like the app.
+Signing
+Signing Certificate
+Signing In…
+Signing needs your Apple Account and a certificate that hasn't expired. Check Settings, then try again.
+Signing needs your own certificate, neither expired nor revoked, and a provisioning profile that hasn't expired. Check Settings > Privacy & Security > Certificate, then try again.
+Signing with your certificate
+Signing…
+Signs %@ again and reinstalls it.
+Signs Zeus again so it keeps working.
+Signs apps on this iPhone
+Signs the apps on this iPad again so they keep working.
+Signs the apps on this iPad again, then Zeus, so they keep working.
+Signs the apps on this iPhone again so they keep working.
+Signs the apps on this iPhone again, then Zeus, so they keep working.
+Signs your ^[%lld app](inflect: true) again so they keep working.
+Signs your ^[%lld app](inflect: true) again, then Zeus, so they keep working.
+Size
+Slots
+Social
+Source
+Source Removed
+Sources
+Space
+Speech Recognition
+Start %@ with JIT once Zeus is open again.
+Start %@ with JIT once it's done.
+Start Over
+Start Using Zeus
+Start it with JIT once Zeus is done with it, or remove it from the queue first.
+Starting %@ with JIT needs a one-time download from Apple, about %@.
+Starting an app with JIT needs this iPad to be paired. Pair in Settings > Device Pairing, then try again.
+Starting an app with JIT needs this iPhone to be paired. Pair in Settings > Device Pairing, then try again.
+Starting apps with JIT needs iOS 17.4 or later.
+Starting apps with JIT needs iPadOS 17.4 or later.
+Starting…
+Status
+Stop
+Stop %@
+Stop Downloading
+Stop JIT
+Stop JIT for %@?
+Stopping
+Stopping…
+Stops the install. Nothing is installed.
+Storage Used
+Suggested
+Support
+Sync
+Sync Between Devices
+System
+Tap Add the Zeus Profile above, then tap ✓ in %@ to save it. If it doesn't show the profile, add it there by its link: Zeus copied it.
+Tap Add the Zeus Tunnel above, choose WireGuard, then tap Allow.
+Tap Add, get %@, add the Zeus profile to it, then turn it on.
+Tap Add, get WireGuard and add the Zeus tunnel to it, then turn the tunnel on.
+Tap Get %@ above. It's free on the App Store.
+Tap Get WireGuard above. It's free on the App Store.
+Tap Turn On %@ above, tap Allow the first time, then come back to Zeus. Zeus Profile above shows On once it's on.
+Tap to refresh Zeus so it keeps working.
+Tap to refresh your apps in Zeus so they keep working.
+Teal
+Team
+Team ID
+Test Connection
+That .mobileprovision doesn't include %@, so apps signed with it wouldn't install. Ask whoever made it to add %@, then import the new .mobileprovision.
+That .mobileprovision expired on %@.
+That .mobileprovision wasn't made for this .p12, so apps signed with the two wouldn't install. Use the .mobileprovision that goes with it.
+That .p12 doesn't have the private key in it. Export it again with the private key, then try again.
+That .p12 expired on %@.
+That address doesn't lead to an AltStore source.
+That code wasn't right. Try again.
+That file isn't a .mobileprovision Zeus can read.
+That file isn't a .p12 Zeus can read. Export the .p12 with its private key, then try again.
+That file isn't in Dropbox.
+That isn't a web address. Source addresses start with https://.
+That isn't the backup password.
+That password doesn't open the .p12. Check it, or leave it empty if the .p12 has none.
+That verification code isn't right.
+That's an App Store .mobileprovision, which can't install apps on a device. Use a development, ad hoc, or enterprise one.
+The .p12 holds your certificate's private key. With it and its password, anyone can sign apps as your team until the certificate is revoked. Keep both private.
+The .p12, exported with its private key, and the .mobileprovision made for it. You can pick both at once.
+The Dropbox app Zeus connects through doesn't have the %@ permission. Once it's turned on in Dropbox's App Console, disconnect and connect again.
+The Dropbox app Zeus connects through isn't allowed to read and write files. Once that's turned on in Dropbox's App Console, disconnect and connect again.
+The JIT download is incomplete (%@). Try again.
+The address LocalDevVPN shows as its peer. Change it only if you changed it there.
+The address of an anisette v3 server, like one you run yourself. Servers on your local network can use http.
+The anisette server closed the connection.
+The anisette server couldn't use this device's registration. Try signing in again.
+The anisette server couldn't vouch for this device: %@
+The app couldn't be signed, so there's nothing to install.
+The app or device you import the file into will ask for it. Zeus doesn't keep it, so copy it or write it down before you leave this page.
+The app's Info.plist couldn't be read.
+The apps holding the slots are busy. Try again once Zeus is done with them.
+The apps holding the slots are in Zeus's queue, so they can't be deactivated yet. Cancel, then try again once Zeus is done with them.
+The apps on this iPhone were installed another way, or are busy right now.
+The apps on this iPhone were installed with another Apple Account, or are busy right now.
+The automatic backup didn't finish: %@
+The backup's certificate is for %@, not the team you're signed in to, so this device keeps its own.
+The certificate's private key stays on this device.
+The connection to this iPad dropped. Make sure %@ is still on, then try again.
+The connection to this iPad dropped. Make sure LocalDevVPN is still on, then try again.
+The connection to this iPhone dropped. Make sure %@ is still on, then try again.
+The connection to this iPhone dropped. Make sure LocalDevVPN is still on, then try again.
+The data Zeus kept from deactivating it is deleted too.
+The device address in Settings > Device Pairing > Advanced isn't an IPv4 address. LocalDevVPN uses 10.7.0.1 unless you changed it.
+The device address in Settings isn't valid. Set up later, then fix it in Settings.
+The download isn't the %@ Zeus's source lists, so it wasn't installed.
+The download stopped: %@
+The downloaded file couldn't be saved. Try again.
+The file Zeus's source lists for version %@ isn't that version of Zeus, so it wasn't installed.
+The file holds your certificate's private key. With it and its password, anyone can sign apps as your team until the certificate is revoked. Keep both private, and delete the file once zContainer has it.
+The file holds your certificate's private key. With it and its password, anyone can sign apps as your team until the certificate is revoked. Keep both private.
+The first time, trust its developer in Settings > General > VPN & Device Management before you open an app. Apps signed with an enterprise profile can't start with JIT.
+The last run couldn't refresh your apps.
+The latest from your sources
+The on-device anisette engine failed (%@): %@
+The on-device anisette engine gave an unexpected answer (%@).
+The password the .p12 was exported with. Leave it empty if it has none.
+The password you imported the .p12 with. You'll need it wherever you import it next.
+The passwords don't match.
+The reply wasn't for this request.
+The source's server couldn't be found. Check the address, or the source may have shut down.
+The source's server couldn't make a secure connection, so Zeus didn't load it.
+The source's server isn't responding. Try again later.
+The source's server returned error %lld, so the app couldn't be downloaded. The source may have moved or removed this version.
+The source's server returned error %lld.
+The source's server returned error %lld. Try again later.
+The source's server sent something Zeus couldn't read. Try again later.
+The source's server took too long to respond. Try again later.
+The sources you added
+The sources you follow haven't posted yet. Follow more to see more.
+Theme
+There's no Zeus backup in this Dropbox yet. Back up from another device first.
+There's no certificate to export. Import one on the Own Certificate page.
+There's no certificate to sign with yet. Import yours in Settings > Privacy & Security > Certificate.
+There's no signing certificate yet. Create one in Settings.
+There's no source at this address anymore. It may have moved.
+These apps weren't restored: %@.
+These didn't answer when Zeus checked.
+These run Android's ADI while claiming to be a Mac, so Apple blocks sign-ins through them.
+These sources weren't added: %@.
+They're deleted from this device, with the device's app files. This can't be undone.
+They're deleted from your Dropbox, with the device's app files. This can't be undone.
+This .ipa doesn't contain an app.
+This Apple Account has as many development certificates as Apple allows, and Apple wouldn't revoke one for Zeus. Revoke one at developer.apple.com, then try again.
+This Apple Account isn't on a development team.
+This Certificate Was Revoked
+This Device
+This address doesn't lead to an AltStore source Zeus can read.
+This app is still finishing its last download. Try again in a moment.
+This app needs %lld new App IDs, but your Apple Account can only register %lld more this week.
+This backup was made by a newer version of Zeus. Update Zeus, then try again.
+This build of Zeus can't make anisette on the iPhone.
+This copy has expired.
+This copy has expired. Refresh it to keep using it.
+This copy of Zeus Installer can't keep your sign-in private, so it can't sign in.
+This copy of Zeus can't share storage with zContainer.
+This device is already paired
+This device isn't registered with your Apple Account, so the app wouldn't install. Install Zeus with the same Apple Account, or register the device in your developer account.
+This device's own pairing
+This file isn't a valid .ipa.
+This iPad
+This iPad didn't accept the pairing record (%@). Pair this iPad again in Settings > Device Pairing.
+This iPad didn't offer its debugging service (%@). Restart your iPad, then try again.
+This iPad doesn't recognize the pairing file (%@). It may be for another device. Pair again in Settings > Device Pairing.
+This iPad hasn't backed up yet.
+This iPad sent a reply Zeus didn't understand.
+This iPad stopped responding. Make sure %@ is still on, then try again.
+This iPad stopped responding. Make sure LocalDevVPN is still on, then try again.
+This iPad wouldn't start its install service (%@). Try again, or pair this iPad again.
+This iPad's debugger refused Zeus (%@).
+This iPhone
+This iPhone didn't accept the pairing record (%@). Pair this iPhone again in Settings > Device Pairing.
+This iPhone didn't offer its debugging service (%@). Restart your iPhone, then try again.
+This iPhone doesn't recognize the pairing file (%@). It may be for another device. Pair again in Settings > Device Pairing.
+This iPhone hasn't backed up yet.
+This iPhone is ready to install apps.
+This iPhone isn't connected to the internet. Connect, then try again.
+This iPhone sent a reply Zeus didn't understand.
+This iPhone stopped responding. Make sure %@ is still on, then try again.
+This iPhone stopped responding. Make sure LocalDevVPN is still on, then try again.
+This iPhone wouldn't start its install service (%@). Try again, or pair this iPhone again.
+This iPhone's debugger refused Zeus (%@).
+This image can't be used as an icon. Try another one.
+This is a copy of %@, which is already installed. Adding it takes that app's place in your Library, and the next refresh installs it over the app. Replace it only if you trust where it came from.
+This isn't a pairing file. Choose the pairing file made for this iPad.
+This isn't a pairing file. Choose the pairing file made for this iPhone.
+This provisioning profile couldn't be read.
+This source has no apps Zeus can install.
+Time to Refresh Your Apps
+Timed out
+Tint
+Tip
+To sign with it, another app also needs a provisioning profile from this team that includes the certificate.
+Tools for building and tinkering
+Touch and hold a source to move it here.
+Tracking
+True Black
+True black. Saves battery on OLED screens.
+Trust the Developer
+Try Again
+Try This iPhone Again
+Turn On
+Turn On %@
+Turn On Backups
+Turn On LocalDevVPN
+Turn On the Zeus Tunnel
+Turn it on in Settings > Privacy & Security, then restart.
+Turn on %@, and this iPhone is ready to install apps.
+Turn on Developer Mode in Settings > Privacy & Security, restart, then try again.
+Turn on LocalDevVPN, and this iPhone is ready to install apps.
+Turn on Remove App Extensions to need fewer, or wait a few days.
+Turn on Remove App Extensions to sign the app without them.
+Turn on the Zeus tunnel in WireGuard, and Zeus refreshes your apps.
+Turning On %@
+Turning On LocalDevVPN
+Turning on %@
+Turning on LocalDevVPN
+Turns on %@, or checks that it's on.
+Turns on LocalDevVPN, or checks that it's on.
+Two quick steps, and apps install right on this iPhone.
+Two-Factor Authentication
+Type
+Unavailable
+Undated
+Unlock your iPad, then try again.
+Unlock your iPhone, then try again.
+Unpair
+Update
+Update All
+Update App
+Update Zeus
+Update apps and sign them again in a tap.
+Update in zContainer
+Update to Version %@
+Updated %@
+Updates
+Updating Zeus
+Upload
+Uploading %@
+Use
+Use Another Server
+Use Another Server…
+Use Apple Account
+Use Existing App ID
+Use Original Icon
+Use This iPhone Now
+Use at least %lld characters.
+Use the backup's .ipa files instead of downloading
+Use zContainer
+Use zContainer?
+Used for buttons, links, and progress. App pages use their icon's colors.
+Uses an App ID you already have.
+Using %@
+Utilities
+VPN Address
+Valid
+Verification Code
+Verify
+Verifying…
+Version
+Version %@
+Version %@ available
+Version %@ · %@
+Version History
+View App IDs
+Wait a few days, or sign an app you've signed before.
+Waiting
+Waiting for %@
+Waiting for %@ to turn on
+Waiting for LocalDevVPN
+Waiting for LocalDevVPN to turn on
+Waiting for Wi-Fi
+Waiting for a Free Slot
+Waiting for a free slot
+Waiting for zContainer
+Waiting to Deactivate
+Waiting to Install
+Waiting to deactivate
+Waiting to install
+Waiting to refresh
+Waiting to update
+Watch, listen, and stream
+Website
+Welcome to
+%@
+What's Backed Up
+What's New
+When each was registered, for the weekly limit
+When it runs, Zeus asks you in a notification to turn on the Zeus tunnel in WireGuard, and waits for it. With On-Demand Activation for Wi-Fi on in the tunnel, it's on already.
+WireGuard is on, but Zeus couldn't get through the Zeus tunnel. Try again, or delete the tunnel in WireGuard and add it again from Settings > Device Pairing.
+WireGuard isn't on. Open it and turn on the Zeus tunnel, and the waiting apps continue.
+WireGuard isn't on. Open it and turn on the Zeus tunnel, then try again.
+With a free Apple Account, apps work for 7 days and up to 3 can be active at once. Sign them again when they expire.
+With a free Apple Account, apps work for 7 days. An automation in Shortcuts refreshes them whenever you plug in.
+With a paid developer account, apps work for a year.
+With a profile from Zeus. Zeus turns it on when it needs it.
+With a tunnel from Zeus. You turn it on in WireGuard.
+Without app files, Restore downloads apps from their sources again. Apps imported from Files only come back with their .ipa.
+You already have %@.
+You can choose how often it refreshes in Settings, under Auto Refresh.
+You can finish setting up later in Settings, at the top right of Home.
+You're All Set
+You're out of App IDs this week. %@ can use %@'s, since %@ isn't installed.
+Your %lld slots are full. zContainer runs unlimited apps in one slot.
+Your .p12 and provisioning profile. iOS installs apps from Zeus.
+Your Apple Account and password go only to Apple.
+Your Apple Account and password go to Apple, not to Zeus. Apple also wants this device vouched for, which Zeus does through an anisette server, or on the iPhone itself if that's on in Settings. Neither sees your Apple Account or password.
+Your Apple Account can't register another App ID this week.
+Your Apple Account can't register any more App IDs this week.
+Your Certificate Has Expired
+Your Certificate Was Revoked
+Your Dropbox is full.
+Your apps and their settings
+Your apps are already up to date.
+Your apps are up to date.
+Your apps may already be refreshing. Check the Library for progress.
+Your apps weren't refreshed. Tap to try again once you're on Wi-Fi.
+Your backups stay in your Dropbox, and this device forgets the backup password.
+Your certificate or its provisioning profile has expired. Import a new one in Settings > Privacy & Security > Certificate.
+Your certificate, App IDs, sources, and apps are backed up every day.
+Your own certificate wasn't restored: %@
+Your pairing code is %@
+Your password goes only to Apple.
+Your session has expired. Sign out, then sign in again.
+Your signing certificate was revoked, maybe by Xcode or another sideloader. Create a new one to keep signing.
+Your sources have no apps Zeus can install. Add another in the Sources tab.
+Your sources haven't loaded. Check your connection, or add a source in the Sources tab.
+Your sources haven't loaded. Check your connection, then try again.
+Zeus Is Busy with This iPhone
+Zeus Is Deactivating %@
+Zeus Is Installed
+Zeus Is Installing %@
+Zeus Is Refreshing %@
+Zeus Is Refreshing Itself
+Zeus Is Starting %@
+Zeus Is Stopping JIT for %@
+Zeus Is Updating Itself
+Zeus Profile
+Zeus Storage
+Zeus Tunnel
+Zeus Wasn't Refreshed
+Zeus Wasn't Updated
+Zeus always tells you when a refresh couldn't finish.
+Zeus and zContainer Are Installed
+Zeus and zContainer don't share storage right now. Save the certificate to Files and import it in zContainer instead.
+Zeus and zContainer don't share storage right now. zContainer's page in your Library shows what's needed.
+Zeus asks this iPhone to trust it so it can install apps. You'll finish in Settings while Zeus keeps running.
+Zeus backs up this device to your Dropbox every day, so your setup is safe and ready for your other devices.
+Zeus can install apps on %@ (iOS %@).
+Zeus can install apps on this iPhone.
+Zeus can only start apps from its Library with JIT.
+Zeus can sign %@ without its extensions instead, which leaves out extras like widgets. You can change this in Install Options.
+Zeus can't install apps on this iPhone until you pair again.
+Zeus can't install over itself with your own certificate, since iOS closes Zeus and its install server before the new copy is in. To refresh Zeus, sign with your Apple Account in Settings > Privacy & Security, then try again.
+Zeus can't install zContainer right now. Try again in a moment, or install %@ anyway.
+Zeus can't reach this iPhone without pairing, so the waiting apps were removed from the queue. Pair in Settings > Device Pairing, then try again.
+Zeus can't refresh itself while it signs apps with your own certificate.
+Zeus can't refresh itself, since it can't tell which App ID it was installed with.
+Zeus can't send notifications. Allow them for Zeus in the Settings app, then try again.
+Zeus can't tell which App ID it was installed with, so it can't safely install over itself.
+Zeus closed before iOS finished installing its new copy, so this copy still works until %@. Refresh it again from the Library, and when Zeus asks, go to the Home Screen without closing Zeus in the App Switcher.
+Zeus closed before version %@ finished installing, so this is still version %@, which works until %@. Update it again from the Library, and when Zeus asks, go to the Home Screen without closing Zeus in the App Switcher.
+Zeus couldn't attach to the app %@ is running in a window, so it doesn't have JIT. Close the window, then open the app with JIT again.
+Zeus couldn't download what iOS needs to start apps with JIT (%@). Check your connection, then try again.
+Zeus couldn't download what it needs to vouch for this iPhone to Apple.
+Zeus couldn't encrypt or decrypt the backup's private keys.
+Zeus couldn't finish the cryptography that signing in needs.
+Zeus couldn't get it ready to send. Try again.
+Zeus couldn't get its install server's certificate from localhost.direct. Check your connection, then try again.
+Zeus couldn't keep the certificate. Try again.
+Zeus couldn't look up %@, which points iOS to Zeus's install server on %@. Check your connection. If you're online, your network or a DNS filter may be blocking it, so try cellular data or another Wi-Fi network.
+Zeus couldn't make the file. Try again.
+Zeus couldn't make the key for a new certificate. Try again.
+Zeus couldn't put your certificate in zContainer, so it wasn't signed. Try again.
+Zeus couldn't reach its source to check this copy of zContainer, so it wasn't signed. Check your connection, then try again.
+Zeus couldn't reach this iPad's install service. Turn on %@, then try again.
+Zeus couldn't reach this iPad's install service. Turn on LocalDevVPN, then try again.
+Zeus couldn't reach this iPhone's install service. Turn on %@, then try again.
+Zeus couldn't reach this iPhone's install service. Turn on LocalDevVPN, then try again.
+Zeus couldn't read this backup. Check your connection, then try again.
+Zeus couldn't save to the keychain (error %@).
+Zeus couldn't start its install server. Try again.
+Zeus deletes the .ipa and any signed copy.
+Zeus deletes the .ipa and any signed copy. The app stays on your iPhone and keeps its slot, and Zeus can no longer deactivate it.
+Zeus deletes the .ipa and any signed copy. The app stays on your iPhone, and Zeus can no longer deactivate it.
+Zeus deletes the .ipa, any signed copy, and the data kept from deactivating it.
+Zeus deletes the .ipa, any signed copy, and the data kept from deactivating it. The app stays on your iPhone and keeps its slot, and Zeus can no longer deactivate it.
+Zeus deletes the .ipa, any signed copy, and the data kept from deactivating it. The app stays on your iPhone, and Zeus can no longer deactivate it.
+Zeus forgets the .p12, its password, and the provisioning profile. Apps already signed with them keep working until they expire.
+Zeus forgets the certificate and its private key, and can't sign apps until it gets another from Apple. The certificate stays in your developer account.
+Zeus has no certificate that can sign apps right now. Get one on the Certificate page, then export it here.
+Zeus installs apps through %@, which needs Wi-Fi when you sign with your Apple Account. Connect to Wi-Fi, then turn %@ on.
+Zeus installs apps through LocalDevVPN, which needs Wi-Fi when you sign with your Apple Account. Connect to Wi-Fi, then turn LocalDevVPN on.
+Zeus installs apps through LocalDevVPN. Turn it on first.
+Zeus installs one app at a time. %lld other apps are ahead of it.
+Zeus installs one app at a time. One other app is ahead of it.
+Zeus is already working on this iPad. Try again once it's done.
+Zeus is already working on this iPhone. Try again once it's done.
+Zeus is busy with this iPhone. Test Connection returns once it's done.
+Zeus is installing its new copy. Go to the Home Screen so it can finish, then open Zeus and try again.
+Zeus is installing, downloading, or signing something. These become available once it's done.
+Zeus is preparing its new copy. Keep Zeus open until it asks you to go to the Home Screen, then open Zeus and try again.
+Zeus is ready to sign apps for this iPhone.
+Zeus is refreshing itself.
+Zeus is running %@ with JIT until you stop it. Stop it from the banner in the Library, and these become available.
+Zeus is running %@ with JIT, which stops when Zeus closes to install its new copy. Stop it in the Library, then try again.
+Zeus keeps %@'s data.
+Zeus keeps its anisette server while you're signed in, so Apple doesn't see a new device. It switches to this iPhone the next time you sign in.
+Zeus keeps its backup in a Zeus Backup folder. Private keys and pairing are encrypted with a password you choose before they leave this device.
+Zeus keeps the app's data and restores it when you activate it again.
+Zeus keeps the app's data. You're out of App IDs this week, so %@ takes the App ID of the app you deactivate.
+Zeus makes a key on this iPhone, and Apple issues a free certificate for it. Nothing to import.
+Zeus makes a private key on this device and asks Apple to issue a certificate for it. Nothing to import.
+Zeus needs about %@ free to download and sign this app. Free up some space, then try again.
+Zeus needs to open to finish refreshing your apps.
+Zeus opens paired. Sign in once in Zeus.
+Zeus opens signed in and paired.
+Zeus puts the certificate in the storage it shares with zContainer, never in a link. zContainer asks before it signs apps with it.
+Zeus reaches this iPad through %@ and is turning it on. It continues once it's on.
+Zeus reaches this iPad through %@, which didn't turn on. Turn it on, or tap Try Again.
+Zeus reaches this iPad through LocalDevVPN and is turning it on. It continues once it's on.
+Zeus reaches this iPad through LocalDevVPN, which didn't turn on. Turn it on, or tap Try Again.
+Zeus reaches this iPad through WireGuard, which isn't on. Turn on the Zeus tunnel in WireGuard, or tap Try Again.
+Zeus reaches this iPad's install service through LocalDevVPN, a free app that isn't installed yet. Get it from the App Store.
+Zeus reaches this iPhone through %@ and is turning it on. It continues once it's on.
+Zeus reaches this iPhone through %@, which didn't turn on. Turn it on, or tap Try Again.
+Zeus reaches this iPhone through LocalDevVPN and is turning it on. It continues once it's on.
+Zeus reaches this iPhone through LocalDevVPN, which didn't turn on. Turn it on, or tap Try Again.
+Zeus reaches this iPhone through WireGuard, which isn't on. Turn on the Zeus tunnel in WireGuard, or tap Try Again.
+Zeus reaches this iPhone's install service through LocalDevVPN, a free app that isn't installed yet. Get it from the App Store.
+Zeus reminds you before the first app, or Zeus itself, expires. Tap the notification to refresh all your apps.
+Zeus runs one app with JIT at a time. Stop %@ in the Library, then try again.
+Zeus signs apps right on this iPhone, with a certificate Apple issues for your Apple Account.
+Zeus signs apps right on this iPhone, with the .p12 and provisioning profile you import.
+Zeus signs apps with this certificate once you pick Own Certificate in Privacy & Security.
+Zeus signs apps with your Apple Account so they open on this iPhone. A free account works.
+Zeus signs apps with your Apple Account, right on this iPhone.
+Zeus signs apps with your own .p12 and the provisioning profile made for it, and iOS installs them from Zeus.
+Zeus signs out of your Apple Account and forgets its certificate, pairing, sources, and Library. Apps installed on this iPhone stay installed.
+Zeus signs out of your Apple Account and forgets its certificate, pairing, sources, and Library. The data kept for ^[%lld deactivated app](inflect: true) is deleted too and can't be recovered.
+Zeus starts one app with JIT at a time. Try again once %@ is open.
+Zeus switched to an anisette server because %@. Switching back to this iPhone may need a new verification code.
+Zeus turns it on when it needs it, and off again after.
+Zeus vouches for this iPhone each time it signs in to Apple, right on the iPhone or through an anisette server. Neither sees your Apple Account or password.
+Zeus vouches for this iPhone on the iPhone itself, with no server. If that stops working, it switches to an anisette server.
+Zeus was in the background too long, so iOS stopped it partway. Keep Zeus open until it's done.
+Zeus was in the background too long, so iOS stopped pairing partway. Try again, and finish in Settings right away.
+Zeus was installed with a different Apple Account than the one signed in. Only that account can refresh Zeus and keep its data, so sign in with it in Settings, then try again.
+Zeus was installed with a different Apple Account, so it can only refresh itself while that one is signed in.
+Zeus wasn't ready. Try again in a moment.
+Zeus works on one app at a time. Start %@ with JIT once it's done.
+Zeus's action, next. Search for Zeus to find it.
+Zeus's icon on the Home Screen. OG is the original Zeus icon.
+Zeus's new copy is installed. Close Zeus in the App Switcher, then open it again.
+Zeus's source doesn't list Zeus right now. Try again later.
+Zeus's source doesn't list zContainer right now.
+Zeus's source lists no SHA-256 for zContainer, so it wasn't installed.
+Zeus's source no longer has version %@.
+^[%lld App ID registration](inflect: true)
+^[%lld App](inflect: true)
+^[%lld App](inflect: true) Active
+^[%lld App](inflect: true) Waiting
+^[%lld App](inflect: true) · %@
+^[%lld App](inflect: true), %@
+^[%lld Backup](inflect: true)
+^[%lld Device](inflect: true)
+^[%lld app](inflect: true)
+^[%lld app](inflect: true) from %@. Add only sources you trust.
+^[%lld app](inflect: true) to update
+^[%lld app](inflect: true), added if missing
+^[%lld post](inflect: true)
+^[%lld post](inflect: true), newest %@
+^[%lld registration](inflect: true) this week
+^[%lld source](inflect: true)
+^[%lld source](inflect: true), added if missing
+another build
+appIcon.light
+iOS %@
+iOS %@ or earlier
+iOS %@ or later
+iOS %@ to %@
+iOS asks before each app installs, and Zeus stays open during the download. Apps installed with your Apple Account stay as they are.
+iOS couldn't delete the app: %@
+iOS couldn't find %@. If it was deleted from the Home Screen, refresh it to install it again.
+iOS couldn't install the app.
+iOS couldn't install the app: %@
+iOS didn't ask Zeus's install server for the app. Check that your network or a DNS filter isn't blocking %@, then try again.
+iOS didn't install what Zeus prepared for JIT (%@). Restart your iPad, then try again.
+iOS didn't install what Zeus prepared for JIT (%@). Restart your iPhone, then try again.
+iOS didn't open the install link. Keep Zeus open, then try again.
+iOS didn't trust Zeus's install server: %@. Try again later.
+iOS doesn't trust the certificate from localhost.direct right now, so it wouldn't install from Zeus. Try again later.
+iOS is installing Zeus's new copy and finishes once Zeus is in the background. Go to the Home Screen, but don't close Zeus in the App Switcher. Open Zeus again in a moment.
+iOS may not install or open apps signed with it. Apps signed with your Apple Account keep working.
+iOS may not open apps signed with it, so signing with your Apple Account works better.
+iOS stopped downloading the app from Zeus partway. Keep Zeus open, then try again.
+iOS won't open %@ until you refresh it.
+iOS wouldn't open the app's data (%@). Only apps Zeus installed can be deactivated.
+iOS wouldn't start %@ with JIT. Refresh it in Zeus, then try again.
+iOS wouldn't start %@. If it was deleted from the Home Screen, install it again from Zeus.
+idevice reported an error
+installd didn't say why
+library.section.inactive
+library.tab.installed
+memory to copy from isn't there
+more
+no reply
+pairing
+sentences.joined
+syncing this iPhone's anisette data with Apple didn't work
+the certificate
+the device ended the secure connection
+the on-device engine stopped working
+this iPad
+this iPhone
+version %@
+version %@ (%@)
+your own certificate
+zContainer Didn't Accept the Certificate
+zContainer Didn't Accept the Device Pairing
+zContainer Is Coming Soon
+zContainer Isn't Installed
+zContainer Needs a Refresh
+zContainer Wasn't Installed
+zContainer asks for it when it imports the file. Zeus doesn't keep it, so copy it before you leave this page.
+zContainer can run %@ without an App ID.
+zContainer couldn't install it.
+zContainer couldn't read the app Zeus sent. Try again.
+zContainer couldn't read the pairing Zeus sent. Try again from zContainer.
+zContainer didn't finish receiving it. Set up zContainer if you haven't yet, then try again.
+zContainer got a different app than %@. Try again.
+zContainer has an experimental 32-bit simulator that can run some apps made for older versions of iOS.
+zContainer is coming soon to Zeus's source. Until then, free a slot to make room.
+zContainer must be signed by the same team for the certificate to sign its apps.
+zContainer runs unlimited apps in one slot.
+zContainer signs the apps it runs with this certificate. The zContainer that Zeus installs already has it, so this is for a copy that doesn't, like one from elsewhere.
+zContainer turns on JIT with this iPad's pairing. Pair in Settings > Device Pairing, then try again.
+zContainer turns on JIT with this iPhone's pairing. Pair in Settings > Device Pairing, then try again.
+zContainer uses it to sign the apps it runs.
+zContainer uses it to turn on JIT for its apps without opening Zeus.
+zContainer uses them to sign the apps it runs and to turn on JIT without opening Zeus.
+zContainer was signed with a different certificate than Zeus's, so it can't use this one. Refreshing zContainer signs it with Zeus's certificate and puts it inside.

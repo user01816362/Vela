@@ -1,0 +1,199 @@
+name: Nightly Build & Auto-Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "Docs/**"
+      - "Research/**"
+      - "**.md"
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: "Force nightly build even if no new commits since nightly tag"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: vela-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  detect_changes:
+    name: Detect Commits Since Nightly
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.delta.outputs.should_build }}
+      short_sha: ${{ steps.delta.outputs.short_sha }}
+      commit_count: ${{ steps.delta.outputs.commit_count }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check commit delta against nightly tag
+        id: delta
+        env:
+          FORCE_BUILD: ${{ github.event.inputs.force_build || 'false' }}
+        run: |
+          set -euo pipefail
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          if [ "$FORCE_BUILD" = "true" ]; then
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            echo "commit_count=forced" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git rev-parse -q --verify refs/tags/nightly >/dev/null 2>&1; then
+            COUNT="$(git rev-list --count nightly..HEAD -- ':!Docs' ':!Research' ':!*.md')"
+          else
+            COUNT="$(git rev-list --count HEAD)"
+          fi
+          echo "commit_count=$COUNT" >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -gt 0 ]; then
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build_and_verify:
+    name: Build, Test & Seal Universal Vela.ipa
+    needs: detect_changes
+    if: needs.detect_changes.outputs.should_build == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Run static quality & localization checks
+        run: |
+          bash Scripts/check-vela.sh
+          python3 Scripts/check-translations.py
+      - name: Select Xcode 27
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.x"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Record toolchain metadata
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          {
+            echo "macOS: $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
+            echo "Xcode: $(xcodebuild -version | tr '\n' ' ')"
+            echo "Swift: $(swift --version | head -n 1)"
+          } | tee build/toolchain.txt
+      - name: Run pure-Swift package unit tests
+        run: bash Scripts/test-packages.sh
+      - name: Generate Vela.xcodeproj
+        run: xcodegen generate
+      - name: Archive Vela (Release, arm64, unsigned)
+        run: |
+          set -euo pipefail
+          BUILD_NUM="$(git rev-list --count HEAD)"
+          xcodebuild archive \
+            -project Vela.xcodeproj \
+            -scheme Vela \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Vela.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CURRENT_PROJECT_VERSION="$BUILD_NUM" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+      - name: Package & verify Vela.ipa
+        run: |
+          set -euo pipefail
+          bash Scripts/package-ipa.sh build/Vela.xcarchive build/dist/Vela.ipa
+          bash Scripts/check-ipa-signable.sh build/dist/Vela.ipa
+          (cd build/dist && shasum -a 256 Vela.ipa > SHA256SUMS.txt)
+          cp build/toolchain.txt build/dist/toolchain.txt
+      - name: Generate Nightly AltSource JSON
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ needs.detect_changes.outputs.short_sha }}
+        run: |
+          python3 Scripts/generate-altsource.py \
+            --ipa build/dist/Vela.ipa \
+            --download-url "https://github.com/${REPO}/releases/download/nightly/Vela.ipa" \
+            --icon-url "https://raw.githubusercontent.com/${REPO}/main/App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" \
+            --channel nightly \
+            --notes "Vela Nightly (${SHA}). Compiled on Xcode 27; hardware verification tracked in Research/FEATURES.md." \
+            --output build/dist/apps-nightly.json
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: vela-nightly-dist
+          path: build/dist/
+          if-no-files-found: error
+
+  publish_nightly:
+    name: Publish Idempotent Nightly Release
+    needs: [detect_changes, build_and_verify]
+    if: needs.detect_changes.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: vela-nightly-dist
+          path: dist
+      - name: Fast-forward nightly tag and update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHORT_SHA: ${{ needs.detect_changes.outputs.short_sha }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="$(mktemp)"
+          trap 'rm -f "$NOTES_FILE"' EXIT
+          {
+            echo "## Vela Nightly (${SHORT_SHA})"
+            echo ""
+            echo "Universal iPhone & iPad build (iOS / iPadOS 27.0+, 2 App IDs: Vela + VelaLiveProcess)."
+            echo "Note: A passing CI archive verifies compilation and unit tests only; physical-device checks are tracked separately."
+            echo ""
+            echo "### Toolchain"
+            echo '```'
+            cat dist/toolchain.txt
+            echo '```'
+            echo ""
+            echo "### Recent Commits"
+            git log -n 20 --pretty=format:'- %h %s'
+            echo ""
+          } > "$NOTES_FILE"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f nightly HEAD
+          git push -f origin refs/tags/nightly
+
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release edit nightly \
+              --title "Vela Nightly (${SHORT_SHA})" \
+              --notes-file "$NOTES_FILE" \
+              --prerelease
+            gh release upload nightly \
+              dist/Vela.ipa \
+              dist/SHA256SUMS.txt \
+              dist/apps-nightly.json \
+              --clobber
+          else
+            gh release create nightly \
+              dist/Vela.ipa \
+              dist/SHA256SUMS.txt \
+              dist/apps-nightly.json \
+              --title "Vela Nightly (${SHORT_SHA})" \
+              --notes-file "$NOTES_FILE" \
+              --prerelease
+          fi

@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Refresh my apps in ${applicationName}" : {
+      "comment" : "Siri and Shortcuts phrase to refresh expiring apps in Vela.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدّث تطبيقاتي في ${applicationName}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh my apps in ${applicationName}"
+          }
+        }
+      }
+    },
+    "Renew expiring apps with ${applicationName}" : {
+      "comment" : "Alternate Siri phrase to renew expiring apps in Vela.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جدّد التطبيقات القريبة من الانتهاء عبر ${applicationName}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renew expiring apps with ${applicationName}"
+          }
+        }
+      }
+    },
+    "Check app expiration in ${applicationName}" : {
+      "comment" : "Siri and Shortcuts phrase to check soonest expiring apps in Vela.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقق من انتهاء صلاحية التطبيقات في ${applicationName}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check app expiration in ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

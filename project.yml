@@ -1,0 +1,101 @@
+name: Vela
+
+options:
+  bundleIdPrefix: app.vela
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+  defaultConfig: Release
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    ENABLE_ENHANCED_SECURITY: YES
+    ENABLE_POINTER_AUTHENTICATION: NO
+    ENABLE_HARDWARE_CHECKED_POINTER_ARITHMETIC_SLICE: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    DEVELOPMENT_TEAM: ""
+    GENERATE_INFOPLIST_FILE: NO
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+
+packages:
+  VelaCore:
+    path: Packages/VelaCore
+  VelaSigning:
+    path: Packages/VelaSigning
+  VelaStore:
+    path: Packages/VelaStore
+  VelaGuests:
+    path: Packages/VelaGuests
+  VelaAssistant:
+    path: Packages/VelaAssistant
+  VelaDesignSystem:
+    path: Packages/VelaDesignSystem
+
+targets:
+  Vela:
+    type: application
+    platform: iOS
+    deploymentTarget: "27.0"
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: Vela
+        PRODUCT_BUNDLE_IDENTIFIER: app.vela.ios
+        INFOPLIST_FILE: App/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Entitlements/Vela.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+    dependencies:
+      - package: VelaCore
+      - package: VelaSigning
+      - package: VelaStore
+      - package: VelaGuests
+      - package: VelaAssistant
+      - package: VelaDesignSystem
+      - target: VelaLiveProcess
+        embed: true
+        codeSign: false
+
+  VelaLiveProcess:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "27.0"
+    sources:
+      - path: Extensions/VelaLiveProcess/Sources
+      - path: Extensions/VelaLiveProcess/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: VelaLiveProcess
+        PRODUCT_BUNDLE_IDENTIFIER: app.vela.ios.liveprocess
+        INFOPLIST_FILE: Extensions/VelaLiveProcess/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Entitlements/VelaLiveProcess.entitlements
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+    dependencies:
+      - package: VelaCore
+
+schemes:
+  Vela:
+    build:
+      targets:
+        Vela: all
+        VelaLiveProcess: all
+    archive:
+      config: Release

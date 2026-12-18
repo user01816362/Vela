@@ -1,0 +1,1557 @@
+Flags = HasCategoryClassProperties
+Swift = Swift 5 or later
+
+ObjC TOC
+--------
+  __objc_classlist  = 104
+  __objc_nlclslist  = 0
+  __objc_catlist    = 2
+  __objc_nlcatlist  = 0
+  __objc_protolist  = 26
+  __objc_classrefs  = 304
+  __objc_superrefs  = 0
+  __objc_selrefs    = 798
+
+@protocol NSNetServiceBrowserDelegate <NSObject>
+
+@required
+
+@optional
+
+/* optional instance methods */
+- (void)netServiceBrowserWillSearch:(id)search;
+- (void)netServiceBrowserDidStopSearch:(id)search;
+- (void)netServiceBrowser:(id)browser didNotSearch:(id)search;
+- (void)netServiceBrowser:(id)browser didFindDomain:(id)domain moreComing:(_Bool)coming;
+- (void)netServiceBrowser:(id)browser didFindService:(id)service moreComing:(_Bool)coming;
+- (void)netServiceBrowser:(id)browser didRemoveDomain:(id)domain moreComing:(_Bool)coming;
+- (void)netServiceBrowser:(id)browser didRemoveService:(id)service moreComing:(_Bool)coming;
+
+@end
+
+@protocol NSNetServiceDelegate <NSObject>
+
+@required
+
+@optional
+
+/* optional instance methods */
+- (void)netServiceWillPublish:(id)publish;
+- (void)netServiceDidPublish:(id)publish;
+- (void)netService:(id)service didNotPublish:(id)publish;
+- (void)netServiceWillResolve:(id)resolve;
+- (void)netServiceDidResolveAddress:(id)address;
+- (void)netService:(id)service didNotResolve:(id)resolve;
+- (void)netServiceDidStop:(id)stop;
+- (void)netService:(id)service didUpdateTXTRecordData:(id)data;
+- (void)netService:(id)service didAcceptConnectionWithInputStream:(id)stream outputStream:(id)stream;
+
+@end
+
+@protocol NSObject
+
+@required
+
+@property (readonly) unsigned long long hash;
+@property (readonly) Class superclass;
+@property (readonly, copy) NSString *description;
+
+/* required instance methods */
+- (_Bool)isEqual:(id)equal;
+- (Class)class;
+- (id)self;
+- (id)performSelector:(SEL)selector;
+- (id)performSelector:(SEL)selector withObject:(id)object;
+- (id)performSelector:(SEL)selector withObject:(id)object withObject:(id)object;
+- (_Bool)isProxy;
+- (_Bool)isKindOfClass:(Class)_class;
+- (_Bool)isMemberOfClass:(Class)_class;
+- (_Bool)conformsToProtocol:(id)protocol;
+- (_Bool)respondsToSelector:(SEL)selector;
+- (id)retain;
+- (oneway void)release;
+- (id)autorelease;
+- (unsigned long long)retainCount;
+- (struct _NSZone *)zone;
+- (unsigned long long)hash;
+- (Class)superclass;
+- (id)description;
+
+@optional
+
+@property (readonly, copy) NSString *debugDescription;
+
+/* optional instance methods */
+- (id)debugDescription;
+
+@end
+
+@protocol NSURLSessionDelegate <NSObject>
+
+@required
+
+@optional
+
+/* optional instance methods */
+- (void)URLSession:(id)urlsession didBecomeInvalidWithError:(id)error;
+- (void)URLSession:(id)urlsession didReceiveChallenge:(id)challenge completionHandler:(id /* block */)handler;
+- (void)URLSessionDidFinishEventsForBackgroundURLSession:(id)urlsession;
+
+@end
+
+@protocol NSURLSessionDownloadDelegate <NSURLSessionTaskDelegate>
+
+@required
+
+/* required instance methods */
+- (void)URLSession:(id)urlsession downloadTask:(id)task didFinishDownloadingToURL:(id)url;
+
+@optional
+
+/* optional instance methods */
+- (void)URLSession:(id)urlsession downloadTask:(id)task didWriteData:(long long)data totalBytesWritten:(long long)written totalBytesExpectedToWrite:(long long)write;
+- (void)URLSession:(id)urlsession downloadTask:(id)task didResumeAtOffset:(long long)offset expectedTotalBytes:(long long)bytes;
+
+@end
+
+@protocol NSURLSessionTaskDelegate <NSURLSessionDelegate>
+
+@required
+
+@optional
+
+/* optional instance methods */
+- (void)URLSession:(id)urlsession didCreateTask:(id)task;
+- (void)URLSession:(id)urlsession task:(id)task willBeginDelayedRequest:(id)request completionHandler:(id /* block */)handler;
+- (void)URLSession:(id)urlsession taskIsWaitingForConnectivity:(id)connectivity;
+- (void)URLSession:(id)urlsession task:(id)task willPerformHTTPRedirection:(id)httpredirection newRequest:(id)request completionHandler:(id /* block */)handler;
+- (void)URLSession:(id)urlsession task:(id)task didReceiveChallenge:(id)challenge completionHandler:(id /* block */)handler;
+- (void)URLSession:(id)urlsession task:(id)task needNewBodyStream:(id /* block */)stream;
+- (void)URLSession:(id)urlsession task:(id)task needNewBodyStreamFromOffset:(long long)offset completionHandler:(id /* block */)handler;
+- (void)URLSession:(id)urlsession task:(id)task didSendBodyData:(long long)data totalBytesSent:(long long)sent totalBytesExpectedToSend:(long long)send;
+- (void)URLSession:(id)urlsession task:(id)task didReceiveInformationalResponse:(id)response;
+- (void)URLSession:(id)urlsession task:(id)task didFinishCollectingMetrics:(id)metrics;
+- (void)URLSession:(id)urlsession task:(id)task didCompleteWithError:(id)error;
+
+@end
+
+@protocol OS_dispatch_source <NSObject>
+
+@required
+
+@optional
+
+@end
+
+@protocol OS_dispatch_source_read <OS_dispatch_source>
+
+@required
+
+@optional
+
+@end
+
+@protocol OS_dispatch_source_timer <OS_dispatch_source>
+
+@required
+
+@optional
+
+@end
+
+@protocol UNUserNotificationCenterDelegate <NSObject>
+
+@required
+
+@optional
+
+/* optional instance methods */
+- (void)userNotificationCenter:(id)center willPresentNotification:(id)notification withCompletionHandler:(id /* block */)handler;
+- (void)userNotificationCenter:(id)center didReceiveNotificationResponse:(id)response withCompletionHandler:(id /* block */)handler;
+- (void)userNotificationCenter:(id)center openSettingsForNotification:(id)notification;
+
+@end
+
+@protocol WKNavigationDelegate <NSObject>
+
+@required
+
+@optional
+
+/* optional instance methods */
+- (void)webView:(id)view decidePolicyForNavigationAction:(id)action decisionHandler:(id /* block */)handler;
+- (void)webView:(id)view decidePolicyForNavigationAction:(id)action preferences:(id)preferences decisionHandler:(id /* block */)handler;
+- (void)webView:(id)view decidePolicyForNavigationResponse:(id)response decisionHandler:(id /* block */)handler;
+- (void)webView:(id)view didStartProvisionalNavigation:(id)navigation;
+- (void)webView:(id)view didReceiveServerRedirectForProvisionalNavigation:(id)navigation;
+- (void)webView:(id)view didFailProvisionalNavigation:(id)navigation withError:(id)error;
+- (void)webView:(id)view didCommitNavigation:(id)navigation;
+- (void)webView:(id)view didFinishNavigation:(id)navigation;
+- (void)webView:(id)view didFailNavigation:(id)navigation withError:(id)error;
+- (void)webView:(id)view didReceiveAuthenticationChallenge:(id)challenge completionHandler:(id /* block */)handler;
+- (void)webViewWebContentProcessDidTerminate:(id)terminate;
+- (void)webView:(id)view authenticationChallenge:(id)challenge shouldAllowDeprecatedTLS:(id /* block */)tls;
+- (void)webView:(id)view navigationAction:(id)action didBecomeDownload:(id)download;
+- (void)webView:(id)view navigationResponse:(id)response didBecomeDownload:(id)download;
+- (void)webView:(id)view shouldGoToBackForwardListItem:(id)item willUseInstantBack:(_Bool)back completionHandler:(id /* block */)handler;
+- (void)webView:(id)view willSubmitForm:(id)form submissionHandler:(id /* block */)handler;
+
+@end
+
+@protocol WKScriptMessageHandler <NSObject>
+
+@required
+
+/* required instance methods */
+- (void)userContentController:(id)controller didReceiveScriptMessage:(id)message;
+
+@optional
+
+@end
+
+@protocol WKUIDelegate <NSObject>
+
+@required
+
+@optional
+
+/* optional instance methods */
+- (id)webView:(id)view createWebViewWithConfiguration:(id)configuration forNavigationAction:(id)action windowFeatures:(id)features;
+- (void)webViewDidClose:(id)close;
+- (void)webView:(id)view runJavaScriptAlertPanelWithMessage:(id)message initiatedByFrame:(id)frame completionHandler:(id /* block */)handler;
+- (void)webView:(id)view runJavaScriptConfirmPanelWithMessage:(id)message initiatedByFrame:(id)frame completionHandler:(id /* block */)handler;
+- (void)webView:(id)view runJavaScriptTextInputPanelWithPrompt:(id)prompt defaultText:(id)text initiatedByFrame:(id)frame completionHandler:(id /* block */)handler;
+- (void)webView:(id)view requestMediaCapturePermissionForOrigin:(id)origin initiatedByFrame:(id)frame type:(long long)type decisionHandler:(id /* block */)handler;
+- (void)webView:(id)view requestDeviceOrientationAndMotionPermissionForOrigin:(id)origin initiatedByFrame:(id)frame decisionHandler:(id /* block */)handler;
+- (_Bool)webView:(id)view shouldPreviewElement:(id)element;
+- (id)webView:(id)view previewingViewControllerForElement:(id)element defaultActions:(id)actions;
+- (void)webView:(id)view commitPreviewingViewController:(id)controller;
+- (void)webView:(id)view contextMenuConfigurationForElement:(id)element completionHandler:(id /* block */)handler;
+- (void)webView:(id)view contextMenuWillPresentForElement:(id)element;
+- (void)webView:(id)view contextMenuForElement:(id)element willCommitWithAnimator:(id)animator;
+- (void)webView:(id)view contextMenuDidEndForElement:(id)element;
+- (void)webView:(id)view showLockdownModeFirstUseMessage:(id)message completionHandler:(id /* block */)handler;
+- (void)webView:(id)view willPresentEditMenuWithAnimator:(id)animator;
+- (void)webView:(id)view willDismissEditMenuWithAnimator:(id)animator;
+- (void)webView:(id)view runOpenPanelWithParameters:(id)parameters initiatedByFrame:(id)frame completionHandler:(id /* block */)handler;
+- (void)webView:(id)view requestGeolocationPermissionForOrigin:(id)origin initiatedByFrame:(id)frame decisionHandler:(id /* block */)handler;
+- (void)webView:(id)view insertInputSuggestion:(id)suggestion;
+
+@end
+
+@interface ZIPFoundation.Archive : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.URL url;
+    ZIPFoundation.Archive.AccessMode accessMode;
+    Swift.UnsafeMutablePointer -> __C.__sFILE archiveFile;
+    ZIPFoundation.Archive.EndOfCentralDirectoryRecord endOfCentralDirectoryRecord;
+    ZIPFoundation.Archive.ZIP64EndOfCentralDirectory ? zip64EndOfCentralDirectory;
+    nominal type descriptor for (extension in Foundation):Swift.String.Encoding ? pathEncoding;
+    ZIPFoundation.Archive.MemoryFile ? memoryFile;
+}
+
+@end
+
+@interface Zeus.AppIDStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Array -> Zeus.DeveloperAppID ? _appIDs;
+    Swift.Int? _availableQuantity;
+    Swift.Int? _maxQuantity;
+    Swift.Bool _isLoading;
+    Swift.String? _loadFailure;
+    Swift.Set<Swift.String> _deletingIDs;
+    Swift.String? loadedTeamID;
+    nominal type descriptor for Foundation.Date ? loadedAt;
+    nominal type descriptor for Foundation.Date ? _nextFreedAt;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AppLibrary : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Array -> Zeus.ImportedApp _apps;
+    Swift.Set -> nominal type descriptor for Foundation.UUID _signingAppIDs;
+    Swift.Set -> nominal type descriptor for Foundation.UUID committingAppIDs;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Swift.String _signingFailures;
+    Swift.Int _importCount;
+    Zeus.SigningLine signingLine;
+    Swift.Bool nominal type descriptor for Foundation.UUID _$sYbScMYcc isAppInQueue;
+    @Swift.MainActor @Sendable (Swift.String) -> Swift.Bool isBundleInQueue;
+    nominal type descriptor for Foundation.UUID _$sYbScMYcc -> appRemoved;
+    @Swift.MainActor @Sendable (Swift.String, Swift.String) async throws -> Swift.Bool isOfficialZContainerBuild;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Swift.Array -> Zeus.NestedBundle nestedBundlesByApp;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Swift.Bool zContainerByApp;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Swift.String sha256ByApp;
+    nominal type descriptor for Foundation.URL directory;
+    nominal type descriptor for Foundation.URL dataDirectory;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AppSession : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AppServices _services;
+    Zeus.AppDownloader downloader;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.ExpiryFlag : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for os.OSAllocatedUnfairLock Swift.Bool state;
+}
+
+@end
+
+@interface Zeus.ThemeStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AppTheme _theme;
+    Zeus.AppAccent _accent;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.WiFiStatus : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Bool _isConnected;
+    Swift.Bool? hasWiFi;
+    Swift.Bool? hasWiredNetwork;
+    nominal type descriptor for Network.NWPathMonitor wifiMonitor;
+    nominal type descriptor for Network.NWPathMonitor wiredMonitor;
+    Swift.Bool isWatching;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AppDownload : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.SourceAppKey key;
+    nominal type descriptor for Swift.Int64 _receivedBytes;
+    nominal type descriptor for Swift.Int64 ? _expectedBytes;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AppServices : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.UUID id;
+    Zeus.AppLibrary library;
+    Zeus.AccountManager accountManager;
+    Zeus.CertificateStore certificateStore;
+    Zeus.SigningMethodStore signingMethodStore;
+    Zeus.OwnCertificateStore ownCertificateStore;
+    Zeus.PairingStore pairingStore;
+    Zeus.SourceStore sources;
+    Zeus.AppDownloader downloader;
+    Zeus.InstallCoordinator coordinator;
+    Zeus.AppPagePresenter presenter;
+    Zeus.NewsSubscriptions newsSubscriptions;
+    Zeus.ThemeStore themeStore;
+    Zeus.ReminderStore reminderStore;
+    Zeus.AutoRefreshStore autoRefresh;
+    Zeus.AppIDStore appIDStore;
+    Zeus.LinkInbox links;
+    Zeus.ZContainerStatus zContainer;
+    Zeus.ZContainerHandoff zContainerHandoff;
+    Zeus.ZeusHostSync zeusHost;
+    Zeus.BackupSettingsStore backupSettings;
+    Zeus.BackupServices backups;
+    Zeus.HomeWidgetSync homeWidgets;
+    Swift.Int shortcutActionCount;
+}
+
+@end
+
+@interface Zeus.JITLauncher : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.UUID ? _appID;
+    Swift.String? _appName;
+    Zeus.JITStatus ? _status;
+    Zeus.JITProcesses processes;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? _task;
+    Zeus.ConnectionGroup ? _group;
+    Zeus.JITLetGo ? _letGo;
+    Zeus.BackgroundKeepAlive keepAlive;
+    nominal type descriptor for Foundation.UUID _attempt;
+    Swift.Bool _didReachRunning;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.SigningLine : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Bool isSigning;
+    Swift.Array -> nominal type descriptor for Foundation.UUID id_ScCyyt protocol descriptor for Swift.Error _$sG12continuationt waiting;
+}
+
+@end
+
+@interface Zeus.SilenceLoop : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.AVAudioEngine engine;
+    __C.AVAudioPlayerNode player;
+    Swift.Int holders;
+    [__C.NSObject] observers;
+}
+
+@end
+
+@interface Zeus.SourceStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Array -> Zeus.SourceRecord _sources;
+    Swift.Array -> Zeus.SourceFolder _folders;
+    Swift.Array -> Zeus.StoreListing _listings;
+    Swift.Array -> Zeus.StoreListing _featuredListings;
+    Swift.Array -> Zeus.StoreListing _recentlyUpdatedListings;
+    Swift.Dictionary -> Zeus.SourceAppCategory Swift.Array -> Zeus.StoreListing _listingsByCategory;
+    Zeus.HomeLineup _homeLineup;
+    Swift.Array -> Zeus.SourceNewsEntry _news;
+    Zeus.StoreListing ? _zeusListing;
+    Swift.Bool _isRefreshing;
+    Swift.Array empty-list Swift.CheckedContinuation empty-list () nominal type descriptor for Swift.Never refreshWaiters;
+    Swift.Bool isRetired;
+    Swift.Dictionary -> Zeus.SourceAppKey Zeus.StoreListing _listingsByKey;
+    Swift.Dictionary empty-list Swift.String Zeus.StoreListing _installableListingsByBundleID;
+    Swift.Dictionary empty-list Swift.String Zeus.StoreListing _listingsByBundleID;
+    Swift.Dictionary empty-list Swift.StringSwift.Array -> Zeus.StoreListing _listingsBySource;
+    Swift.Array -> Zeus.SearchText ? searchTexts;
+    nominal type descriptor for Foundation.URL directory;
+    nominal type descriptor for Foundation.Date ? lastRefreshed;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.DeviceSocket : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.Int32 socket;
+    Zeus.ConnectionGroup group;
+    nominal type descriptor for Swift.OpaquePointer ? tls;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.DeviceTunnel : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.OpaquePointer adapter;
+    nominal type descriptor for Swift.OpaquePointer handshake;
+    Zeus.ConnectionGroup group;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.JITProcesses : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID nominal type descriptor for Swift.Int32 _processIDs;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.LinkDownload : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.UUID id;
+    nominal type descriptor for Foundation.URL url;
+    Swift.Double? _fractionCompleted;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? task;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.LongTaskTime : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.InstallCoordinator coordinator;
+    Swift.Bool isHeld;
+    Swift.Bool isOver;
+}
+
+@end
+
+@interface Zeus.NewsArticles : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Zeus.NewsMarkdownDocument _articles;
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Swift.Task -> Zeus.NewsMarkdownDocument ? nominal type descriptor for Swift.Never downloads;
+    Swift.Set -> nominal type descriptor for Foundation.URL downloaded;
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Zeus.NewsArticleHeadline ? keptHeadlines;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.PairingStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.DevicePairing ? _pairing;
+    nominal type descriptor for Foundation.Date ? _pairedAt;
+    Swift.String? _deviceName;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.ZeusHostSync : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.ZContainerHandoff handoff;
+    Zeus.ZeusHostState ? written;
+    Swift.Bool isWriteWaiting;
+    __C.NSObject? activationObserver;
+    Swift.Bool isRetired;
+}
+
+@end
+
+@interface Zeus.AppDownloader : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Dictionary -> Zeus.SourceAppKey Zeus.AppDownload _downloads;
+    __C.NSURLSession session;
+    Swift.Dictionary empty-list Swift.IntSwift.CheckedContinuation -> nominal type descriptor for Foundation.URL protocol descriptor for Swift.Error _$sG waiters;
+    Swift.Dictionary empty-list Swift.Int Zeus.AppDownload downloadsByTask;
+    Swift.Dictionary empty-list Swift.Int nominal type descriptor for Swift.Result nominal type descriptor for Foundation.URL Zeus.DownloadError files;
+    [Swift.Int : @Swift.MainActor @Sendable (Swift.Double?) -> ()] progressHandlers;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AppleIDSignIn : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.String _appleID;
+    Swift.String _password;
+    Swift.Bool _isShowingError;
+    Swift.Bool _isSigningIn;
+    Swift.String _errorMessage;
+    Swift.Bool _canTryAgain;
+    Swift.Int _failuresInARow;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? _task;
+    protocol descriptor for Swift.Error ? _pendingError;
+    (@Swift.MainActor @Sendable () -> ())? _pendingSignedIn;
+    Swift.Bool _isVerificationSheetUp;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.BackupService : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.BackupDestination destination;
+    Zeus.DropboxAccount ? _account;
+    Swift.Bool _isConnected;
+    Swift.Bool _isConnecting;
+    Zeus.BackupAction ? _activity;
+    Swift.String? _activeDeviceID;
+    Swift.String? _activeTargetID;
+    Swift.String? _progress;
+    Swift.Int? _progressDone;
+    Swift.Int? _progressTotal;
+    Swift.Double _progressFraction;
+    Swift.Bool _isShowingProgressCard;
+    Swift.String _progressCardTitle;
+    Zeus.BackupAction ? _progressCardAction;
+    Zeus.BackupOutcome ? _outcome;
+    nominal type descriptor for Foundation.Date ? _lastSyncedAt;
+    nominal type descriptor for Foundation.Date ? _lastBackedUpAt;
+    Swift.Array -> Zeus.DeviceBackup _deviceBackups;
+    Swift.Bool _hasListedBackups;
+    Swift.String? _listingFailure;
+    Zeus.BackupDeviceInfo ? _thisDevice;
+    Swift.String? _summary;
+    Swift.Bool _hasKey;
+    Swift.Bool _isAskingForPassword;
+    Swift.Bool _isAskingForNewPassword;
+    Swift.String? _passwordMessage;
+    Swift.Bool _isShowingFailure;
+    Swift.String _failureTitle;
+    Swift.String _failureMessage;
+    Zeus.BackupAction ? pendingAction;
+    Zeus.RestoreTarget ? pendingTarget;
+    Zeus.BackupChoices ? pendingSelection;
+    Zeus.DropboxClient ? client;
+    Zeus.LocalBackupStorage ? localStorage;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? task;
+    nominal type descriptor for Foundation.Date ? lastAutomaticAttempt;
+    Zeus.BackupSettingsStore settingsStore;
+    Zeus.AppLibrary library;
+    Zeus.AccountManager accountManager;
+    Zeus.CertificateStore certificateStore;
+    Zeus.OwnCertificateStore ownCertificateStore;
+    Zeus.SigningMethodStore signingMethodStore;
+    Zeus.PairingStore pairingStore;
+    Zeus.SourceStore sources;
+    Zeus.InstallCoordinator coordinator;
+    Swift.String lastSyncedKey;
+    Swift.String lastBackedUpKey;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.DropboxClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    Zeus.DropboxCredentials credentials;
+    Swift.Bool isRevoked;
+}
+
+@end
+
+@interface Zeus.JITScriptHost : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.JSContext context;
+    Zeus.JITConversation @unowned type conversation;
+    Swift.Bool stopsLongRuns;
+}
+
+@end
+
+@interface Zeus.ReminderStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Bool _isEnabled;
+    Swift.Set -> Zeus.ReminderOffset _offsets;
+    Zeus.NotificationPermission ? _permission;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.RemotePicture : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.UIImage still;
+    Zeus.AnimatedImagePlayer ? player;
+}
+
+@end
+
+@interface Zeus.ShownPictures : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Dictionary -> Zeus.ShownPictures.Key Zeus.ShownPictures.Shown pictures;
+}
+
+@end
+
+@interface Zeus.AccountManager : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AppleIDSession ? _session;
+    Zeus.TwoFactorPrompt ? _twoFactorPrompt;
+    Swift.Bool _isVerifyingCode;
+    Swift.Int _incorrectCodeCount;
+    Zeus.VerificationCodeNotice ? _codeNotice;
+    Swift.Bool _isSendingNewCode;
+    Swift.Int _newCodeRequestCount;
+    Zeus.AnisetteProvider anisette;
+    Zeus.AnisetteSourceSelector anisetteSource;
+    Zeus.AnisetteStatus anisetteStatus;
+    Swift.CheckedContinuation empty-list Swift.String? nominal type descriptor for Swift.Never ? _twoFactorContinuation;
+    Swift.Task empty-list () protocol descriptor for Swift.Error ? _signInTask;
+    nominal type descriptor for Foundation.UUID _signInAttempt;
+    nominal type descriptor for Foundation.UUID ? _attemptEndedForNewCode;
+    Swift.Bool _hasAskedForCode;
+    Swift.String? _signOutNotice;
+    Swift.Bool _wasSignedOutForExpiry;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AnisetteStatus : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AnisetteSourceKind _source;
+    Zeus.AnisetteFallbackReason ? _fallbackReason;
+    nominal type descriptor for Foundation.URL ? _serverInUse;
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Zeus.AnisetteServerHealth _health;
+    Swift.Set -> nominal type descriptor for Foundation.URL _checking;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AppDeactivator : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.UUID ? _appID;
+    Zeus.DeactivationStatus ? _status;
+    nominal type descriptor for Foundation.UUID _attempt;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.BackupServices : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.BackupService dropbox;
+    Zeus.BackupService local;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.DeviceJobQueue : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Array -> Zeus.DeviceJob _jobs;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Zeus.InstallRecord _results;
+    Swift.Dictionary -> Zeus.SourceAppKey nominal type descriptor for Foundation.UUID _plannedAppIDs;
+    Swift.Array -> Zeus.FreeSlotRequest _slotRequests;
+    nominal type descriptor for Foundation.UUID ? _shownSlotRequestID;
+    nominal type descriptor for Foundation.UUID ? _slotSheetOnScreenID;
+    Swift.Bool _isWaitingForWiFi;
+    Swift.Bool toldWiFiHold;
+    Swift.Bool triesWithoutWiFi;
+    Swift.Bool _isWaitingForVPN;
+    Swift.Bool _isWaitingForAddress;
+    Swift.Bool _isTurningOnVPN;
+    Swift.Bool hasOpenedVPN;
+    Zeus.LoopbackVPNStart ? toldHold;
+    Swift.Bool isTakingJobs;
+    Swift.Bool cameBackDuringRun;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.HomeWidgetSync : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AppLibrary library;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? pendingWrite;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? lastWrite;
+    Swift.Bool isRetired;
+    protocol descriptor for AppIntents.AppIntent existential metatype without representation refreshIntentType;
+}
+
+@end
+
+@interface Zeus.IconThumbnails : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.NSCache<__C.NSString, __C.UIImage> thumbnails;
+    Swift.Dictionary -> Zeus.IconThumbnailSource Swift.Task empty-list __C.UIImage? nominal type descriptor for Swift.Never loading;
+}
+
+@end
+
+@interface Zeus.JobPreparation : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.UUID appID;
+    Zeus.SourceAppKey ? listingKey;
+    Swift.String? certificateID;
+    Zeus.DeviceInstallStatus _status;
+    Swift.Bool _isFinished;
+    Swift.Task -> Zeus.InstallPackage protocol descriptor for Swift.Error ? task;
+    Zeus.DeviceInstallStatus _$sYbScMYccSg -> forward;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.LockdownClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.LockdownConnection connection;
+    Swift.String host;
+    Zeus.PairingFile pairingFile;
+    Zeus.ConnectionGroup group;
+}
+
+@end
+
+@interface Zeus.OnboardingFlow : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Array -> Zeus.OnboardingStep _path;
+    Swift.Bool _isFinished;
+    Swift.Bool _offersAutoRefresh;
+    Swift.Bool _returnsAfterSigningIn;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.PairingSession : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.PairingState _state;
+    Swift.String? _code;
+    Swift.String? _pairedUDID;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? _task;
+    Zeus.ConnectionGroup ? _group;
+    Zeus.BonjourAdvertiser advertiser;
+    Zeus.BackgroundKeepAlive keepAlive;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.ConnectionGroup : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for os.OSAllocatedUnfairLock Zeus.ConnectionGroup.State state;
+}
+
+@end
+
+@interface Zeus.DeviceInstaller : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.UUID ? _appID;
+    Zeus.DeviceInstallStatus ? _status;
+    nominal type descriptor for Foundation.UUID _attempt;
+    Swift.Task -> Zeus.InstallPackage protocol descriptor for Swift.Error ? _prepareTask;
+    Swift.Bool _isStopping;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.GrandSlamLookup : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    Zeus.GrandSlamEndpoints ? endpoints;
+}
+
+@end
+
+@interface Zeus.JITConversation : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.UInt64 processID;
+    protocol descriptor for Swift.Error ? scriptFailure;
+    Swift.Bool isOver;
+    Zeus.JITLetGo letGo;
+    Zeus.DeviceDebuggerClient debugger;
+    Zeus.DebuggerMemory memory;
+    Zeus.ConnectionGroup group;
+    Zeus.JITScriptHost ? scripts;
+    Zeus.DebuggerStop ? stop;
+}
+
+@end
+
+@interface Zeus.OmnisetteClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    nominal type descriptor for Foundation.URL url;
+}
+
+@end
+
+@interface Zeus.PairingListener : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.UInt16 port;
+    nominal type descriptor for Swift.Int32 socket;
+    Zeus.ConnectionGroup group;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.TunnelAFCClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.OpaquePointer client;
+    Zeus.ConnectionGroup group;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.AnisetteProvider : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    Zeus.AnisetteStatus status;
+    Zeus.OmnisetteClient server;
+    nominal type descriptor for Foundation.URL ? chosenServer;
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Zeus.AnisetteServerHealth health;
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Swift.Bool runsMacADI;
+    nominal type descriptor for Swift.ContinuousClock.Instant ? lastCheck;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? runningCheck;
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL nominal type descriptor for Swift.ContinuousClock.Instant setbacks;
+    Zeus.GrandSlamLookup lookup;
+    Zeus.AnisetteProvisioningStore store;
+    Zeus.AnisetteProvisioning ? provisioning;
+    Swift.Set -> nominal type descriptor for Foundation.URL confirmedServers;
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Zeus.CoalescedRun Zeus.AnisetteProvisioning provisioningRuns;
+    Zeus.AnisetteData ? recentData;
+}
+
+@end
+
+@interface Zeus.AppPagePresenter : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AppPageSubject ? _subject;
+    Zeus.AppPageSubject ? _pageToPush;
+    nominal type descriptor for Swift.AnyHashable ? _zoomSourceID;
+    Swift.Bool _isShowingSettings;
+    Swift.Array -> Zeus.SettingsPage _settingsPath;
+    Zeus.SettingsRoute ? _requestedSettings;
+    Zeus.SettingsLinkAction ? _settingsAction;
+    Swift.Bool _isClosingNewsStories;
+    Swift.Bool _isShowingInstallOptions;
+    Swift.Int _newsStoryDepth;
+    Swift.Bool _isShowingNewsFollowing;
+    Zeus.RootTab ? _requestedTab;
+    Zeus.LibraryTab ? _requestedLibraryTab;
+    Swift.Bool _isRequestingAppIDs;
+    Swift.Int _localPresentationCount;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.AutoRefreshStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AutoRefreshPace _pace;
+    Swift.Bool _notifiesWhenRefreshed;
+    Swift.Bool _wasOffered;
+    Zeus.AutoRefreshRun ? _lastRun;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.CertificateStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.SigningCertificate ? _certificate;
+    Swift.Bool _isCreatingCertificate;
+    Swift.Bool _isRefreshing;
+    nominal type descriptor for Foundation.URL directory;
+    Swift.Int _generation;
+    Swift.Set<Swift.String> registeredDevices;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.DeviceTunnelPool : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.NSCondition condition;
+    Zeus.DeviceTunnelPool.Kept ? kept;
+    Zeus.DeviceTunnelPool.Key ? openingKey;
+    Zeus.DeviceTunnelPool.Key key_ protocol descriptor for Swift.Error _$s_p5error nominal type descriptor for Foundation.Date attSg failure;
+}
+
+@end
+
+@interface Zeus.HeartbeatService : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.ConnectionGroup group;
+}
+
+@end
+
+@interface Zeus.IconPaletteStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Dictionary -> Zeus.IconPaletteStore.Key Zeus.IconPalette ? palettes;
+    Swift.Dictionary -> Zeus.IconPaletteStore.Key Swift.Task -> Zeus.IconPalette ?? nominal type descriptor for Swift.Never loading;
+}
+
+@end
+
+@interface Zeus.ZContainerStatus : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.AppLibrary library;
+    Zeus.SourceStore sources;
+    Swift.Set -> nominal type descriptor for Foundation.UUID _markedAppIDs;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID nominal type descriptor for Foundation.Date _readCopies;
+    Swift.Bool _isCardDue;
+    Swift.Bool _isCardDismissed;
+    Swift.Bool _isLastSlotOfferDeclined;
+    Zeus.ZContainerManifest ? _manifest;
+    Swift.Dictionary empty-list Swift.String Zeus.ZContainerManifestApp _listedApps;
+    Swift.Dictionary empty-list Swift.String Zeus.ZContainerApp _sentApps;
+    Swift.Array -> Zeus.ZContainerRequestRecord _requests;
+    Zeus.ZeusRefreshError _$sSgyYbScMYcc zeusRefreshBlocker;
+    Swift.Bool isRetired;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.BonjourAdvertiser : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.NSNetService? service;
+}
+
+@end
+
+@interface Zeus.LockdownAFCClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.DeviceSocket socket;
+    nominal type descriptor for Swift.UInt64 packetNumber;
+}
+
+@end
+
+@interface Zeus.NewsSubscriptions : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Set<Swift.String> _sourceIDs;
+    Swift.Set<Swift.String> _knownPostIDs;
+    Swift.Bool _isCounting;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.OnDeviceADIEngine : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    DispatchQueue queue;
+    nominal type descriptor for Foundation.URL libraryDirectory;
+    nominal type descriptor for Foundation.URL provisioningDirectory;
+}
+
+@end
+
+@interface Zeus.PairingConnection : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.Int32 descriptor;
+    Zeus.ConnectionGroup group;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.WireGuardEndpoint : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    DispatchQueue queue;
+    Zeus.WireGuardReflector ? reflector;
+    __C.OS_dispatch_source_read? source;
+    nominal type descriptor for Swift.Int32 socket;
+    (() -> ())? afterClose;
+    Swift.Bool mayHaveLostSocket;
+    nominal type descriptor for Swift.UInt16 ? peerPort;
+    Swift.UnsafeMutableRawBufferPointer buffer;
+}
+
+@end
+
+@interface Zeus.ZContainerHandoff : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.UUID ? _sendingAppID;
+    Swift.Bool _isGettingUpdates;
+    Zeus.AppLibrary library;
+    Zeus.InstallCoordinator coordinator;
+    Zeus.ZContainerStatus status;
+    nominal type descriptor for Foundation.URL ? pendingLink;
+    Swift.Array -> nominal type descriptor for Foundation.UUID pendingRequestIDs;
+    Swift.Array -> Zeus.ZContainerApp pendingSent;
+    Swift.String pendingAppName;
+    Zeus.ZContainerIPAServer ? server;
+    nominal type descriptor for Foundation.UUID ? serverID;
+    Zeus.BackgroundActivity ? backgroundTime;
+    Swift.Bool wasOpened;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? syncTask;
+    Swift.Bool syncsAgain;
+    Swift.Bool isRetired;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.BackgroundActivity : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.OS_dispatch_semaphore ended;
+    nominal type descriptor for os.OSAllocatedUnfairLock Swift.Bool hasEnded;
+}
+
+@end
+
+@interface Zeus.InstallCoordinator : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Array -> Zeus.FailureNotice _notices;
+    Swift.Bool _isNoticeOnScreen;
+    Zeus.FailureNotice ? noticeOnScreen;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Swift.Array -> Zeus.RefreshFailure heldRefreshFailures;
+    Swift.Set -> nominal type descriptor for Foundation.UUID quietRefreshBatches;
+    Swift.Int backgroundRuntimeHolds;
+    Zeus.JITDownloadRequest ? _jitDownloadRequest;
+    Swift.Bool _isCheckingVPN;
+    Swift.Bool turnsVPNOffWhenDone;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? vpnTurnOffTask;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? vpnWatch;
+    Swift.Bool _isTestingConnection;
+    Swift.Bool _isRemovingLeftoverUploads;
+    Swift.Bool _isRetired;
+    Swift.Set -> Zeus.SourceAppKey _downloadingKeys;
+    Swift.Dictionary -> Zeus.SourceAppKey Swift.Task -> Zeus.ImportedApp protocol descriptor for Swift.Error _$sG downloadOnlyTasks;
+    Swift.Dictionary -> Zeus.SourceAppKey nominal type descriptor for Foundation.UUID _downloadTargets;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID _$sAA appsOnScreen;
+    nominal type descriptor for Foundation.UUID _$sYbScMYcc -> slotsFilled;
+    Zeus.StoreListing ? Zeus.DeviceJob _$sYbScMYcc zContainerForLastSlot;
+    Zeus.ZContainerAppState _$sSgSS_ Zeus.SourceAppKey _$sSgtYbScMYcc zContainerAppState;
+    @Swift.MainActor @Sendable () -> Swift.Int zContainerUpdateCount;
+    Zeus.ZContainerAppIDOffer ? Zeus.ImportedApp  first-element-marker  Zeus.SigningError _$sSStYbScMYcc zContainerForAppIDLimit;
+    Zeus.DeviceJobQueue queue;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Zeus.JobPreparation _preparations;
+    Swift.Dictionary -> nominal type descriptor for Foundation.UUID Zeus.JobPreparation _drainingPreparations;
+    Zeus.AppLibrary library;
+    Zeus.AppDownloader downloader;
+    Zeus.AppDeactivator deactivator;
+    Zeus.JITLauncher jitLauncher;
+    Zeus.AccountManager accountManager;
+    Zeus.CertificateStore certificateStore;
+    Zeus.SigningMethodStore signingMethodStore;
+    Zeus.OwnCertificateStore ownCertificateStore;
+    Zeus.PairingStore pairingStore;
+    Zeus.SourceStore sources;
+    Zeus.DeviceInstaller installer;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.LocalBackupStorage : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    nominal type descriptor for Foundation.URL root;
+}
+
+@end
+
+@interface Zeus.LocalInstallServer : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    DispatchQueue queue;
+    nominal type descriptor for Network.NWListener listener;
+    __C.NSFileHandle file;
+    nominal type descriptor for Swift.UInt64 fileSize;
+    Zeus.InstallManifest manifest;
+    nominal type descriptor for Foundation.Data ? icon;
+    Swift.String folder;
+    Zeus.LocalInstallServerEvent _$sYbc -> reportEvent;
+    nominal type descriptor for Foundation.Data manifestData;
+    Swift.CheckedContinuation -> nominal type descriptor for Foundation.URL protocol descriptor for Swift.Error ? readyContinuation;
+    Swift.Dictionary empty-list Swift.ObjectIdentifier nominal type descriptor for Network.NWConnection connections;
+    nominal type descriptor for Swift.UInt64 packageBytesSent;
+    Swift.Bool hasReportedRequest;
+    Swift.Bool hasReportedSent;
+    Swift.Bool hasEnded;
+}
+
+@end
+
+@interface Zeus.LockdownConnection : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.DeviceSocket socket;
+}
+
+@end
+
+@interface Zeus.RefreshAllFollower : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.InstallCoordinator coordinator;
+    Zeus.RefreshAllRun run;
+    __C.NSProgress? progress;
+    Swift.Double shown;
+    Swift.Int vpnTries;
+    Swift.Bool hasAskedForVPN;
+    nominal type descriptor for Swift.ContinuousClock.Instant ? cutoff;
+    Swift.Bool isStopped;
+}
+
+@end
+
+@interface Zeus.SigningMethodStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.SigningMethod _method;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.WireGuardReflector : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for CryptoKit.Curve25519.KeyAgreement.PrivateKey privateKey;
+    Swift.Array -> nominal type descriptor for Swift.UInt8 publicKey;
+    Swift.Array -> nominal type descriptor for Swift.UInt8 peerPublicKey;
+    Swift.Array -> nominal type descriptor for Swift.UInt8 receivingMAC1Key;
+    Swift.Array -> nominal type descriptor for Swift.UInt8 sendingMAC1Key;
+    Swift.Dictionary -> nominal type descriptor for Swift.UInt32 Zeus.Session sessions;
+    Zeus.PendingInitiation ? pendingInitiation;
+    nominal type descriptor for Swift.ContinuousClock.Instant ? lastInitiationSent;
+    Swift.Array -> nominal type descriptor for Swift.UInt8 ? greatestTimestamp;
+    nominal type descriptor for Swift.ContinuousClock clock;
+    ((Swift.String) -> ())? log;
+}
+
+@end
+
+@interface Zeus.AnimatedImageFrames : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    Swift.Int count;
+    [Swift.Double] durations;
+    Swift.Int loopCount;
+    __C.CGImageSource source;
+    Swift.Bool isOversized;
+}
+
+@end
+
+@interface Zeus.AnimatedImagePlayer : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.UIImage? _frame;
+    Zeus.AnimatedImageFrames frames;
+    Swift.Int viewers;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? playback;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? stopping;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.BackgroundKeepAlive : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Bool isHolding;
+}
+
+@end
+
+@interface Zeus.BackupSettingsStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.BackupChoices _choices;
+    Swift.Bool _backsUpAutomatically;
+    Swift.Int _keepCount;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.CertificateCreation : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Array -> Zeus.DeveloperCertificate ? _certificatesToRevoke;
+    Swift.Bool _isShowingError;
+    Swift.String _errorMessage;
+    Swift.Bool _isAskingApple;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.OwnCertificateStore : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.OwnCertificate ? _certificate;
+    Swift.Bool _isImporting;
+    Swift.Bool _isCheckingRevocation;
+    Swift.Task empty-list () nominal type descriptor for Swift.Never ? revocationCheck;
+    nominal type descriptor for Foundation.URL directory;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.TunnelDeviceSession : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.DeviceTunnel tunnel;
+    Swift.String host;
+    Zeus.RemotePairingFile pairingFile;
+    Zeus.ConnectionGroup group;
+    Swift.Bool mayBeStale;
+}
+
+@end
+
+@interface Zeus.ZContainerIPAServer : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    DispatchQueue queue;
+    nominal type descriptor for Network.NWListener listener;
+    __C.NSFileHandle file;
+    nominal type descriptor for Swift.UInt64 fileSize;
+    Swift.String path;
+    @Sendable (Swift.Bool) -> () ended;
+    Swift.CheckedContinuation -> nominal type descriptor for Swift.UInt16 protocol descriptor for Swift.Error ? readyContinuation;
+    Swift.Dictionary empty-list Swift.ObjectIdentifier nominal type descriptor for Network.NWConnection connections;
+    nominal type descriptor for Swift.ContinuousClock.Instant lastActivity;
+    __C.OS_dispatch_source_timer? idleTimer;
+    Swift.Int unknownRequests;
+    Swift.Bool hasEnded;
+}
+
+@end
+
+@interface Zeus.DeviceDebuggerClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.OpaquePointer client;
+    Zeus.ConnectionGroup group;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.PairingCodePresenter : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    @Sendable (Swift.String) -> () show;
+}
+
+@end
+
+@interface Zeus.ProcessControlClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.OpaquePointer server;
+    nominal type descriptor for Swift.OpaquePointer control;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.RemoteImageRevisions : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Dictionary -> nominal type descriptor for Foundation.URL Swift.Int _revisions;
+    Swift.Bool isChecking;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.LockdownDeviceSession : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.String host;
+    Zeus.PairingFile pairingFile;
+    Zeus.ConnectionGroup group;
+    Zeus.HeartbeatService heartbeat;
+}
+
+@end
+
+@interface Zeus.NotificationResponder : NSObject <UNUserNotificationCenterDelegate> { // (Swift)
+    /* instance variables */
+    Zeus.AppSession ? session;
+}
+
+/* instance methods */
+- (void)userNotificationCenter:(id)center didReceiveNotificationResponse:(id)response withCompletionHandler:(id /* block */)handler;
+- (void)userNotificationCenter:(id)center willPresentNotification:(id)notification withCompletionHandler:(id /* block */)handler;
+- (id)init;
+
+@end
+
+@interface Zeus.AnisetteSourceSelector : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    Zeus.OnDeviceAnisetteProvisioner onDevice;
+    Zeus.AnisetteProvider server;
+    Zeus.AnisetteStatus status;
+    Zeus.AnisetteSourceKind sourceInUse;
+    Zeus.AnisetteFallbackReason ? fallback;
+    nominal type descriptor for Swift.ContinuousClock.Instant ? retryAfter;
+    Swift.Bool prefersOnDevice;
+}
+
+@end
+
+@interface Zeus.DownloadSessionDelegate : NSObject <NSURLSessionDownloadDelegate> { // (Swift)
+    /* instance variables */
+    Swift.AsyncStream -> Zeus.DownloadEvent events;
+    nominal type descriptor for Swift.AsyncStream.Continuation Zeus.DownloadEvent  first-element-marker  -> continuation;
+    nominal type descriptor for Foundation.URL folder;
+    nominal type descriptor for os.OSAllocatedUnfairLock  empty-list Swift.Dictionary empty-list Swift.Int nominal type descriptor for Swift.Int64 reportedSteps;
+}
+
+/* instance methods */
+- (void)URLSession:(id)urlsession downloadTask:(id)task didWriteData:(long long)data totalBytesWritten:(long long)written totalBytesExpectedToWrite:(long long)write;
+- (void)URLSession:(id)urlsession downloadTask:(id)task didFinishDownloadingToURL:(id)url;
+- (void)URLSession:(id)urlsession task:(id)task didCompleteWithError:(id)error;
+- (id)init;
+
+@end
+
+@interface Zeus.InstallProgressReporter : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    (Swift.Double) -> () report;
+}
+
+@end
+
+@interface Zeus.LocalServerInstallState : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Swift.Bool isManifestRequested;
+    Swift.Bool isPackageRequested;
+    Swift.Bool isPackageSent;
+    nominal type descriptor for Swift.UInt64 bytesSent;
+    Swift.String? handshakeFailure;
+}
+
+@end
+
+@interface Zeus.RemotePairingServiceFinder : NSObject { // (Swift)
+    /* instance variables */
+    __C.NSNetServiceBrowser browser;
+    [__C.NSNetService] services;
+    Swift.CheckedContinuation -> nominal type descriptor for Swift.UInt16 ? nominal type descriptor for Swift.Never ? continuation;
+    Swift.Set -> nominal type descriptor for Foundation.Data ownAddresses;
+}
+
+/* instance methods */
+- (id)init;
+
+@end
+
+@interface Zeus.OnDeviceAnisetteProvisioner : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Builtin.DefaultActorStorage $defaultActor;
+    Zeus.OnDeviceADIEngine engine;
+    Zeus.ADILibraryDirectory libraries;
+    Zeus.GrandSlamLookup lookup;
+    Zeus.AnisetteProvisioningStore store;
+    Zeus.AnisetteProvisioning ? provisioning;
+    Zeus.CoalescedRun Zeus.AnisetteProvisioning ? provisioningRun;
+    Zeus.CoalescedRun _$syytGSg librariesRun;
+    Zeus.AnisetteData ? recentData;
+    Zeus.CoalescedRun Zeus.AnisetteData ? headersRun;
+}
+
+@end
+
+@interface Zeus.OmnisetteProvisioningSession : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    __C.NSURLSession session;
+    __C.NSURLSessionWebSocketTask socket;
+}
+
+@end
+
+@interface Zeus.TunnelInstallationProxyClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.OpaquePointer client;
+    Swift.Bool isClosed;
+}
+
+@end
+
+@interface Zeus.LockdownInstallationProxyClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.DeviceSocket socket;
+}
+
+@end
+
+@interface Zeus.JITLetGo : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for os.OSAllocatedUnfairLock Zeus.JITLetGo.State state;
+}
+
+@end
+
+@interface Zeus.LinkInbox : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus.LinkRequest ? _pending;
+    Swift.Array -> Zeus.LinkDownload _downloads;
+    Zeus.AppLibrary library;
+    Zeus.AppDownloader downloader;
+    Zeus.InstallCoordinator coordinator;
+    Zeus.AppPagePresenter presenter;
+    Swift.Bool isRetired;
+    nominal type descriptor for Observation.ObservationRegistrar _$observationRegistrar;
+}
+
+@end
+
+@interface Zeus.SRPClient : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Swift.OpaquePointer client;
+}
+
+@end
+
+@interface Zeus.(Session in _0C329995F22F7223663304CB5EF256B3) : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus/BackupService.swift localIndex;
+    Zeus/BackupService.swift remoteIndex;
+    Zeus/BackupService.swift sendingKey;
+    Zeus/BackupService.swift receivingKey;
+    Zeus/BackupService.swift created;
+    Zeus/BackupService.swift sendingCounter;
+    Zeus/BackupService.swift replayWindow;
+}
+
+@end
+
+@interface Zeus.(BundleFinder in _5FFCDCEBD5855B20B7844D1FCA51F641) : Swift._SwiftObject // (Swift)
+
+@end
+
+@interface Zeus.(WeakScriptMessageHandler in _AF2DE233480C98E6FCF7DA5637C797D0) : NSObject <WKScriptMessageHandler> { // (Swift)
+    /* instance variables */
+    Zeus/BackupService.swift target;
+}
+
+/* instance methods */
+- (void)userContentController:(id)controller didReceiveScriptMessage:(id)message;
+- (id)init;
+
+@end
+
+@interface ZIPFoundation.Archive.MemoryFile : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    nominal type descriptor for Foundation.Data data;
+    Swift.Int offset;
+}
+
+@end
+
+@interface Zeus.BannerImageView.(Playback in _CA467D185335BFFE7C186C7B8F73A6BE) : Swift._SwiftObject { // (Swift)
+    /* instance variables */
+    Zeus/BackupService.swift isStopped;
+}
+
+@end
+
+@interface Zeus.DepictionWebView.Coordinator : NSObject <WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler> { // (Swift)
+    /* instance variables */
+    Zeus.DepictionWebView parent;
+    Swift.String look;
+}
+
+/* instance methods */
+- (void)userContentController:(id)controller didReceiveScriptMessage:(id)message;
+- (void)webView:(WKWebView *)view decidePolicyForNavigationAction:(WKNavigationAction *)action decisionHandler:(id /* block */)handler;
+- (id)webView:(id)view createWebViewWithConfiguration:(id)configuration forNavigationAction:(id)action windowFeatures:(id)features;
+- (void)webView:(id)view didFailProvisionalNavigation:(id)navigation withError:(id)error;
+- (void)webView:(id)view didFailNavigation:(id)navigation withError:(id)error;
+- (void)webView:(WKWebView *)view decidePolicyForNavigationResponse:(WKNavigationResponse *)response decisionHandler:(id /* block */)handler;
+- (void)webViewWebContentProcessDidTerminate:(id)terminate;
+- (id)init;
+
+@end
+
+@interface Zeus.WindowSizeClassReader.ReaderView : UIView { // (Swift)
+    /* instance variables */
+    __C.UIUserInterfaceSizeClass _$scSg -> onChange;
+    __C.UIUserInterfaceSizeClass ? reported;
+}
+
+/* instance methods */
+- (void)didMoveToWindow;
+- (void)layoutSubviews;
+- (id)initWithFrame:(struct CGRect { struct CGPoint { double x0; double x1; } x0; struct CGSize { double x0; double x1; } x1; })frame;
+- (id)initWithCoder:(id)coder;
+
+@end
+
+@interface Zeus.ScrollContentHeightReader.ReaderView : UIView { // (Swift)
+    /* instance variables */
+    ((Swift.Double) -> ())? onChange;
+    weak __C.UIScrollView? scrollView;
+    nominal type descriptor for Foundation.NSKeyValueObservation ? observation;
+    Swift.Double? reported;
+}
+
+/* instance methods */
+- (void)didMoveToWindow;
+- (void)layoutSubviews;
+- (id)initWithFrame:(struct CGRect { struct CGPoint { double x0; double x1; } x0; struct CGSize { double x0; double x1; } x1; })frame;
+- (id)initWithCoder:(id)coder;
+
+@end
+
+@interface Zeus.RemotePairingServiceFinder (Zeus) <NSNetServiceBrowserDelegate> // (Swift)
+
+/* instance methods */
+- (void)netServiceBrowser:(id)browser didFindService:(id)service moreComing:(_Bool)coming;
+- (void)netServiceBrowser:(id)browser didNotSearch:(id)search;
+
+@end
+
+@interface Zeus.RemotePairingServiceFinder (Zeus1) <NSNetServiceDelegate> // (Swift)
+
+/* instance methods */
+- (void)netServiceDidResolveAddress:(id)address;
+
+@end
+
+

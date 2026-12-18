@@ -1,0 +1,26 @@
+# macOS & Xcode
+.DS_Store
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+build/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Signing & Secrets (NEVER commit!)
+*.p12
+*.mobileprovision
+*.mobiledevicepairing
+*.cer
+*.pem
+*.key
+*.ipa
+*.velabackup
+.env
+.env.*

@@ -1,0 +1,32 @@
+Zeus-3.7.2-31.ipa
+474b6245e75e4108d7b56e5b09170c82d10d50a92af3ee29bef9c6a457a156bf
+Version: 3.1.763, BuildCommit: Homebrew
+CFBundleIdentifier app.reiko.zeus
+CFBundleVersion 31
+CFBundleShortVersionString 3.7.2
+MinimumOSVersion 17.0
+DTSDKName None
+UIBackgroundModes ['audio']
+App intents ['RefreshAllAppsIntent', 'RefreshAllAppsWidgetIntent', 'ShowNoWiFiNotificationIntent', 'ShowRefreshReminderIntent']
+Extensions []
+Payload/Zeus.app/ar.lproj/Localizable.strings 1499
+Payload/Zeus.app/da.lproj/Localizable.strings 1482
+Payload/Zeus.app/es.lproj/Localizable.strings 1480
+Payload/Zeus.app/ja.lproj/Localizable.strings 1522
+Payload/Zeus.app/nb.lproj/Localizable.strings 1499
+Payload/Zeus.app/ru.lproj/Localizable.strings 1486
+Payload/Zeus.app/sv.lproj/Localizable.strings 1492
+Payload/Zeus.app/vi.lproj/Localizable.strings 1522
+Payload/Zeus.app/zh-Hans.lproj/Localizable.strings 1522
+1522 unique localization keys
+Counter({'Zeus': 1036, '__C': 26, 'ZIPFoundation': 21, 'ZeusWidgetSupport': 5, '__C_Synthesized': 1})
+SideStore 407 Swift files, 692 names, 9 shared with Zeus: AnisetteProvider, AppIconView, BackupError, CertificateStore, InfoRow, OnboardingView, RefreshAllAppsIntent, RefreshAllAppsWidgetIntent, SourceError
+AltStore 273 Swift files, 383 names, 5 shared with Zeus: AccountRow, BackupError, RefreshAllAppsIntent, RefreshAllAppsWidgetIntent, SourceError
+LiveContainer 136 Swift files, 913 names, 4 shared with Zeus: AppIconView, RefreshAllAppsIntent, RefreshAllAppsWidgetIntent, SourceIconView
+FlekDeck 140 Swift files, 570 names, 5 shared with Zeus: AppIconView, PickedFile, RefreshAllAppsIntent, RefreshAllAppsWidgetIntent, SourceIconView
+feather 149 Swift files, 162 names, 7 shared with Zeus: AboutView, AppIconView, ExpandableText, LibraryView, SettingsView, SourcesView, VersionHistoryView
+SideInstaller 85 Swift files, 495 names, 15 shared with Zeus: AboutView, AnisetteServer, AppIconView, DeveloperTeam, DownloadError, JITSession, ProvisioningProfile, RefreshAllAppsIntent, ReleaseNotesText, RootView, SettingsView, SourceApp, SourceAppRow, SourcesView, TwoFactorPrompt
+ipadn 147 Swift files, 661 names, 12 shared with Zeus: AccountAvatar, AppleAccount, BackgroundKeepAlive, BrandMark, InstallCoordinator, ProgressRing, ReleaseNotesText, RootView, ScreenshotViewer, SearchView, SettingsView, VerificationCodeField
+appwright 1014 Swift files, 1629 names, 10 shared with Zeus: AppIconView, KeychainError, RootTab, RootView, ScreenshotViewer, Session, SettingsDestination, SettingsIcon, SettingsRow, SheetCloseButton
+SideStore and AltStore common names 189
+FlekDeck and LiveContainer common names 134

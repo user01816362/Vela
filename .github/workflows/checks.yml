@@ -1,0 +1,76 @@
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: vela-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  static-gates:
+    name: Static, Resizability & i18n Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Vela static quality & security gates
+        run: bash Scripts/check-vela.sh
+      - name: Validate EN & Arabic String Catalogs
+        run: python3 Scripts/check-translations.py
+
+  swift-packages:
+    name: Pure-Swift 6 Package Tests
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode 27
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.x"
+      - name: Snapshot toolchain
+        run: |
+          sw_vers
+          swift --version
+      - name: Run pure-Swift package test suites
+        run: bash Scripts/test-packages.sh
+
+  ios-build-and-package:
+    name: iOS & iPadOS 27 Universal Archive & Signability Check
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode 27
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.x"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Snapshot Xcode 27 toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+      - name: Generate Vela.xcodeproj
+        run: xcodegen generate
+      - name: Archive Vela (generic iOS arm64, Debug, unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project Vela.xcodeproj \
+            -scheme Vela \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Vela-Check.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+      - name: Verify Vela.ipa packaging & entitlement isolation
+        run: |
+          set -euo pipefail
+          bash Scripts/package-ipa.sh build/Vela-Check.xcarchive build/check/Vela.ipa
+          bash Scripts/check-ipa-signable.sh build/check/Vela.ipa

@@ -1,0 +1,166 @@
+name: Stable Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "New semver release tag (e.g. v1.0.0)"
+        required: true
+        type: string
+
+concurrency:
+  group: vela-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build_release:
+    name: Build & Verify Stable Vela.ipa
+    runs-on: xcode-27
+    timeout-minutes: 45
+    outputs:
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Determine & validate release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag || '' }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "FAIL: Tag '$TAG' must match vMAJOR.MINOR.PATCH (e.g. v1.0.0)"
+            exit 1
+          fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+            TAG_SHA="$(git rev-list -n 1 "refs/tags/${TAG}")"
+            HEAD_SHA="$(git rev-parse HEAD)"
+            if [ "$TAG_SHA" != "$HEAD_SHA" ]; then
+              echo "FAIL: Tag ${TAG} already points to ${TAG_SHA}, refusing to overwrite with ${HEAD_SHA}"
+              exit 1
+            fi
+          fi
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Run static quality & localization checks
+        run: |
+          bash Scripts/check-vela.sh
+          python3 Scripts/check-translations.py
+      - name: Select Xcode 27
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "27.x"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Record toolchain metadata
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          {
+            echo "macOS: $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
+            echo "Xcode: $(xcodebuild -version | tr '\n' ' ')"
+            echo "Swift: $(swift --version | head -n 1)"
+          } | tee build/toolchain.txt
+      - name: Run pure-Swift package unit tests
+        run: bash Scripts/test-packages.sh
+      - name: Generate Vela.xcodeproj
+        run: xcodegen generate
+      - name: Archive Vela (Release, arm64, unsigned)
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          CLEAN_VER="${RELEASE_TAG#v}"
+          BUILD_NUM="$(git rev-list --count HEAD)"
+          xcodebuild archive \
+            -project Vela.xcodeproj \
+            -scheme Vela \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Vela.xcarchive \
+            -derivedDataPath build/DerivedData \
+            MARKETING_VERSION="$CLEAN_VER" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUM" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+      - name: Package & verify Vela.ipa
+        run: |
+          set -euo pipefail
+          bash Scripts/package-ipa.sh build/Vela.xcarchive build/dist/Vela.ipa
+          bash Scripts/check-ipa-signable.sh build/dist/Vela.ipa
+          (cd build/dist && shasum -a 256 Vela.ipa > SHA256SUMS.txt)
+          cp build/toolchain.txt build/dist/toolchain.txt
+      - name: Generate Stable AltSource JSON
+        env:
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
+        run: |
+          python3 Scripts/generate-altsource.py \
+            --ipa build/dist/Vela.ipa \
+            --download-url "https://github.com/${REPO}/releases/download/${RELEASE_TAG}/Vela.ipa" \
+            --icon-url "https://raw.githubusercontent.com/${REPO}/main/App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" \
+            --channel stable \
+            --notes "Vela ${RELEASE_TAG} universal iOS & iPadOS 27 release." \
+            --output build/dist/apps.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vela-stable-dist
+          path: build/dist/
+          if-no-files-found: error
+
+  publish_release:
+    name: Publish Stable GitHub Release
+    needs: build_release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: vela-stable-dist
+          path: dist
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.build_release.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="$(mktemp)"
+          trap 'rm -f "$NOTES_FILE"' EXIT
+          {
+            echo "## Vela ${RELEASE_TAG}"
+            echo ""
+            echo "Universal iPhone & iPad build (iOS / iPadOS 27.0+, 2 App IDs: Vela + VelaLiveProcess)."
+            echo ""
+            echo "### Toolchain"
+            echo '```'
+            cat dist/toolchain.txt
+            echo '```'
+          } > "$NOTES_FILE"
+
+          if ! git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "$RELEASE_TAG" HEAD
+            git push origin "refs/tags/${RELEASE_TAG}"
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --notes-file "$NOTES_FILE"
+            gh release upload "$RELEASE_TAG" dist/Vela.ipa dist/SHA256SUMS.txt dist/apps.json --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/Vela.ipa dist/SHA256SUMS.txt dist/apps.json \
+              --title "Vela ${RELEASE_TAG}" \
+              --notes-file "$NOTES_FILE"
+          fi
