@@ -135,7 +135,11 @@ public final class VelaAppCoordinator {
         _ = await loadStoredProvisioningProfiles()
 
         signingIdentities = await identityStore.listIdentities()
-        backupSnapshots = (try? await backupEngine.loadPersistedSnapshots()) ?? (await backupEngine.listSnapshots())
+        if let loadedSnapshots = try? await backupEngine.loadPersistedSnapshots() {
+            backupSnapshots = loadedSnapshots
+        } else {
+            backupSnapshots = await backupEngine.listSnapshots()
+        }
         _ = await capacityPlanner.reconcileAfterRestart(activeJobIDs: Set(activity.activeJobs.map(\.id)))
         await syncObservedCapacityState()
         await recomputeSourceUpdates()
@@ -194,8 +198,8 @@ public final class VelaAppCoordinator {
                 isFairPlayEncrypted: report.isFairPlayEncrypted,
                 hostSnapshot: hostLayerSnapshot,
                 extensionSnapshot: extensionLayerSnapshot,
-                importedIdentity: signingIdentities.first,
                 targetProfile: matchedProfile?.info,
+                importedIdentity: signingIdentities.first,
                 remainingKnownSlots: activity.capacitySummary.remainingKnownSlots,
                 availableAppIDs: activity.capacitySummary.appIDQuota.availableCount,
                 extensionCosts: extensionItems,

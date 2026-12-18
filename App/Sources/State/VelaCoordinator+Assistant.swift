@@ -214,8 +214,11 @@ public extension VelaAppCoordinator {
         let targetAppID = app?.id ?? job?.appID
         let activeContainer: GuestContainer?
         if let targetAppID {
-            activeContainer = await guestContainers.activeSelection(for: targetAppID)
-                ?? app?.activeGuestContainerID.flatMap { await guestContainers.container(id: $0) }
+            var resolved = await guestContainers.activeSelection(for: targetAppID)
+            if resolved == nil, let activeID = app?.activeGuestContainerID {
+                resolved = await guestContainers.container(id: activeID)
+            }
+            activeContainer = resolved
                 ?? library.containersByAppID[targetAppID]?.first(where: \.isDefault)
                 ?? library.containersByAppID[targetAppID]?.first
         } else {

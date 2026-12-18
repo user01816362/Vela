@@ -79,7 +79,12 @@ extension VelaAppCoordinator {
     @discardableResult
     public func loadStoredProvisioningProfiles() async -> [StoredProvisioningProfile] {
         let session = signingSession
-        let loaded = (try? await session.profileStore.loadPersistedProfiles()) ?? (await session.profileStore.allProfiles())
+        let loaded: [StoredProvisioningProfile]
+        if let persisted = try? await session.profileStore.loadPersistedProfiles() {
+            loaded = persisted
+        } else {
+            loaded = await session.profileStore.allProfiles()
+        }
         session.provisioningProfiles = loaded
         session.hasLoadedProfiles = true
         return loaded

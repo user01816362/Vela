@@ -25,7 +25,7 @@ private final class CachedIconBox {
 public final class AppIconCache {
     public static let shared = AppIconCache()
 
-    private static let pngSignature = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+    private nonisolated static let pngSignature = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
 
     private let cache = NSCache<NSString, CachedIconBox>()
 

@@ -145,8 +145,11 @@ struct GuestContainerSection: View {
                         recommendedRemoval: container.storageLocation.isExternal ? .detach : .deleteContainer,
                         onSelectActive: { selectContainer(container.id) },
                         onMakeDefault: { makeDefault(container.id) },
-                        onRequestRename: { renameContainerName = container.name; renamingContainer = container },
-                        onReconnectFolder: container.storageLocation.isExternal ? { reconnectingContainerID = container.id; isPickingFolder = true } : nil,
+                        onRequestRename: {
+                            renameContainerName = container.name
+                            renamingContainer = container
+                        },
+                        onReconnectFolder: reconnectHandler(for: container),
                         onRequestAction: { previewContainerAction($0, on: container.id) }
                     )
                     if container.id != containers.last?.id { Divider() }
@@ -211,6 +214,14 @@ struct GuestContainerSection: View {
         installedVersions = await coordinator.guestVersions.versions(for: appID)
         let scope = VersionScopeKey(bundleIdentifier: bundleIdentifier, sourceID: sourceID, releaseChannel: releaseChannel)
         activeVersionRules = await coordinator.versionDecisions.activeRules(for: scope)
+    }
+
+    private func reconnectHandler(for container: GuestContainer) -> (@MainActor () -> Void)? {
+        guard container.storageLocation.isExternal else { return nil }
+        return {
+            reconnectingContainerID = container.id
+            isPickingFolder = true
+        }
     }
 
     private func selectContainer(_ id: UUID) {
