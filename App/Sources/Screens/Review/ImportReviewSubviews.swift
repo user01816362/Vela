@@ -146,7 +146,7 @@ struct ImportDecisionCard: View {
         outcomeChip(.runInVela, title: "Run in Vela")
         outcomeChip(.signAndExport, title: "Sign & Export")
         if summary.remainingKnownSlots == 0 {
-            Button("Manage device slots", action: onManageSlots)
+            Button("Manage Device Slots", action: onManageSlots)
                 .buttonStyle(.bordered)
                 .controlSize(.small)
         }
@@ -166,7 +166,7 @@ struct ImportDecisionCard: View {
 
     private var primaryActionTitle: LocalizedStringResource {
         if selectedOutcome == .installOnDevice && summary.remainingKnownSlots == 0 {
-            return "Manage device slots"
+            return "Manage Device Slots"
         }
         switch selectedOutcome {
         case .installOnDevice: return "Install on Device"

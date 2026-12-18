@@ -261,7 +261,7 @@ public struct StoreScreen: View {
         let listings = coordinator.store.filteredListings
         if listings.isEmpty {
             VelaEmptyStateView(
-                coordinator.store.searchQuery.isEmpty ? "No Apps in Sources Yet" : "No Matching Apps",
+                coordinator.store.searchQuery.isEmpty ? "No Apps in Sources Yet" : "No matching apps",
                 systemImage: "square.stack.3d.up",
                 description: coordinator.store.searchQuery.isEmpty
                     ? "Add an HTTPS AltStore-compatible source to browse and install apps, or review official App Store handoffs."

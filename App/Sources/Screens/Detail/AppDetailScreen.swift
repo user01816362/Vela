@@ -180,7 +180,7 @@ struct AppDetailScreen: View {
                             coordinator.router.open(.settings(section: SettingsSectionKind.refreshSchedule.rawValue))
                         }
                     }
-                    Button("Ask About This App", systemImage: "questionmark.circle") {
+                    Button("Ask about this app", systemImage: "questionmark.circle") {
                         coordinator.openContextualHelp(
                             appID: record.id,
                             jobID: activeJob?.id,

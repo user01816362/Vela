@@ -154,7 +154,7 @@ extension AppDetailScreen {
     func copyKindTag(_ kind: AppCopyKind) -> LocalizedStringResource {
         switch kind {
         case .savedFile: "Saved file"
-        case .signedOutput: "Signed output"
+        case .signedOutput: "Signed Output"
         case .installedOnDevice: "On Device"
         case .inactiveBackup: "Inactive backup"
         case .guestInVela: "In Vela"

@@ -314,7 +314,7 @@ public struct RefreshScheduleView: View {
         case .sent: "Sent"
         case .verified: "Renewed"
         case .unconfirmed: "Unconfirmed"
-        case .failed: "Needs Attention"
+        case .failed: "Needs attention"
         }
     }
 

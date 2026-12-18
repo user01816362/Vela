@@ -121,7 +121,7 @@ struct LibrarySlotNoticeRow: View {
 
     private var summaryLabels: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("On device")
+            Text("On Device")
                 .font(.subheadline.weight(.semibold))
             Text(statusLine)
                 .font(.caption)

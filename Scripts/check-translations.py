@@ -28,6 +28,18 @@ def validate_catalog(path: pathlib.Path, is_shortcuts: bool = False) -> list[str
         errors.append(f"{path}: contains no string entries")
         return errors
 
+    # Guard against Xcode STRING_CATALOG_GENERATE_SYMBOLS case-only collisions
+    seen_symbol_keys: dict[tuple[str, tuple[str, ...]], str] = {}
+    for key in strings:
+        norm_text = re.sub(r"[^a-z0-9]+", "", PLACEHOLDER_RE.sub("", key).lower())
+        sig = (norm_text, tuple(extract_placeholders(key)))
+        if norm_text and sig in seen_symbol_keys and seen_symbol_keys[sig] != key:
+            errors.append(
+                f"{path}: symbol-generation collision between '{seen_symbol_keys[sig]}' and '{key}'"
+            )
+        elif norm_text:
+            seen_symbol_keys[sig] = key
+
     for key, entry in strings.items():
         if not isinstance(entry, dict):
             errors.append(f"{path}[{key}]: entry is not an object")

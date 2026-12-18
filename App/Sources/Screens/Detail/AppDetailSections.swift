@@ -190,7 +190,7 @@ struct AppDetailJobSection: View {
                 }
             }
         case .waitingForAppIDs(let needed, let available):
-            Text("Needs \(needed) App ID(s), \(available) available")
+            Text("Needs \(needed) App IDs · \(available) available")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         case .waitingForNetwork:

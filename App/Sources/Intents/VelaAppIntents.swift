@@ -48,7 +48,7 @@ public struct RefreshAppsIntent: AppIntent, LongRunningIntent, CancellableIntent
         When(\.$targetApp, .hasAnyValue) {
             Summary("Refresh \(\.$targetApp)")
         } otherwise: {
-            Summary("Refresh expiring apps")
+            Summary("Refresh Expiring Apps")
         }
     }
 
