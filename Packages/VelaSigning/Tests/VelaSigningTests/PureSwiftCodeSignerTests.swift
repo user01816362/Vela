@@ -504,7 +504,7 @@ struct PureSwiftCodeSignerTests {
         #expect(display.combinedOutput.contains("Identifier=com.vela.customized.app"))
         #expect(display.combinedOutput.contains("TeamIdentifier=VELA123456"))
         #expect(display.combinedOutput.contains("CDHash=\(summary.mainAppCDHashHex)"))
-        #expect(display.combinedOutput.contains("Info.plist entries="))
+        #expect(display.combinedOutput.contains("Format=app bundle"))
         #expect(display.combinedOutput.contains("Sealed Resources version=2"))
         #expect(display.combinedOutput.contains("CMSDigestType=2"))
         #expect(evidence.leafCertificateTeamOU == "VELA123456")
