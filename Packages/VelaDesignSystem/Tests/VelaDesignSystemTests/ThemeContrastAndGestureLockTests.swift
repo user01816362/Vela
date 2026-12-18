@@ -191,7 +191,8 @@ struct GestureLockPolicyTests {
         policy.beginPress(actionID: .open, at: 10.0)
         policy.endPress(at: 10.08)
 
-        #expect(policy.shouldCommitAction(currentActionID: .open, at: 10.09))
+        let committed = policy.shouldCommitAction(currentActionID: .open, at: 10.09)
+        #expect(committed)
     }
 
     @Test("Finger pressing Cancel cannot accidentally activate Open when job completes mid-press")
@@ -202,7 +203,8 @@ struct GestureLockPolicyTests {
         policy.endPress(at: 10.14)
 
         #expect(policy.isLocked(at: 10.15))
-        #expect(!policy.shouldCommitAction(currentActionID: .open, at: 10.15))
+        let committed = policy.shouldCommitAction(currentActionID: .open, at: 10.15)
+        #expect(!committed)
     }
 
     @Test("Mid-press transition stays blocked even with zero lock duration or long hold past deadline")
@@ -211,7 +213,8 @@ struct GestureLockPolicyTests {
         zeroLock.beginPress(actionID: .stop, at: 1.0)
         zeroLock.actionDidChange(from: .stop, to: .open, at: 1.05)
         zeroLock.endPress(at: 1.10)
-        #expect(!zeroLock.shouldCommitAction(currentActionID: .open, at: 1.11))
+        let zeroCommitted = zeroLock.shouldCommitAction(currentActionID: .open, at: 1.11)
+        #expect(!zeroCommitted)
 
         var timedLock = GestureLockPolicy<Action>(completionLockDuration: 0.65)
         timedLock.beginPress(actionID: .cancel, at: 5.0)
@@ -219,7 +222,8 @@ struct GestureLockPolicyTests {
         // Finger stays held down past the 5.75s lock window and lifts at 7.0s.
         timedLock.endPress(at: 7.0)
         #expect(!timedLock.isLocked(at: 7.01))
-        #expect(!timedLock.shouldCommitAction(currentActionID: .open, at: 7.01))
+        let timedCommitted = timedLock.shouldCommitAction(currentActionID: .open, at: 7.01)
+        #expect(!timedCommitted)
     }
 
     @Test("Tap starting during the post-completion lock window is blocked even if held until expiry")
@@ -230,12 +234,14 @@ struct GestureLockPolicyTests {
         // User's finger lands 150ms after button morphed (inside human reaction time).
         policy.beginPress(actionID: .open, at: 20.15)
         policy.endPress(at: 20.80)
-        #expect(!policy.shouldCommitAction(currentActionID: .open, at: 20.81))
+        let blockedCommit = policy.shouldCommitAction(currentActionID: .open, at: 20.81)
+        #expect(!blockedCommit)
 
         // A fresh deliberate tap after the guard window commits normally.
         policy.beginPress(actionID: .open, at: 20.90)
         policy.endPress(at: 20.98)
-        #expect(policy.shouldCommitAction(currentActionID: .open, at: 20.99))
+        let allowedCommit = policy.shouldCommitAction(currentActionID: .open, at: 20.99)
+        #expect(allowedCommit)
     }
 
     @Test("Direct VoiceOver or keyboard activation respects the post-transition guard window")
@@ -243,12 +249,14 @@ struct GestureLockPolicyTests {
         var policy = GestureLockPolicy<Action>(completionLockDuration: 0.65)
         policy.actionDidChange(from: .cancel, to: .open, at: 30.0)
 
-        #expect(!policy.shouldCommitAction(currentActionID: .open, at: 30.25))
+        let earlyCommit = policy.shouldCommitAction(currentActionID: .open, at: 30.25)
+        #expect(!earlyCommit)
         #expect(policy.remainingLockDuration(at: 30.25) > 0.39)
 
         policy.clearExpiredLock(at: 30.65)
         #expect(!policy.isLocked(at: 30.65))
-        #expect(policy.shouldCommitAction(currentActionID: .open, at: 30.65))
+        let lateCommit = policy.shouldCommitAction(currentActionID: .open, at: 30.65)
+        #expect(lateCommit)
     }
 
     @Test("Metadata refresh preserving the same actionID does not lock or invalidate active press")
@@ -259,7 +267,8 @@ struct GestureLockPolicyTests {
         policy.endPress(at: 40.10)
 
         #expect(!policy.isLocked(at: 40.11))
-        #expect(policy.shouldCommitAction(currentActionID: .refresh, at: 40.11))
+        let committed = policy.shouldCommitAction(currentActionID: .refresh, at: 40.11)
+        #expect(committed)
     }
 
     @Test("Cancelled press clears active press state without locking")
