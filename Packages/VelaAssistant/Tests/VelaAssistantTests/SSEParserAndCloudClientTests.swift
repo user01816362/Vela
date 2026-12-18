@@ -239,7 +239,8 @@ struct SSEParserAndCloudClientTests {
         #expect(openAIReq.url?.absoluteString == "https://api.openai.com/v1/responses")
         #expect(openAIReq.value(forHTTPHeaderField: "Authorization") == "Bearer sk-test-openai-key")
         #expect(openAIReq.value(forHTTPHeaderField: "Accept") == "text/event-stream")
-        let openAIBody = try #require(JSONSerialization.jsonObject(with: try #require(openAIReq.httpBody)) as? [String: Any])
+        let openAIBodyData = try #require(openAIReq.httpBody)
+        let openAIBody = try #require(JSONSerialization.jsonObject(with: openAIBodyData) as? [String: Any])
         #expect(openAIBody["model"] as? String == "gpt-4.1-mini")
         #expect(openAIBody["stream"] as? Bool == true)
         #expect(openAIBody["instructions"] as? String == "System prompt")
@@ -256,7 +257,8 @@ struct SSEParserAndCloudClientTests {
             reasoningEffort: .auto,
             apiKey: "sk-test-openai-key"
         ))
-        let openAIAutoBody = try #require(JSONSerialization.jsonObject(with: try #require(openAIAutoReq.httpBody)) as? [String: Any])
+        let openAIAutoBodyData = try #require(openAIAutoReq.httpBody)
+        let openAIAutoBody = try #require(JSONSerialization.jsonObject(with: openAIAutoBodyData) as? [String: Any])
         #expect(openAIAutoBody["reasoning"] == nil)
 
         // 2. Anthropic Messages
@@ -274,7 +276,8 @@ struct SSEParserAndCloudClientTests {
         ))
         #expect(anthReq.value(forHTTPHeaderField: "x-api-key") == "sk-ant-test-key")
         #expect(anthReq.value(forHTTPHeaderField: "anthropic-version") == "2023-06-01")
-        let anthBody = try #require(JSONSerialization.jsonObject(with: try #require(anthReq.httpBody)) as? [String: Any])
+        let anthBodyData = try #require(anthReq.httpBody)
+        let anthBody = try #require(JSONSerialization.jsonObject(with: anthBodyData) as? [String: Any])
         #expect(anthBody["model"] as? String == "claude-sonnet-4-5")
         #expect(anthBody["max_tokens"] as? Int == 2048)
         #expect(anthBody["stream"] as? Bool == true)
@@ -300,7 +303,8 @@ struct SSEParserAndCloudClientTests {
         #expect(gemReq.value(forHTTPHeaderField: "x-goog-api-key") == geminiSecret)
         #expect(!gemURLString.contains(geminiSecret))
         #expect(!gemURLString.contains("key="))
-        let gemBody = try #require(JSONSerialization.jsonObject(with: try #require(gemReq.httpBody)) as? [String: Any])
+        let gemBodyData = try #require(gemReq.httpBody)
+        let gemBody = try #require(JSONSerialization.jsonObject(with: gemBodyData) as? [String: Any])
         let genConfig = try #require(gemBody["generationConfig"] as? [String: Any])
         let thinkingConfig = try #require(genConfig["thinkingConfig"] as? [String: Any])
         #expect(thinkingConfig["thinkingLevel"] as? String == "MEDIUM")

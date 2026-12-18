@@ -18,12 +18,21 @@ struct BackupPersistenceTests {
         digest: String
     ) -> BackupAppEntry {
         let app = SigningTestFixtures.makeAppRecord(bundleID: bundleID, name: name, digest: digest)
+        let stableOrigin = AppOriginProvenance(
+            kind: app.origin.kind,
+            sourceID: app.origin.sourceID,
+            sourceDomain: app.origin.sourceDomain,
+            publisherName: app.origin.publisherName,
+            accountID: app.origin.accountID,
+            acquiredAt: now,
+            digestMatchesFeed: app.origin.digestMatchesFeed
+        )
         return BackupAppEntry(
             appID: app.id,
             bundleIdentifier: app.bundleIdentifier,
             displayName: app.displayName,
             version: app.version,
-            origin: app.origin,
+            origin: stableOrigin,
             signingTeamID: "TEAM_PERSIST",
             recoverability: .packageIncluded,
             packageDigestSHA256: digest

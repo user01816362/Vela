@@ -61,7 +61,7 @@ public actor LiveTransferDownloader {
         guard let active = activeTasks[transferID] else { return await transferQueue.transfer(id: transferID) }
         let pendingProgress = delegateBridge.markPausedAndGetPendingProgress(taskID: active.taskID)
         let bytesFromTask = active.task.countOfBytesReceived
-        let expectedFromTask: Int64? = active.task.countOfBytesExpectedToWrite > 0 ? active.task.countOfBytesExpectedToWrite : nil
+        let expectedFromTask: Int64? = active.task.countOfBytesExpectedToReceive > 0 ? active.task.countOfBytesExpectedToReceive : nil
         let resumeData = await active.task.cancelByProducingResumeData()
         await pendingProgress?.value
 
@@ -294,9 +294,9 @@ private final class DownloadDelegateBridge: NSObject, URLSessionDownloadDelegate
         guard let snapshot, snapshot.shouldMove else { return }
 
         // Synchronously move the downloaded file before returning so the OS cannot delete `location`.
-        let safeTempURL = snapshot.stagingDirectory.appendingPathComponent("download-\(UUID().uuidString).tmp")
+        let safeTempURL = snapshot.stagingDir.appendingPathComponent("download-\(UUID().uuidString).tmp")
         do {
-            try FileManager.default.createDirectory(at: snapshot.stagingDirectory, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: snapshot.stagingDir, withIntermediateDirectories: true)
             try FileManager.default.moveItem(at: location, to: safeTempURL)
             lock.withLock { $0[downloadTask.taskIdentifier]?.movedTempFileURL = safeTempURL }
         } catch {

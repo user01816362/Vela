@@ -305,7 +305,7 @@ struct PureSwiftCodeSignerTests {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("vela-adhoc-\(UUID().uuidString)")
         let appURL = root.appendingPathComponent("TestAdHoc.app", isDirectory: true)
-        try fm.createDirectory(at: appURL.appendingPathComponent("Resources"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: appURL.appendingPathComponent("Assets"), withIntermediateDirectories: true)
         try fm.createDirectory(at: appURL.appendingPathComponent("en.lproj"), withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: root) }
 
@@ -323,7 +323,7 @@ struct PureSwiftCodeSignerTests {
         ]
         let infoData = try PropertyListSerialization.data(fromPropertyList: infoPlist, format: .xml, options: 0)
         try infoData.write(to: appURL.appendingPathComponent("Info.plist"))
-        try Data("sealed payload".utf8).write(to: appURL.appendingPathComponent("Resources/payload.txt"))
+        try Data("sealed payload".utf8).write(to: appURL.appendingPathComponent("Assets/payload.txt"))
         try Data("\"hello\" = \"world\";".utf8).write(to: appURL.appendingPathComponent("en.lproj/Localizable.strings"))
 
         let entitlements: [String: Any] = [
@@ -363,7 +363,7 @@ struct PureSwiftCodeSignerTests {
         let frameworkDir = appDir.appendingPathComponent("Frameworks/Helper.framework", isDirectory: true)
 
         for dir in [
-            appDir.appendingPathComponent("Resources"),
+            appDir.appendingPathComponent("Assets"),
             widgetDir,
             removedDir,
             frameworkDir,
@@ -392,7 +392,7 @@ struct PureSwiftCodeSignerTests {
             "CFBundleShortVersionString": "1.0",
             "CFBundleVersion": "1",
         ], to: appDir.appendingPathComponent("Info.plist"))
-        try Data("hello ipa".utf8).write(to: appDir.appendingPathComponent("Resources/hello.txt"))
+        try Data("hello ipa".utf8).write(to: appDir.appendingPathComponent("Assets/hello.txt"))
 
         try Self.writeInfoPlist([
             "CFBundleIdentifier": "com.orig.sample.widget",
@@ -499,13 +499,15 @@ struct PureSwiftCodeSignerTests {
         #expect(evidence.entitlements.teamIdentifier == "VELA123456")
         #expect(evidence.entitlements.appGroups == ["group.vela.shared"])
 
-        let display = try Self.runCodesign(arguments: ["-dvvv", extractedApp.path])
+        let display = try Self.runCodesign(arguments: ["-dvvv", "--arch", "arm64e", extractedApp.path])
         #expect(display.exitCode == 0, "codesign -dvvv failed: \(display.combinedOutput)")
         #expect(display.combinedOutput.contains("Identifier=com.vela.customized.app"))
         #expect(display.combinedOutput.contains("TeamIdentifier=VELA123456"))
         #expect(display.combinedOutput.contains("CDHash=\(summary.mainAppCDHashHex)"))
+        #expect(display.combinedOutput.contains("Info.plist entries="))
         #expect(display.combinedOutput.contains("Sealed Resources version=2"))
-        #expect(display.combinedOutput.contains("Authority=Apple Development: Vela CI Test"))
+        #expect(display.combinedOutput.contains("CMSDigestType=2"))
+        #expect(evidence.leafCertificateTeamOU == "VELA123456")
 
         // Verify IPASignaturePipeline.executeArchiveSigning integrates cleanly + reuses cache
         let parsedProfile = try ProvisioningProfileReader.parse(profileData: rawProfile)
