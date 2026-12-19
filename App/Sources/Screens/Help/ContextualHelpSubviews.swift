@@ -18,14 +18,7 @@ struct DeterministicGuidanceCardView: View {
     var body: some View {
         VelaGroupedCard {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VelaStatusTag("Offline Diagnosis", systemImage: "checkmark.shield", tone: .positive)
-                    Spacer()
-                    VelaStatusTag(
-                        verbatim: answer.confidence.rawValue,
-                        tone: answer.confidence == .verified ? .positive : .neutral
-                    )
-                }
+                VelaStatusTag("Offline Diagnosis", systemImage: "checkmark.shield", tone: .positive)
 
                 Text(verbatim: answer.headline)
                     .font(.headline)
@@ -54,9 +47,11 @@ struct DeterministicGuidanceCardView: View {
                 }
 
                 if !answer.proposedActions.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 10) { proposedActionButtons }
-                        VStack(alignment: .leading, spacing: 8) { proposedActionButtons }
+                    GlassEffectContainer(spacing: 10) {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 10) { proposedActionButtons }
+                            VStack(alignment: .leading, spacing: 8) { proposedActionButtons }
+                        }
                     }
                 }
             }
@@ -70,9 +65,10 @@ struct DeterministicGuidanceCardView: View {
                 onNavigate(action.target)
             } label: {
                 Text(verbatim: action.title)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: 36)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.capsule)
         }
     }
 }
@@ -92,60 +88,32 @@ struct HelpStarterPromptsView: View {
     let onSelectPrompt: @MainActor (String) -> Void
 
     private var prompts: [HelpStarterPromptItem] {
-        if hasAppContext {
-            return [
-                HelpStarterPromptItem(
-                    id: "why-not-signed",
-                    resource: LocalizedStringResource(
-                        "Why can't this app be signed?",
-                        comment: "Starter prompt chip asking why the attached app cannot be signed."
-                    ),
-                    systemImage: "signature"
-                ),
-                HelpStarterPromptItem(
-                    id: "check-profile",
-                    resource: LocalizedStringResource(
-                        "Check my signing profile & entitlements",
-                        comment: "Starter prompt chip asking to inspect signing profile and entitlements."
-                    ),
-                    systemImage: "checkmark.seal"
-                ),
-                HelpStarterPromptItem(
-                    id: "capacity-refresh",
-                    resource: LocalizedStringResource(
-                        "Explain capacity & refresh schedule",
-                        comment: "Starter prompt chip asking about device slots, App IDs, and refresh schedule."
-                    ),
-                    systemImage: "arrow.clockwise.circle"
-                ),
-            ]
-        }
-        return [
+        let common: [HelpStarterPromptItem] = [
             HelpStarterPromptItem(
                 id: "check-profile",
-                resource: LocalizedStringResource(
-                    "Check my signing profile & entitlements",
-                    comment: "Starter prompt chip asking to inspect signing profile and entitlements."
-                ),
+                resource: LocalizedStringResource("Check my signing profile & entitlements", comment: "Starter prompt chip asking to inspect signing profile and entitlements."),
                 systemImage: "checkmark.seal"
             ),
             HelpStarterPromptItem(
                 id: "capacity-refresh",
-                resource: LocalizedStringResource(
-                    "Explain capacity & refresh schedule",
-                    comment: "Starter prompt chip asking about device slots, App IDs, and refresh schedule."
-                ),
+                resource: LocalizedStringResource("Explain capacity & refresh schedule", comment: "Starter prompt chip asking about device slots, App IDs, and refresh schedule."),
                 systemImage: "arrow.clockwise.circle"
-            ),
-            HelpStarterPromptItem(
-                id: "guest-isolation",
-                resource: LocalizedStringResource(
-                    "How do guest containers isolate data?",
-                    comment: "Starter prompt chip asking how Vela guest containers isolate app data and sign-ins."
-                ),
-                systemImage: "lock.rectangle.stack"
-            ),
+            )
         ]
+        if hasAppContext {
+            let appPrompt = HelpStarterPromptItem(
+                id: "why-not-signed",
+                resource: LocalizedStringResource("Why can't this app be signed?", comment: "Starter prompt chip asking why the attached app cannot be signed."),
+                systemImage: "signature"
+            )
+            return [appPrompt] + common
+        }
+        let guestPrompt = HelpStarterPromptItem(
+            id: "guest-isolation",
+            resource: LocalizedStringResource("How do guest containers isolate data?", comment: "Starter prompt chip asking how Vela guest containers isolate app data and sign-ins."),
+            systemImage: "lock.rectangle.stack"
+        )
+        return common + [guestPrompt]
     }
 
     var body: some View {
@@ -154,35 +122,26 @@ struct HelpStarterPromptsView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(palette.secondaryForeground)
 
-            ForEach(prompts) { prompt in
-                Button {
-                    var localized = prompt.resource
-                    localized.locale = locale
-                    onSelectPrompt(String(localized: localized))
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: prompt.systemImage)
-                            .font(.subheadline)
-                            .foregroundStyle(palette.secondaryForeground)
-                            .accessibilityHidden(true)
-                        Text(prompt.resource)
-                            .font(.subheadline)
-                            .foregroundStyle(palette.primaryForeground)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 4)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .background(palette.groupedSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(palette.hairlineSeparator, lineWidth: 0.5)
+            ScrollView(.horizontal) {
+                GlassEffectContainer(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(prompts) { prompt in
+                            VelaGlassChipButton(
+                                prompt.resource,
+                                systemImage: prompt.systemImage,
+                                isSelected: false,
+                                tint: palette.brandAccent
+                            ) {
+                                var localized = prompt.resource
+                                localized.locale = locale
+                                onSelectPrompt(String(localized: localized))
+                            }
+                        }
                     }
                 }
-                .buttonStyle(.plain)
             }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
         }
     }
 }
@@ -193,35 +152,38 @@ struct HelpTranscriptMessageRow: View {
     let highlighter: SyntaxTokenHighlighter
 
     var body: some View {
-        let isUser = message.role == .user
-        if isUser {
-            HStack {
-                Spacer(minLength: 32)
+        if message.role == .user {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
                 Text(verbatim: message.rawMarkdown)
                     .font(.body)
-                    .foregroundStyle(palette.primaryForeground)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     .background(
-                        palette.userBubbleSurface,
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        palette.brandAccent,
+                        in: RoundedRectangle(cornerRadius: 20, style: .continuous)
                     )
                     .textSelection(.enabled)
             }
+            .containerRelativeFrame(.horizontal, alignment: .trailing) { width, _ in
+                width * 0.82
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
         } else {
-            VelaGroupedCard(cornerRadius: 14, padding: 14) {
-                VStack(alignment: .leading, spacing: 8) {
-                    MarkdownTranscriptView(
-                        blocks: message.blocks,
-                        rawMarkdown: message.rawMarkdown,
-                        showCopyControls: !message.isStreaming,
-                        highlighter: highlighter
-                    )
-                    if message.wasInterrupted {
-                        VelaStatusTag("Interrupted", systemImage: "exclamationmark.triangle", tone: .attention)
-                    }
+            VStack(alignment: .leading, spacing: 8) {
+                MarkdownTranscriptView(
+                    blocks: message.blocks,
+                    rawMarkdown: message.rawMarkdown,
+                    showCopyControls: !message.isStreaming,
+                    highlighter: highlighter
+                )
+                if message.wasInterrupted {
+                    VelaStatusTag("Interrupted", systemImage: "exclamationmark.triangle", tone: .attention)
                 }
             }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 4)
         }
     }
 }
@@ -238,6 +200,10 @@ struct HelpComposerBarView: View {
     let onStop: @MainActor () -> Void
     let onSend: @MainActor () -> Void
 
+    private var canSend: Bool {
+        !draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let error = dictation.errorMessage {
@@ -250,43 +216,46 @@ struct HelpComposerBarView: View {
                     dictation.clearError()
                 }
             } else if let note = dictation.statusNote, dictation.isListening {
-                HStack(spacing: 8) {
-                    Image(systemName: dictation.isOnDeviceActive ? "waveform.circle.fill" : "waveform")
-                        .font(.caption)
-                        .foregroundStyle(palette.criticalForeground)
-                        .accessibilityHidden(true)
-                    Text(note)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(palette.secondaryForeground)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    Button("Stop") {
-                        dictation.stop()
+                VelaGlassBar(horizontalPadding: 12, verticalPadding: 6) {
+                    HStack(spacing: 8) {
+                        Image(systemName: dictation.isOnDeviceActive ? "waveform.circle.fill" : "waveform")
+                            .font(.caption)
+                            .foregroundStyle(palette.criticalForeground)
+                            .accessibilityHidden(true)
+                        Text(note)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(palette.secondaryForeground)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 4)
+                        Button("Stop") {
+                            dictation.stop()
+                        }
+                        .font(.caption.weight(.semibold))
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
                     }
-                    .font(.caption.weight(.semibold))
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
                 }
-                .padding(.horizontal, 6)
             }
 
             VelaGlassBar(
-                shape: RoundedRectangle(cornerRadius: 22, style: .continuous),
+                shape: RoundedRectangle(cornerRadius: 26, style: .continuous),
                 interactive: true,
-                horizontalPadding: 10,
-                verticalPadding: 8
+                horizontalPadding: 8,
+                verticalPadding: 6
             ) {
-                HStack(alignment: .bottom, spacing: 8) {
+                HStack(alignment: .bottom, spacing: 6) {
                     Button(action: onToggleDictation) {
                         Image(systemName: dictation.isListening ? "mic.fill" : "mic")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(dictation.isListening ? palette.criticalForeground : palette.primaryForeground)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(dictation.isListening ? Color.white : palette.primaryForeground)
                             .symbolEffect(.pulse, isActive: dictation.isListening && !reduceMotion)
-                            .frame(minWidth: 44, minHeight: 44)
+                            .frame(width: 36, height: 36)
                             .background(
-                                dictation.isListening ? palette.criticalSurfaceTint : Color.clear,
+                                dictation.isListening ? palette.criticalForeground : palette.subtleFill,
                                 in: Circle()
                             )
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(isStreaming || dictation.isRequestingPermissions)
@@ -308,27 +277,40 @@ struct HelpComposerBarView: View {
                         axis: .vertical
                     )
                     .lineLimit(1...5)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 6)
                     .padding(.vertical, 10)
 
                     if isStreaming {
                         Button(role: .destructive, action: onStop) {
-                            Image(systemName: "stop.circle.fill")
-                                .font(.title2)
+                            Image(systemName: "stop.fill")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(Color.white)
+                                .frame(width: 36, height: 36)
+                                .background(palette.criticalForeground, in: Circle())
                                 .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                         .accessibilityLabel(Text("Stop", comment: "Stop generating reply in Help composer."))
                     } else {
                         Button {
                             if dictation.isListening { dictation.stop() }
                             onSend()
                         } label: {
-                            Image(systemName: "arrow.up.circle.fill")
-                                .font(.title2)
+                            Image(systemName: "arrow.up")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(canSend ? Color.white : palette.tertiaryForeground)
+                                .frame(width: 36, height: 36)
+                                .background(
+                                    canSend ? palette.brandAccent : palette.controlFill,
+                                    in: Circle()
+                                )
                                 .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                         .accessibilityLabel(Text("Send", comment: "Send button for Help composer."))
-                        .disabled(draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(!canSend)
                     }
                 }
             }
@@ -336,6 +318,5 @@ struct HelpComposerBarView: View {
         .padding(.horizontal, 12)
         .padding(.top, 6)
         .padding(.bottom, 10)
-        .background(palette.groupedBackground)
     }
 }

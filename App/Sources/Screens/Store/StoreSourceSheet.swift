@@ -69,6 +69,9 @@ public struct StoreSourceSheet: View {
                 registeredSourcesSection(palette: palette)
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+            .background(palette.groupedBackground.ignoresSafeArea())
+            .velaScrollEdgeFade()
             .navigationTitle("Sources")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -135,6 +138,8 @@ public struct StoreSourceSheet: View {
                 Task { await addValidatedSource() }
             } label: {
                 Label("Add HTTPS Source", systemImage: "plus.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(palette.brandAccent)
             }
             .disabled(sourceURLInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         } header: {

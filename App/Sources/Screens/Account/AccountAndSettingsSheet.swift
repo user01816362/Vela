@@ -25,7 +25,6 @@ public struct AccountAndSettingsSheet: View {
     }
 
     public var body: some View {
-        @Bindable var coordinatorBindable = coordinator
         let palette = VelaPalette.resolved(
             for: colorScheme,
             mode: coordinator.appearanceMode,
@@ -42,7 +41,8 @@ public struct AccountAndSettingsSheet: View {
                                 settingsRow(
                                     title: "Signing Identities",
                                     subtitle: identitiesSummary,
-                                    systemImage: "key.viewfinder",
+                                    systemImage: "key.fill",
+                                    badgeColor: .blue,
                                     palette: palette
                                 )
                             }
@@ -53,7 +53,8 @@ public struct AccountAndSettingsSheet: View {
                                 settingsRow(
                                     title: "Store Accounts",
                                     subtitle: storeAccountSummary,
-                                    systemImage: "person.2.badge.key",
+                                    systemImage: "person.crop.circle.fill",
+                                    badgeColor: .indigo,
                                     palette: palette
                                 )
                             }
@@ -70,7 +71,8 @@ public struct AccountAndSettingsSheet: View {
                                 settingsRow(
                                     title: "Refresh Schedule",
                                     subtitle: refreshSummary,
-                                    systemImage: "arrow.clockwise.circle",
+                                    systemImage: "arrow.clockwise",
+                                    badgeColor: .orange,
                                     palette: palette
                                 )
                             }
@@ -81,7 +83,8 @@ public struct AccountAndSettingsSheet: View {
                                 settingsRow(
                                     title: "Backups & Restore",
                                     subtitle: backupSummary,
-                                    systemImage: "lock.doc",
+                                    systemImage: "lock.doc.fill",
+                                    badgeColor: .green,
                                     palette: palette
                                 )
                             }
@@ -92,7 +95,8 @@ public struct AccountAndSettingsSheet: View {
                                 settingsRow(
                                     title: "Storage Management",
                                     subtitle: storageSummary,
-                                    systemImage: "internaldrive",
+                                    systemImage: "internaldrive.fill",
+                                    badgeColor: .purple,
                                     palette: palette
                                 )
                             }
@@ -104,19 +108,19 @@ public struct AccountAndSettingsSheet: View {
 
                 if matches(.appearance) {
                     Section {
-                        Picker(selection: $coordinatorBindable.appearanceMode) {
-                            ForEach(VelaAppearanceMode.allCases) { mode in
-                                Label {
-                                    Text(mode.displayName)
-                                } icon: {
-                                    Image(systemName: mode.symbolName)
-                                }
-                                .tag(mode)
+                        NavigationLink(value: SettingsSectionKind.appearance) {
+                            HStack(spacing: 12) {
+                                VelaSettingsIconBadge(systemImage: "circle.lefthalf.filled", color: .cyan)
+                                Text("Appearance")
+                                    .font(.body)
+                                    .foregroundStyle(palette.primaryForeground)
+                                Spacer(minLength: 8)
+                                Text(coordinator.appearanceMode.displayName)
+                                    .font(.subheadline)
+                                    .foregroundStyle(palette.secondaryForeground)
                             }
-                        } label: {
-                            Label("Appearance", systemImage: "circle.lefthalf.filled")
+                            .frame(minHeight: 44)
                         }
-                        .pickerStyle(.inline)
                     } header: {
                         Text("Appearance", comment: "Settings section header for System/Light/Dark appearance.")
                     }
@@ -127,6 +131,9 @@ public struct AccountAndSettingsSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+            .background(palette.isOLEDBlack ? palette.groupedBackground : Color.clear)
+            .velaScrollEdgeFade()
             .navigationTitle("Account & Settings")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
@@ -176,14 +183,11 @@ public struct AccountAndSettingsSheet: View {
         title: LocalizedStringResource,
         subtitle: Text,
         systemImage: String,
+        badgeColor: Color,
         palette: VelaPalette
     ) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.body)
-                .foregroundStyle(palette.secondaryForeground)
-                .frame(width: 24)
-                .accessibilityHidden(true)
+            VelaSettingsIconBadge(systemImage: systemImage, color: badgeColor)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

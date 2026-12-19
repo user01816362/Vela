@@ -13,6 +13,7 @@ private struct CloudKeyNotice: Equatable, Sendable {
 public struct CloudProviderSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -41,6 +42,7 @@ public struct CloudProviderSettingsSheet: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -75,6 +77,9 @@ public struct CloudProviderSettingsSheet: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+            .background(palette.isOLEDBlack ? palette.groupedBackground : Color.clear)
+            .velaScrollEdgeFade()
             .navigationTitle("Cloud Providers")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -247,16 +252,18 @@ public struct CloudProviderSettingsSheet: View {
             Task { await saveKey(for: provider) }
         } label: {
             Text("Save to Keychain")
-                .frame(minHeight: 44)
+                .frame(minHeight: 36)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.capsule)
         .disabled(trimmed.isEmpty || isWorking)
 
         Button("Cancel") {
             apiKeyDraft = ""
             expandedProviderID = nil
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
         .frame(minHeight: 44)
         .disabled(isWorking)
 

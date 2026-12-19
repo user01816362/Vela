@@ -26,7 +26,7 @@ struct BackupFeedbackSection: View {
                 case .verbatim(let text): VelaStatusBanner(verbatim: text, tone: feedback.tone)
                 }
             }
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
         }
     }
@@ -43,10 +43,15 @@ struct BackupCreateSection: View {
             SecureField("Backup password (min 8 characters)", text: $exportPassword)
             SecureField("Confirm backup password", text: $confirmPassword)
             Button(action: onCreateBackup) {
-                Label("Create & Export Encrypted Backup", systemImage: "lock.doc")
+                Label("Create & Export Encrypted Backup", systemImage: "lock.doc.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 36)
             }
-            .frame(minHeight: 44)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
             .disabled(isWorking || exportPassword.count < 8 || exportPassword != confirmPassword)
+            .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
         } header: {
             Text("Create Encrypted Backup", comment: "Section header to create a password-protected local backup.")
         } footer: {
@@ -163,9 +168,11 @@ struct BackupStagedRestoreSection: View {
                 BackupRecoverabilityRow(item: item, palette: palette)
             }
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { actionButtons }
-                VStack(alignment: .leading, spacing: 8) { actionButtons }
+            GlassEffectContainer(spacing: 10) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { actionButtons }
+                    VStack(alignment: .leading, spacing: 8) { actionButtons }
+                }
             }
         } header: {
             Text("Staged Restore Preview", comment: "Section header showing decrypted backup contents before committing restore.")
@@ -175,14 +182,9 @@ struct BackupStagedRestoreSection: View {
     @ViewBuilder
     private var actionButtons: some View {
         Button("Discard Preview", action: onDiscard)
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
-            .disabled(isWorking)
-
+            .buttonStyle(.glass).buttonBorderShape(.capsule).frame(minHeight: 44).disabled(isWorking)
         Button("Restore Backup", action: onCommitRestore)
-            .buttonStyle(.borderedProminent)
-            .frame(minHeight: 44)
-            .disabled(isWorking)
+            .buttonStyle(.glassProminent).buttonBorderShape(.capsule).frame(minHeight: 44).disabled(isWorking)
     }
 }
 
@@ -205,8 +207,9 @@ struct BackupIncompleteRestoreSection: View {
                 systemImage: "exclamationmark.triangle",
                 tone: .attention
             )
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
 
             ForEach(failedApps) { app in
                 ViewThatFits(in: .horizontal) {
@@ -223,9 +226,11 @@ struct BackupIncompleteRestoreSection: View {
                 .padding(.vertical, 2)
             }
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { recoveryActions }
-                VStack(alignment: .leading, spacing: 8) { recoveryActions }
+            GlassEffectContainer(spacing: 10) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { recoveryActions }
+                    VStack(alignment: .leading, spacing: 8) { recoveryActions }
+                }
             }
         } header: {
             Text("Restore Incomplete", comment: "Section header when backup restore finished partially and needs retry.")
@@ -248,22 +253,15 @@ struct BackupIncompleteRestoreSection: View {
 
     private func retryAppButton(for app: BackupAppEntry) -> some View {
         Button("Retry Restore") { onRetryApp(app.appID) }
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
-            .disabled(isWorking)
+            .buttonStyle(.glass).buttonBorderShape(.capsule).frame(minHeight: 44).disabled(isWorking)
     }
 
     @ViewBuilder
     private var recoveryActions: some View {
         Button("Retry Restore", action: onRetryAll)
-            .buttonStyle(.borderedProminent)
-            .frame(minHeight: 44)
-            .disabled(isWorking)
-
+            .buttonStyle(.glassProminent).buttonBorderShape(.capsule).frame(minHeight: 44).disabled(isWorking)
         Button("Dismiss", action: onDismiss)
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
-            .disabled(isWorking)
+            .buttonStyle(.glass).buttonBorderShape(.capsule).frame(minHeight: 44).disabled(isWorking)
     }
 }
 
@@ -276,23 +274,27 @@ struct BackupSavedSnapshotsSection: View {
         Section {
             if snapshots.isEmpty {
                 Text("No local snapshots saved yet.", comment: "Empty state when no local snapshots exist.")
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryForeground)
+                    .font(.footnote).foregroundStyle(palette.secondaryForeground)
             } else {
                 ForEach(snapshots) { snapshot in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(snapshot.createdAt, format: .dateTime.year().month().day().hour().minute())
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(palette.primaryForeground)
+                                .font(.subheadline.weight(.medium)).foregroundStyle(palette.primaryForeground)
                             Text("\(snapshot.apps.count) apps", comment: "App count inside a saved backup snapshot.")
-                                .font(.caption)
-                                .foregroundStyle(palette.secondaryForeground)
+                                .font(.caption).foregroundStyle(palette.secondaryForeground)
                         }
                         Spacer()
-                        Button("Delete", role: .destructive) { onDeleteSnapshot(snapshot.snapshotID) }
-                            .buttonStyle(.bordered)
-                            .frame(minHeight: 44)
+                        Menu {
+                            Button("Delete", systemImage: "trash", role: .destructive) { onDeleteSnapshot(snapshot.snapshotID) }
+                        } label: {
+                            Image(systemName: "ellipsis.circle").font(.body).foregroundStyle(palette.secondaryForeground)
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel(Text("Snapshot Actions", comment: "VoiceOver label for the trailing actions menu on a saved local backup snapshot."))
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Delete", systemImage: "trash", role: .destructive) { onDeleteSnapshot(snapshot.snapshotID) }
                     }
                 }
             }

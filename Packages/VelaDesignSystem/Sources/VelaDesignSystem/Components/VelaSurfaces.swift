@@ -3,10 +3,6 @@ import SwiftUI
 
 /// Floating Apple Liquid Glass surface reserved for navigation chrome,
 /// contextual toolbars, and composer bars.
-///
-/// Never wrap individual scrolling list rows in `VelaGlassBar`. When the user
-/// enables Reduce Transparency, this view renders a stable opaque system surface
-/// with a crisp separator border while keeping structural view identity intact.
 public struct VelaGlassBar<BarShape: InsettableShape, Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.velaAppearanceMode) private var appearanceMode
@@ -46,8 +42,7 @@ public struct VelaGlassBar<BarShape: InsettableShape, Content: View>: View {
             .padding(.vertical, verticalPadding)
             .background {
                 if reduceTransparency {
-                    shape
-                        .fill(palette.opaqueChromeSurface)
+                    shape.fill(palette.opaqueChromeSurface)
                         .overlay {
                             shape.strokeBorder(
                                 palette.borderColor(for: colorSchemeContrast),
@@ -61,12 +56,8 @@ public struct VelaGlassBar<BarShape: InsettableShape, Content: View>: View {
 
     private func resolvedGlass() -> Glass {
         var glass = Glass.regular
-        if let tint {
-            glass = glass.tint(tint)
-        }
-        if interactive {
-            glass = glass.interactive()
-        }
+        if let tint { glass = glass.tint(tint) }
+        if interactive { glass = glass.interactive() }
         return glass
     }
 }
@@ -80,40 +71,29 @@ public extension VelaGlassBar where BarShape == Capsule {
         @ViewBuilder content: () -> Content
     ) {
         self.init(
-            shape: Capsule(style: .continuous),
-            tint: tint,
-            interactive: interactive,
-            horizontalPadding: horizontalPadding,
-            verticalPadding: verticalPadding,
-            content: content
+            shape: Capsule(style: .continuous), tint: tint, interactive: interactive,
+            horizontalPadding: horizontalPadding, verticalPadding: verticalPadding, content: content
         )
     }
 }
 
-/// Groups multiple Liquid Glass controls inside a native iOS 27 `GlassEffectContainer`
-/// so sibling chrome controls coordinate cleanly while respecting Reduce Transparency.
+/// Groups multiple Liquid Glass controls inside a native iOS 27 `GlassEffectContainer`.
 public struct VelaGlassControlGroup<Content: View>: View {
     @ScaledMetric private var spacing: CGFloat
-
     private let content: Content
 
-    public init(
-        spacing: CGFloat = 10,
-        @ViewBuilder content: () -> Content
-    ) {
+    public init(spacing: CGFloat = 10, @ViewBuilder content: () -> Content) {
         self._spacing = ScaledMetric(wrappedValue: spacing, relativeTo: .body)
         self.content = content()
     }
 
     public var body: some View {
-        GlassEffectContainer(spacing: spacing) {
-            content
-        }
+        GlassEffectContainer(spacing: spacing) { content }
     }
 }
 
-/// Calm neutral grouped card backed by system grouped surface colors and an
-/// explicit separator border (never shadow-only boundaries).
+/// Elevated iOS 27 grouped card with continuous squircle corners, soft Light Mode
+/// elevation, subtle Dark/OLED specular hairline, and explicit Increased Contrast borders.
 public struct VelaGroupedCard<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.velaAppearanceMode) private var appearanceMode
@@ -127,7 +107,7 @@ public struct VelaGroupedCard<Content: View>: View {
     private let content: Content
 
     public init(
-        cornerRadius: CGFloat = 16,
+        cornerRadius: CGFloat = 20,
         borderTint: Color? = nil,
         padding: CGFloat = 16,
         @ViewBuilder content: () -> Content
@@ -141,27 +121,24 @@ public struct VelaGroupedCard<Content: View>: View {
     public var body: some View {
         let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
         let cardShape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        let strokeColor = borderTint ?? palette.borderColor(for: colorSchemeContrast)
+        let strokeColor = borderTint ?? palette.cardBorderColor(for: colorSchemeContrast)
+        let strokeWidth: CGFloat = (borderTint != nil || colorSchemeContrast == .increased)
+            ? palette.borderLineWidth(for: colorSchemeContrast)
+            : (palette.isDark ? 0.5 : 0.0)
+        let showsLightElevation = !palette.isDark && !reduceTransparency && colorSchemeContrast != .increased
 
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(contentPadding)
             .background(palette.groupedSurface, in: cardShape)
-            .overlay {
-                cardShape.strokeBorder(
-                    strokeColor,
-                    lineWidth: palette.borderLineWidth(for: colorSchemeContrast)
-                )
-            }
+            .overlay { cardShape.strokeBorder(strokeColor, lineWidth: strokeWidth) }
+            .shadow(color: showsLightElevation ? Color(.sRGB, white: 0.0, opacity: 0.04) : .clear, radius: 10, x: 0, y: 3)
     }
 }
 
-/// Single consequential issue banner pairing an SF Symbol, concise text, and an
-/// optional single action button.
-///
-/// Adapts automatically from a horizontal layout at standard text sizes to a
-/// stacked layout at narrow widths or Accessibility Dynamic Type sizes so copy
-/// is never truncated.
+/// Soft-tinted status callout pairing an SF Symbol, concise text, and an optional
+/// pill action button. Adapts automatically to stacked layout at narrow widths or
+/// Accessibility Dynamic Type sizes so copy is never truncated.
 public struct VelaStatusBanner: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.velaAppearanceMode) private var appearanceMode
@@ -171,7 +148,7 @@ public struct VelaStatusBanner: View {
 
     @ScaledMetric(relativeTo: .body) private var contentSpacing: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var cardPadding: CGFloat = 14
-    @ScaledMetric(relativeTo: .footnote) private var buttonHorizontalPadding: CGFloat = 12
+    @ScaledMetric(relativeTo: .footnote) private var buttonHorizontalPadding: CGFloat = 14
 
     private let title: Text
     private let message: Text?
@@ -238,7 +215,7 @@ public struct VelaStatusBanner: View {
     public var body: some View {
         let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
         let toneColor = palette.foregroundColor(for: tone)
-        let cardShape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let cardShape = RoundedRectangle(cornerRadius: 18, style: .continuous)
 
         Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -252,13 +229,16 @@ public struct VelaStatusBanner: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(cardPadding)
-        .background(palette.groupedSurface, in: cardShape)
+        .background {
+            ZStack {
+                cardShape.fill(palette.groupedSurface)
+                cardShape.fill(palette.surfaceTint(for: tone).opacity(palette.isDark ? 0.55 : 0.45))
+            }
+        }
         .overlay {
             cardShape.strokeBorder(
-                colorSchemeContrast == .increased
-                    ? toneColor
-                    : palette.borderColor(for: colorSchemeContrast),
-                lineWidth: colorSchemeContrast == .increased ? 1.25 : 0.75
+                colorSchemeContrast == .increased ? toneColor : .clear,
+                lineWidth: colorSchemeContrast == .increased ? 0.5 : 0.0
             )
         }
     }
@@ -299,7 +279,6 @@ public struct VelaStatusBanner: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(palette.primaryForeground)
                 .fixedSize(horizontal: false, vertical: true)
-
             if let message {
                 message
                     .font(.footnote)
@@ -313,27 +292,28 @@ public struct VelaStatusBanner: View {
     @ViewBuilder
     private func actionButton(palette: VelaPalette, toneColor: Color) -> some View {
         if let actionTitle, let action {
+            let buttonTint = actionRole == .destructive ? palette.criticalForeground : toneColor
+            let pillShape = Capsule(style: .continuous)
+
             Button(role: actionRole, action: action) {
                 actionTitle
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(actionRole == .destructive ? palette.criticalForeground : palette.primaryForeground)
+                    .foregroundStyle(buttonTint)
                     .padding(.horizontal, buttonHorizontalPadding)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .background(palette.controlFill, in: Capsule(style: .continuous))
+                    .frame(minWidth: 64, minHeight: 34)
+                    .background(buttonTint.opacity(palette.isDark ? 0.22 : 0.14), in: pillShape)
                     .overlay {
-                        Capsule(style: .continuous).strokeBorder(
-                            colorSchemeContrast == .increased ? toneColor : palette.hairlineSeparator,
-                            lineWidth: palette.borderLineWidth(for: colorSchemeContrast)
+                        pillShape.strokeBorder(
+                            colorSchemeContrast == .increased ? buttonTint : .clear,
+                            lineWidth: colorSchemeContrast == .increased ? 1.0 : 0.0
                         )
                     }
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityShowsLargeContentViewer {
-                Label {
-                    actionTitle
-                } icon: {
-                    Image(systemName: systemImage)
-                }
+                Label { actionTitle } icon: { Image(systemName: systemImage) }
             }
         }
     }

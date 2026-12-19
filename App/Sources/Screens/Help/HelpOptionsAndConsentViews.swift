@@ -117,6 +117,7 @@ struct HelpProviderPrivacyMenu: View {
 /// destination host, and retention summary before any cloud request leaves the device.
 struct HelpCloudConsentCard: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -127,6 +128,7 @@ struct HelpCloudConsentCard: View {
     var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -161,12 +163,14 @@ struct HelpCloudConsentCard: View {
                 }
                 .background(palette.codeSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        consentButtons
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        consentButtons
+                GlassEffectContainer(spacing: 10) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) {
+                            consentButtons
+                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            consentButtons
+                        }
                     }
                 }
             }
@@ -178,7 +182,8 @@ struct HelpCloudConsentCard: View {
         Button("Stay Offline") {
             onDecline()
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
         .frame(minHeight: 44)
 
         Button("Approve & Send") {
@@ -191,7 +196,8 @@ struct HelpCloudConsentCard: View {
             )
             onApprove(consent)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.capsule)
         .frame(minHeight: 44)
     }
 }
@@ -200,6 +206,7 @@ struct HelpCloudConsentCard: View {
 /// in the outgoing model context ("View retained context").
 struct RetainedContextDisclosureView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -210,6 +217,7 @@ struct RetainedContextDisclosureView: View {
     var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )

@@ -8,6 +8,7 @@ import VelaSigning
 /// OCSP/offline trust checks, team-change impact review, and 4-layer Host vs `VelaLiveProcess` diagnostics.
 public struct SigningIdentitiesView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -54,22 +55,12 @@ public struct SigningIdentitiesView: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
 
         List {
-            Section {
-                VelaStatusBanner(
-                    "Installed Entitlements Are Separate",
-                    message: "Importing a .p12 signing key enables signing new packages, but never changes entitlements on the already-installed Vela host or VelaLiveProcess extension.",
-                    systemImage: "info.circle",
-                    tone: .neutral
-                )
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                .listRowBackground(Color.clear)
-            }
-
             if let pendingReplacement {
                 CredentialReplacementWarningCard(
                     pending: pendingReplacement,
@@ -91,7 +82,7 @@ public struct SigningIdentitiesView: View {
                             VelaStatusBanner(verbatim: text, tone: statusBannerTone)
                         }
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
             }
@@ -124,6 +115,9 @@ public struct SigningIdentitiesView: View {
             )
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+        .background(palette.isOLEDBlack ? palette.groupedBackground : Color.clear)
+        .velaScrollEdgeFade()
         .navigationTitle("Signing Identities")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: isFileImporterPresented, allowedContentTypes: activeContentTypes) { result in
@@ -203,6 +197,11 @@ public struct SigningIdentitiesView: View {
             }
         } header: {
             Text("Saved Identities", comment: "Section header listing imported PKCS#12 signing identities.")
+        } footer: {
+            Text(
+                "Importing a .p12 signing key enables signing new packages, but never changes entitlements on the already-installed Vela host or VelaLiveProcess extension.",
+                comment: "Architecture note explaining that imported signing keys do not alter installed Vela entitlements."
+            )
         }
     }
 

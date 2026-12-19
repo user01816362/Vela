@@ -3,17 +3,13 @@ import VelaAssistant
 import VelaCore
 import VelaDesignSystem
 
-private struct CloudSettingsSheetTarget: Identifiable, Equatable {
-    let id = UUID()
-    let providerID: String?
-}
-
 /// Offline-first contextual Help surface working identically as an iPhone resizable sheet
 /// or iPad trailing inspector. Leads with live deterministic guidance + real UI actions and
 /// expands optionally into a streaming conversation with voice dictation and opt-in cloud SSE.
 public struct ContextualHelpView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.locale) private var locale
@@ -24,7 +20,6 @@ public struct ContextualHelpView: View {
     @State private var providerNotice: HelpBannerNotice? = nil
     @State private var highlighter = SyntaxTokenHighlighter()
     @State private var isFollowingBottom: Bool = true
-    @State private var cloudSettingsTarget: CloudSettingsSheetTarget? = nil
 
     public let coordinator: VelaAppCoordinator
     public let isInspectorMode: Bool
@@ -37,106 +32,106 @@ public struct ContextualHelpView: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
 
         NavigationStack {
-            VStack(spacing: 0) {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 14) {
-                            HelpContextChipHeader(coordinator: coordinator, palette: palette) {
-                                coordinator.help.isContextChipAttached = false
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 14) {
+                        HelpContextChipHeader(coordinator: coordinator, palette: palette) {
+                            coordinator.help.isContextChipAttached = false
+                            Task { await driver.refreshDeterministicGuidance(coordinator: coordinator) }
+                        }
+
+                        if coordinator.help.isAnswerOutdated,
+                           let answer = coordinator.help.deterministicAnswer,
+                           let notice = answer.stalenessNotice(comparedTo: coordinator.help.currentContextFingerprint) {
+                            VelaStatusBanner(
+                                "Guidance may be outdated",
+                                message: "\(notice)",
+                                systemImage: "arrow.triangle.2.circlepath",
+                                tone: .attention,
+                                actionTitle: "Refresh Guidance"
+                            ) {
                                 Task { await driver.refreshDeterministicGuidance(coordinator: coordinator) }
                             }
+                        }
 
-                            if coordinator.help.isAnswerOutdated,
-                               let answer = coordinator.help.deterministicAnswer,
-                               let notice = answer.stalenessNotice(comparedTo: coordinator.help.currentContextFingerprint) {
-                                VelaStatusBanner(
-                                    "Guidance may be outdated",
-                                    message: "\(notice)",
-                                    systemImage: "arrow.triangle.2.circlepath",
-                                    tone: .attention,
-                                    actionTitle: "Refresh Guidance"
-                                ) {
+                        if let answer = coordinator.help.deterministicAnswer {
+                            DeterministicGuidanceCardView(answer: answer, palette: palette) { target in
+                                coordinator.router.open(target)
+                            }
+                        } else {
+                            VelaEmptyStateView(
+                                "Offline Diagnostics Ready",
+                                systemImage: "questionmark.circle",
+                                description: "Open Explain beside any blocker or inspect current signing, slot, and queue evidence offline."
+                            ) {
+                                Button("Inspect Current State") {
                                     Task { await driver.refreshDeterministicGuidance(coordinator: coordinator) }
                                 }
+                                .buttonStyle(.glassProminent)
+                                .buttonBorderShape(.capsule)
                             }
+                        }
 
-                            if let answer = coordinator.help.deterministicAnswer {
-                                DeterministicGuidanceCardView(answer: answer, palette: palette) { target in
-                                    coordinator.router.open(target)
-                                }
-                            } else {
-                                VelaEmptyStateView(
-                                    "Offline Diagnostics Ready",
-                                    systemImage: "questionmark.circle",
-                                    description: "Open Explain beside any blocker or inspect current signing, slot, and queue evidence offline."
-                                ) {
-                                    Button("Inspect Current State") {
-                                        Task { await driver.refreshDeterministicGuidance(coordinator: coordinator) }
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                }
-                            }
+                        if let providerNotice {
+                            providerNoticeBanner(providerNotice)
+                        }
 
-                            if let providerNotice {
-                                providerNoticeBanner(providerNotice)
-                            }
-
-                            HelpConversationSectionView(
-                                coordinator: coordinator,
-                                driver: driver,
-                                isStreaming: isStreamingActive,
-                                isFollowingBottom: isFollowingBottom,
-                                palette: palette,
-                                highlighter: highlighter,
-                                proxy: proxy,
-                                onSelectStarterPrompt: { prompt in
-                                    coordinator.help.isConversationExpanded = true
-                                    triggerSend(questionOverride: prompt, approvedConsent: approvedCloudConsent)
-                                },
-                                onApproveCloudConsent: approveCloudConsent,
-                                onDeclineCloudConsent: declineCloudConsent,
-                                onRetryInterrupted: {
-                                    triggerSend(
-                                        questionOverride: driver.lastSubmittedQuestion,
-                                        appendUserMessage: false,
-                                        approvedConsent: approvedCloudConsent
+                        HelpConversationSectionView(
+                            coordinator: coordinator,
+                            driver: driver,
+                            isStreaming: isStreamingActive,
+                            isFollowingBottom: isFollowingBottom,
+                            palette: palette,
+                            highlighter: highlighter,
+                            proxy: proxy,
+                            onSelectStarterPrompt: { prompt in
+                                coordinator.help.isConversationExpanded = true
+                                triggerSend(questionOverride: prompt, approvedConsent: approvedCloudConsent)
+                            },
+                            onApproveCloudConsent: approveCloudConsent,
+                            onDeclineCloudConsent: declineCloudConsent,
+                            onRetryInterrupted: {
+                                triggerSend(
+                                    questionOverride: driver.lastSubmittedQuestion,
+                                    appendUserMessage: false,
+                                    approvedConsent: approvedCloudConsent
+                                )
+                            },
+                            onUseOfflineAfterInterrupt: {
+                                approvedCloudConsent = nil
+                                Task {
+                                    await driver.emitOfflineFallbackReply(
+                                        coordinator: coordinator,
+                                        question: driver.lastSubmittedQuestion
                                     )
-                                },
-                                onUseOfflineAfterInterrupt: {
-                                    approvedCloudConsent = nil
-                                    Task {
-                                        await driver.emitOfflineFallbackReply(
-                                            coordinator: coordinator,
-                                            question: driver.lastSubmittedQuestion
-                                        )
-                                    }
-                                },
-                                onJumpToLatest: { isFollowingBottom = true }
-                            )
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
+                                }
+                            },
+                            onJumpToLatest: { isFollowingBottom = true }
+                        )
                     }
-                    .background(palette.groupedBackground)
-                    .onScrollGeometryChange(for: Bool.self) { geometry in
-                        let distanceFromBottom = geometry.contentSize.height
-                            - (geometry.contentOffset.y + geometry.containerSize.height)
-                        return distanceFromBottom <= 48
-                    } action: { _, isNearBottom in
-                        isFollowingBottom = isNearBottom
-                    }
-                    .onChange(of: coordinator.help.messages.count) { _, _ in
-                        if isFollowingBottom, let lastID = coordinator.help.messages.last?.id {
-                            proxy.scrollTo(lastID, anchor: .bottom)
-                        }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+                .background(palette.groupedBackground)
+                .velaScrollEdgeFade()
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    (geometry.contentSize.height - geometry.visibleRect.maxY) <= 48
+                } action: { _, isNearBottom in
+                    isFollowingBottom = isNearBottom
+                }
+                .onChange(of: coordinator.help.messages.count) { _, _ in
+                    if isFollowingBottom, let lastID = coordinator.help.messages.last?.id {
+                        proxy.scrollTo(lastID, anchor: .bottom)
                     }
                 }
-
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if coordinator.help.isConversationExpanded {
                     @Bindable var help = coordinator.help
                     HelpComposerBarView(
@@ -157,23 +152,19 @@ public struct ContextualHelpView: View {
             .navigationTitle(navigationHeaderTitle)
             .navigationBarTitleDisplayMode(.inline)
             .task(id: helpAnchorTaskKey) {
-                await driver.syncProviders(coordinator: coordinator)
                 await syncAnchorAndRefreshGuidance()
+                await handleCloudSettingsUpdated()
             }
             .onChange(of: coordinator.help.draftText) { _, newValue in
                 driver.persistDraft(newValue, coordinator: coordinator)
             }
+            .onChange(of: coordinator.router.activeSheet) { oldSheet, newSheet in
+                if oldSheet == .cloudProviders && newSheet == nil {
+                    Task { await handleCloudSettingsUpdated() }
+                }
+            }
             .onDisappear {
                 dictation.cancel()
-            }
-            .sheet(item: $cloudSettingsTarget) { target in
-                CloudProviderSettingsSheet(
-                    keyStore: driver.cloudAPIKeyStore,
-                    initialProviderID: target.providerID
-                ) {
-                    await handleCloudSettingsUpdated()
-                }
-                .velaAppearance(coordinator.appearanceMode)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -192,7 +183,7 @@ public struct ContextualHelpView: View {
                             Task { await coordinator.providerRouter.setReasoningEffort(level) }
                         },
                         onOpenCloudSettings: {
-                            cloudSettingsTarget = CloudSettingsSheetTarget(providerID: nil)
+                            coordinator.router.presentSheet(.cloudProviders, preservingCurrent: true)
                         },
                         onStartFresh: {
                             dictation.cancel()
@@ -326,7 +317,7 @@ public struct ContextualHelpView: View {
                 comment: "Notice shown when selecting a cloud AI provider that does not yet have a saved API key."
             )
         )
-        cloudSettingsTarget = CloudSettingsSheetTarget(providerID: provider.id)
+        coordinator.router.presentSheet(.cloudProviders, preservingCurrent: true)
     }
 
     private func triggerSend(

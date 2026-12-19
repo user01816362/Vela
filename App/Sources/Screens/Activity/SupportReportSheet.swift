@@ -10,6 +10,7 @@ import UIKit
 public struct SupportReportSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -43,6 +44,7 @@ public struct SupportReportSheet: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -52,13 +54,6 @@ public struct SupportReportSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VelaStatusBanner(
-                        "Redacted Before Sharing",
-                        message: "Emails, tokens, private keys, pairing records, team IDs, device UDIDs, query strings, and local paths are scrubbed automatically.",
-                        systemImage: "checkmark.shield",
-                        tone: .positive
-                    )
-
                     metadataSummaryCard(report: report, palette: palette)
 
                     if let guidance = report.developerModeGuidance {
@@ -75,12 +70,29 @@ public struct SupportReportSheet: View {
                     }
 
                     previewTextCard(previewText: previewText, palette: palette)
+
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "checkmark.shield")
+                            .font(.footnote)
+                            .foregroundStyle(palette.positiveForeground)
+                            .accessibilityHidden(true)
+                        Text(
+                            "Emails, tokens, private keys, pairing records, team IDs, device UDIDs, query strings, and local paths are scrubbed automatically.",
+                            comment: "Privacy footer note beneath the outgoing support report preview."
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(palette.secondaryForeground)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, 4)
+
                     exportActionsBar(previewText: previewText)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }
             .background(palette.groupedBackground)
+            .velaScrollEdgeFade()
             .navigationTitle("Support Report")
             .navigationBarTitleDisplayMode(.inline)
             .velaSuccessFeedback(trigger: copyTriggerCount)
@@ -143,14 +155,16 @@ public struct SupportReportSheet: View {
     }
 
     private func exportActionsBar(previewText: String) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                copyButton(previewText: previewText)
-                shareButton(previewText: previewText)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                copyButton(previewText: previewText)
-                shareButton(previewText: previewText)
+        GlassEffectContainer(spacing: 12) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    copyButton(previewText: previewText)
+                    shareButton(previewText: previewText)
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    copyButton(previewText: previewText)
+                    shareButton(previewText: previewText)
+                }
             }
         }
     }
@@ -164,9 +178,12 @@ public struct SupportReportSheet: View {
             copyTriggerCount += 1
         } label: {
             Label("Copy Report", systemImage: "doc.on.doc")
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 36)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 
     private func shareButton(previewText: String) -> some View {
@@ -175,9 +192,12 @@ public struct SupportReportSheet: View {
             subject: Text("Vela Support Report", comment: "Share sheet subject for a redacted Vela support report.")
         ) {
             Label("Share Report", systemImage: "square.and.arrow.up")
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 36)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 
     private func developerModeLabel(_ status: DeveloperModeStatus) -> LocalizedStringResource {

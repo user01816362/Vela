@@ -76,12 +76,14 @@ public struct HTTPSImportSheet: View {
         )
 
         NavigationStack {
-            List {
+            Form {
                 urlSection(palette: palette)
                 digestSection(palette: palette)
-                actionSection
             }
-            .listStyle(.insetGrouped)
+            .velaScrollEdgeFade()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                bottomDownloadDock
+            }
             .navigationTitle("Download from HTTPS URL")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -100,13 +102,13 @@ public struct HTTPSImportSheet: View {
             ) {
                 Text("Package URL", comment: "Accessible label for the direct HTTPS IPA download URL text field.")
             }
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .environment(\.layoutDirection, .leftToRight)
-                .onChange(of: urlInput) { _, _ in
-                    submissionError = nil
-                }
+            .keyboardType(.URL)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .environment(\.layoutDirection, .leftToRight)
+            .onChange(of: urlInput) { _, _ in
+                submissionError = nil
+            }
 
             switch urlValidation {
             case .empty:
@@ -153,6 +155,7 @@ public struct HTTPSImportSheet: View {
             TextField("Optional 64-character SHA-256 hex digest", text: $sha256Input)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .font(.body.monospaced())
                 .environment(\.layoutDirection, .leftToRight)
 
             switch digestValidation {
@@ -179,12 +182,10 @@ public struct HTTPSImportSheet: View {
         }
     }
 
-    private var actionSection: some View {
-        Section {
+    private var bottomDownloadDock: some View {
+        VStack(spacing: 10) {
             if let submissionError {
                 VelaStatusBanner(verbatim: submissionError, tone: .critical)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowBackground(Color.clear)
             }
 
             Button {
@@ -198,13 +199,18 @@ public struct HTTPSImportSheet: View {
                     Text("Download & Review", comment: "Primary button starting a live HTTPS IPA download for review.")
                         .font(.headline)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
             .disabled(!canStartDownload)
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-            .listRowBackground(Color.clear)
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 14)
+        .frame(maxWidth: .infinity)
     }
 
     private func startDownload() async {

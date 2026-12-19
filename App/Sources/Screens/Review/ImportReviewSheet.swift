@@ -9,10 +9,13 @@ struct ImportReviewSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.locale) private var locale
 
     @State private var isAdvancedExpanded = false
+    @State private var isReviewOptionsPresented = false
     @State private var activeJobID: UUID?
     @State private var isCommitting = false
     @State private var verificationResultNote: LocalizedStringResource?
@@ -29,39 +32,45 @@ struct ImportReviewSheet: View {
     let stagingID: UUID
 
     var body: some View {
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
+
         NavigationStack {
             Group {
                 if let staged = coordinator.activity.stagedImports[stagingID] {
-                    reviewContent(for: staged)
+                    reviewContent(for: staged, palette: palette)
                 } else {
                     VelaEmptyStateView(
                         "Package no longer staged", systemImage: "doc.zipper",
                         description: "Import the IPA again from Library or Store to review signing options."
                     )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background { palette.groupedBackground.ignoresSafeArea() }
                 }
             }
             .navigationTitle("Review App")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .navigationDestination(isPresented: $isReviewOptionsPresented) {
+                ReviewOptionsSheet(
+                    coordinator: coordinator, appID: stagingID, isEmbeddedInNavigationStack: true,
+                    customIconPNGData: $customIconPNGData, originalIconPNGData: extractedIconPNGData
+                )
             }
         }
         .fileExporter(
-            isPresented: $isFileExporterPresented,
-            document: exportDocument,
+            isPresented: $isFileExporterPresented, document: exportDocument,
             contentType: VelaSignedIPADocument.ipaContentType,
             defaultFilename: signedExportOutcome?.suggestedFilename ?? "SignedApp.ipa"
         ) { result in
-            switch result {
-            case .success:
+            if case .success = result {
                 verificationResultNote = "Signed IPA exported successfully. Your original IPA remains untouched."
-            case .failure:
+            } else {
                 verificationResultNote = "Export did not complete. You can save or share the signed IPA again below."
             }
         }
     }
 
-    private func reviewContent(for staged: StagedImportContext) -> some View {
+    private func reviewContent(for staged: StagedImportContext, palette: VelaPalette) -> some View {
         let report = staged.packageReport
         let displayName = staged.customization.customDisplayName ?? report.displayName
         let effectiveBundleID = staged.customization.customBundleIdentifier ?? report.bundleIdentifier
@@ -70,11 +79,14 @@ struct ImportReviewSheet: View {
         let activeJob = activeJobID.flatMap { coordinator.activity.job(id: $0) }
         let summary = coordinator.activity.capacitySummary
         let extensionDescriptors = makeExtensionDescriptors(for: staged)
+        let selectedExtensionCount = extensionDescriptors.filter(\.isSelected).count
         let appIDCost = coordinator.capacityPlanner.recomputeAppIDCost(
             mainBundleID: effectiveBundleID, selectedExtensions: extensionDescriptors,
             existingAppIDs: coordinator.existingRegisteredAppIDs(), quota: summary.appIDQuota
         )
         let activeIdentity = coordinator.signingIdentities.first
+        let identityReady = activeIdentity.map { $0.hasPrivateKey && $0.trustStatus == .valid && !$0.isExpired() } ?? false
+        let profileReady = matchedProfile.map { !$0.info.isExpired() } ?? false
         let activeIconImage = AppIconCache.shared.image(fromPNGData: customIconPNGData ?? extractedIconPNGData)
         let activeAccentHex = customAccentHex ?? extractedAccentHex
         let resolvedTint = ArtworkTintResolver().resolveAdapted(
@@ -86,66 +98,95 @@ struct ImportReviewSheet: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 ImportIdentityHeader(
-                    displayName: displayName, bundleIdentifier: effectiveBundleID, versionText: versionDisplay(for: report),
-                    compressedBytes: report.compressedFileBytes, minimumOS: report.minimumOSVersion,
-                    architectures: report.machOInspection.architectures, isFairPlayEncrypted: report.isFairPlayEncrypted,
-                    iconImage: activeIconImage, iconAccentHex: activeAccentHex, locale: locale
+                    displayName: displayName, versionText: versionDisplay(for: report),
+                    compressedBytes: report.compressedFileBytes, extensionCount: selectedExtensionCount,
+                    hasCustomOptions: staged.customization.hasModifications || customIconPNGData != nil,
+                    iconImage: activeIconImage, iconAccentHex: activeAccentHex, locale: locale,
+                    onCustomize: { isReviewOptionsPresented = true }
                 )
-
-                ImportDecisionCard(
+                if report.isFairPlayEncrypted {
+                    VelaStatusBanner(
+                        LocalizedStringResource("FairPlay Encrypted", comment: "Banner title in Import Review when an IPA binary has FairPlay DRM encryption."),
+                        message: LocalizedStringResource("FairPlay-encrypted App Store binaries cannot be re-signed by Vela.", comment: "Banner message in Import Review explaining why FairPlay-encrypted binaries are blocked."),
+                        systemImage: "lock.slash.fill", tone: .critical
+                    )
+                }
+                if let blocker = readiness?.blockers.first {
+                    VelaStatusBanner(
+                        verbatim: blocker.plainLanguageReason, message: blocker.correctiveAction,
+                        tone: blocker.isHardBlocker ? .critical : .attention,
+                        actionTitle: blocker.routeTarget == nil ? "Explain" : "Review"
+                    ) {
+                        if let route = blocker.routeTarget { coordinator.router.open(route, preferInspector: horizontalSizeClass != .compact) }
+                        else { coordinator.openContextualHelp(appID: nil, jobID: activeJob?.id, preferInspector: horizontalSizeClass != .compact) }
+                    }
+                }
+                ImportModeSelectionSection(
                     appName: displayName, selectedOutcome: selectedOutcome, recommendedOutcome: staged.recommendedOutcome,
-                    readiness: readiness, summary: summary, appIDCost: appIDCost, matchedIdentity: activeIdentity,
-                    matchedProfile: matchedProfile, accentColor: accentColor, activeJob: activeJob, isCommitting: isCommitting,
+                    readinessByOutcome: staged.readinessByOutcome, summary: summary,
+                    identityReady: identityReady, profileReady: profileReady,
                     onSelectOutcome: { updateSelectedOutcome($0, for: staged) },
-                    onPrimaryCommit: { commitOutcome(for: staged, readiness: readiness) },
-                    onManageSlots: { coordinator.router.open(.fullCapacity(forJobID: activeJob?.id)) },
-                    onOpenRoute: { coordinator.router.open($0, preferInspector: horizontalSizeClass != .compact) },
-                    onExplain: { coordinator.openContextualHelp(appID: nil, jobID: activeJob?.id, preferInspector: horizontalSizeClass != .compact) }
+                    onManageSlots: { coordinator.router.open(.fullCapacity(forJobID: activeJob?.id)) }
                 )
-
+                if selectedOutcome == .installOnDevice {
+                    VelaStatusBanner(
+                        LocalizedStringResource("Home Screen Installation Route Required", comment: "Banner title in Import Review explaining that direct Home Screen installation requires a supported device-install route."),
+                        message: "Direct Home Screen installation requires a supported device-install route. Choose Sign & Export to produce a signed IPA now.",
+                        systemImage: "info.circle", tone: .neutral
+                    )
+                }
+                ImportSigningReadinessCard(
+                    summary: summary, appIDCost: appIDCost, matchedIdentity: activeIdentity, matchedProfile: matchedProfile,
+                    identityReady: identityReady, profileReady: profileReady,
+                    onOpenSigningIdentities: { coordinator.router.open(.signingIdentity(fingerprint: activeIdentity?.fingerprintSHA256), preferInspector: horizontalSizeClass != .compact) }
+                )
                 if let activeJob {
                     ImportLiveJobCard(
                         job: activeJob, verificationNote: verificationResultNote, signedOutcome: signedExportOutcome,
-                        onExportSignedIPA: { presentFileExporter() }, onCancel: { cancelJob(activeJob) },
-                        onRetryRecovery: { retryRecovery(for: activeJob) },
+                        onCancel: { cancelJob(activeJob) }, onRetryRecovery: { retryRecovery(for: activeJob) },
                         onOpenActivity: { coordinator.router.open(.job(jobID: activeJob.id, accountScope: activeJob.accountID)) },
                         onExplain: { coordinator.openContextualHelp(appID: activeJob.appID, jobID: activeJob.id, preferInspector: horizontalSizeClass != .compact) }
                     )
                 }
-
-                VelaGroupedCard {
-                    DisclosureGroup("Advanced", isExpanded: $isAdvancedExpanded) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            AdaptiveDetailRow("Bundle Identifier", technicalValue: effectiveBundleID)
-                            AdaptiveDetailRow("Extensions Included", verbatimValue: extensionDescriptors.filter(\.isSelected).count.formatted())
-                            AdaptiveDetailRow("SHA-256 Digest", technicalValue: String(report.sha256Digest.prefix(24)))
-                            if staged.customization.hasModifications || customIconPNGData != nil {
-                                VelaStatusTag("Custom signing options active", tone: .attention)
-                            }
-                            NavigationLink {
-                                ReviewOptionsSheet(
-                                    coordinator: coordinator, appID: stagingID, isEmbeddedInNavigationStack: true,
-                                    customIconPNGData: $customIconPNGData, originalIconPNGData: extractedIconPNGData
-                                )
-                            } label: {
-                                Label("Edit Identity & Extensions", systemImage: "slider.horizontal.3")
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                        .padding(.top, 8)
-                    }
-                }
+                advancedCard(report: report, effectiveBundleID: effectiveBundleID, extensionCount: selectedExtensionCount)
             }
-            .padding()
+            .padding(16)
+        }
+        .background { palette.groupedBackground.ignoresSafeArea() }
+        .velaScrollEdgeFade()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ImportReviewBottomDock(
+                selectedOutcome: selectedOutcome, remainingKnownSlots: summary.remainingKnownSlots,
+                activeJob: activeJob, signedOutcome: signedExportOutcome, accentColor: accentColor,
+                isCommitting: isCommitting, isEncrypted: report.isFairPlayEncrypted,
+                onCommit: { commitOutcome(for: staged, readiness: readiness) },
+                onExportSignedIPA: { presentFileExporter() }
+            )
         }
         .task(id: staged.id) { await loadInitialReviewAssets(for: staged) }
-        .task(id: matchTaskKey) {
-            matchedProfile = await coordinator.matchingProvisioningProfile(forBundleID: effectiveBundleID, identity: activeIdentity)
-        }
+        .task(id: matchTaskKey) { matchedProfile = await coordinator.matchingProvisioningProfile(forBundleID: effectiveBundleID, identity: activeIdentity) }
         .onChange(of: customIconPNGData) { _, newValue in
             coordinator.setStagedCustomIconPNGData(newValue, for: stagingID)
             customAccentHex = newValue.flatMap { ArtworkColorExtractor().extractDominantHex(from: $0) }
+        }
+    }
+
+    private func advancedCard(report: IPAPackageReport, effectiveBundleID: String, extensionCount: Int) -> some View {
+        VelaGroupedCard {
+            DisclosureGroup("Advanced", isExpanded: $isAdvancedExpanded) {
+                VStack(alignment: .leading, spacing: 10) {
+                    AdaptiveDetailRow("Bundle Identifier", technicalValue: effectiveBundleID)
+                    if let minimumOS = report.minimumOSVersion { AdaptiveDetailRow("Minimum OS", technicalValue: minimumOS) }
+                    if !report.machOInspection.architectures.isEmpty { AdaptiveDetailRow("Architectures", technicalValue: report.machOInspection.architectures.joined(separator: ", ")) }
+                    AdaptiveDetailRow("Extensions Included", verbatimValue: extensionCount.formatted())
+                    AdaptiveDetailRow("SHA-256 Digest", technicalValue: String(report.sha256Digest.prefix(24)))
+                    Button { isReviewOptionsPresented = true } label: {
+                        Label("Edit Identity & Extensions", systemImage: "slider.horizontal.3").frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.glass).buttonBorderShape(.capsule).controlSize(.small).frame(minHeight: 44)
+                }
+                .padding(.top, 8)
+            }
         }
     }
 
@@ -157,48 +198,35 @@ struct ImportReviewSheet: View {
         }
         if extractedIconPNGData == nil {
             let sourceURL = staged.fileURL
-            let preview = await Task.detached(priority: .userInitiated) {
-                AppIconCache.extractIconPreview(from: sourceURL)
-            }.value
+            let preview = await Task.detached(priority: .userInitiated) { AppIconCache.extractIconPreview(from: sourceURL) }.value
             extractedIconPNGData = preview.pngData
             extractedAccentHex = preview.accentHex
         }
     }
 
     private func versionDisplay(for report: IPAPackageReport) -> String {
-        if let build = report.buildNumber, !build.isEmpty { return "\(report.marketingVersion) (\(build))" }
-        return report.marketingVersion
+        report.buildNumber.flatMap { $0.isEmpty ? nil : "\(report.marketingVersion) (\($0))" } ?? report.marketingVersion
     }
 
     private func makeExtensionDescriptors(for staged: StagedImportContext) -> [ExtensionDescriptor] {
         staged.packageReport.embeddedExtensionBundleIDs.map { extID in
             let name = extID.split(separator: ".").last.map(String.init) ?? extID
-            return ExtensionDescriptor(
-                bundleIdentifier: extID, displayName: name, isOptional: true,
-                isSelected: !staged.customization.removedExtensionBundleIDs.contains(extID),
-                lostFunctionalityIfRemoved: "Disables \(name) when excluded."
-            )
+            return ExtensionDescriptor(bundleIdentifier: extID, displayName: name, isOptional: true, isSelected: !staged.customization.removedExtensionBundleIDs.contains(extID), lostFunctionalityIfRemoved: "Disables \(name) when excluded.")
         }
     }
 
     private func updateSelectedOutcome(_ outcome: IntendedOutcome, for staged: StagedImportContext) {
-        var updated = staged; updated.selectedOutcome = outcome
-        coordinator.activity.stageImport(updated)
+        var updated = staged; updated.selectedOutcome = outcome; coordinator.activity.stageImport(updated)
     }
 
     private func commitOutcome(for staged: StagedImportContext, readiness: SigningReadinessReport?) {
         guard !isCommitting else { return }
-        if staged.selectedOutcome == .signAndExport {
-            runRealSignAndExport(for: staged)
-            return
-        }
+        if staged.selectedOutcome == .signAndExport { runRealSignAndExport(for: staged); return }
         if staged.selectedOutcome == .installOnDevice, coordinator.activity.capacitySummary.remainingKnownSlots == 0 {
-            coordinator.router.open(.fullCapacity(forJobID: activeJobID))
-            return
+            coordinator.router.open(.fullCapacity(forJobID: activeJobID)); return
         }
         if let firstRoute = readiness?.blockers.first?.routeTarget {
-            coordinator.router.open(firstRoute, preferInspector: horizontalSizeClass != .compact)
-            return
+            coordinator.router.open(firstRoute, preferInspector: horizontalSizeClass != .compact); return
         }
         runLocalPackageImport(for: staged, readiness: readiness)
     }
@@ -211,8 +239,7 @@ struct ImportReviewSheet: View {
                 let outcome = try await coordinator.signAndExportStagedImport(
                     staged: staged, customization: staged.customization, customIconPNGData: customIconPNGData
                 )
-                activeJobID = outcome.jobID
-                signedExportOutcome = outcome
+                activeJobID = outcome.jobID; signedExportOutcome = outcome
                 exportDocument = VelaSignedIPADocument(fileURL: outcome.signedIPAURL)
                 verificationResultNote = "Signed IPA verified and ready to export. Your original IPA remains untouched."
                 isFileExporterPresented = true
@@ -306,24 +333,15 @@ struct ImportReviewSheet: View {
 
     private func presentFileExporter() {
         guard let outcome = signedExportOutcome else { return }
-        exportDocument = VelaSignedIPADocument(fileURL: outcome.signedIPAURL)
-        isFileExporterPresented = true
+        exportDocument = VelaSignedIPADocument(fileURL: outcome.signedIPAURL); isFileExporterPresented = true
     }
-
     private func cancelJob(_ job: JobRecord) {
         guard job.isCancellable else { return }
         coordinator.activity.upsertJob(job.transitioning(to: .cancelled))
-        Task {
-            _ = await coordinator.capacityPlanner.releaseReservation(for: job.id)
-            coordinator.activity.capacitySummary = await coordinator.capacityPlanner.currentSummary()
-        }
+        Task { _ = await coordinator.capacityPlanner.releaseReservation(for: job.id); coordinator.activity.capacitySummary = await coordinator.capacityPlanner.currentSummary() }
     }
-
     private func retryRecovery(for job: JobRecord) {
-        if job.stage == .restoreIncomplete {
-            coordinator.activity.upsertJob(job.transitioning(to: .restoringData))
-            return
-        }
+        if job.stage == .restoreIncomplete { coordinator.activity.upsertJob(job.transitioning(to: .restoringData)); return }
         coordinator.router.open(.job(jobID: job.id, accountScope: job.accountID))
     }
 }

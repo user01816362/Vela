@@ -76,15 +76,20 @@ public enum VelaStatusTone: String, Sendable, Codable, Hashable, CaseIterable {
     }
 }
 
-/// Neutral Apple Liquid Glass color tokens for Vela.
-///
-/// Keeps scrolling surfaces calm and legible with zero blanket blue wash,
-/// explicit Reduce Transparency opaque surfaces, and Increased Contrast borders.
+/// Apple Liquid Glass color tokens for Vela with signature Vela Sapphire accent,
+/// true-black OLED dark calibration, explicit Reduce Transparency opaque surfaces,
+/// and Increased Contrast boundaries.
 public struct VelaPalette: Sendable, Equatable {
+    /// Signature Vela Sapphire accent sRGB tokens (WCAG AA/AAA verified).
+    public static let brandAccentLightRGB = VelaRGBColor(red: 0.000, green: 0.439, blue: 0.953)
+    public static let brandAccentLightIncreasedRGB = VelaRGBColor(red: 0.000, green: 0.314, blue: 0.722)
+    public static let brandAccentDarkRGB = VelaRGBColor(red: 0.251, green: 0.588, blue: 1.000)
+    public static let brandAccentDarkIncreasedRGB = VelaRGBColor(red: 0.412, green: 0.694, blue: 1.000)
+
     /// Reference sRGB values for true-black OLED surfaces and labels (WCAG AA/AAA verified).
     public static let oledCanvasRGB = VelaRGBColor(red: 0.0, green: 0.0, blue: 0.0)
-    public static let oledPrimarySurfaceRGB = VelaRGBColor(red: 0.055, green: 0.055, blue: 0.063)
-    public static let oledSecondarySurfaceRGB = VelaRGBColor(red: 0.10, green: 0.10, blue: 0.115)
+    public static let oledPrimarySurfaceRGB = VelaRGBColor(red: 17.0 / 255.0, green: 17.0 / 255.0, blue: 20.0 / 255.0)
+    public static let oledSecondarySurfaceRGB = VelaRGBColor(red: 28.0 / 255.0, green: 28.0 / 255.0, blue: 32.0 / 255.0)
     public static let oledPrimaryForegroundRGB = VelaRGBColor(red: 1.0, green: 1.0, blue: 1.0)
     public static let oledSecondaryForegroundRGB = VelaRGBColor(red: 0.72, green: 0.72, blue: 0.72)
 
@@ -110,6 +115,10 @@ public struct VelaPalette: Sendable, Equatable {
     public let attentionSurfaceTint: Color
     public let criticalSurfaceTint: Color
     public let isOLEDBlack: Bool
+    public let isDark: Bool
+
+    /// Signature Vela Sapphire brand accent alias for `neutralAccent`.
+    public var brandAccent: Color { neutralAccent }
 
     public init(
         canvasBackground: Color,
@@ -133,7 +142,8 @@ public struct VelaPalette: Sendable, Equatable {
         positiveSurfaceTint: Color,
         attentionSurfaceTint: Color,
         criticalSurfaceTint: Color,
-        isOLEDBlack: Bool = false
+        isOLEDBlack: Bool = false,
+        isDark: Bool = false
     ) {
         self.canvasBackground = canvasBackground
         self.groupedBackground = groupedBackground
@@ -157,6 +167,7 @@ public struct VelaPalette: Sendable, Equatable {
         self.attentionSurfaceTint = attentionSurfaceTint
         self.criticalSurfaceTint = criticalSurfaceTint
         self.isOLEDBlack = isOLEDBlack
+        self.isDark = isDark
     }
 
     /// Convenience factory resolving tokens for a color scheme and explicit `VelaAppearanceMode`.
@@ -207,13 +218,13 @@ public struct VelaPalette: Sendable, Equatable {
             groupedCard = oledPrimarySurfaceRGB.swiftUIColor
             elevated = oledSecondarySurfaceRGB.swiftUIColor
             opaqueChrome = reduceTransparency ? groupedCard : elevated
-            hairline = Color(.sRGB, white: 1.0, opacity: isIncreased ? 0.34 : 0.14)
-            strongBorder = Color(.sRGB, white: 1.0, opacity: 0.38)
+            hairline = Color(.sRGB, white: 1.0, opacity: isIncreased ? 0.28 : 0.10)
+            strongBorder = Color(.sRGB, white: 1.0, opacity: 0.36)
             primary = oledPrimaryForegroundRGB.swiftUIColor
             secondary = oledSecondaryForegroundRGB.swiftUIColor
             tertiary = Color(.sRGB, white: 1.0, opacity: 0.48)
-            subtle = Color(.sRGB, white: 1.0, opacity: 0.09)
-            control = Color(.sRGB, white: 1.0, opacity: 0.14)
+            subtle = Color(.sRGB, white: 1.0, opacity: 0.08)
+            control = oledSecondarySurfaceRGB.swiftUIColor
             code = elevated
             bubble = groupedCard
         } else {
@@ -236,11 +247,11 @@ public struct VelaPalette: Sendable, Equatable {
             bubble = Color(uiColor: isDark ? .secondarySystemGroupedBackground : .tertiarySystemFill)
             #else
             canvas = isDark ? Color(.sRGB, red: 0.0, green: 0.0, blue: 0.0, opacity: 1) : Color(.sRGB, red: 1.0, green: 1.0, blue: 1.0, opacity: 1)
-            grouped = isDark ? Color(.sRGB, red: 0.07, green: 0.07, blue: 0.078, opacity: 1) : Color(.sRGB, red: 0.949, green: 0.949, blue: 0.969, opacity: 1)
+            grouped = isDark ? Color(.sRGB, red: 0.0, green: 0.0, blue: 0.0, opacity: 1) : Color(.sRGB, red: 0.949, green: 0.949, blue: 0.969, opacity: 1)
             groupedCard = isDark ? Color(.sRGB, red: 0.11, green: 0.11, blue: 0.118, opacity: 1) : Color(.sRGB, red: 1.0, green: 1.0, blue: 1.0, opacity: 1)
             elevated = isDark ? Color(.sRGB, red: 0.173, green: 0.173, blue: 0.18, opacity: 1) : Color(.sRGB, red: 0.969, green: 0.969, blue: 0.98, opacity: 1)
             opaqueChrome = reduceTransparency ? groupedCard : elevated
-            hairline = isDark ? Color(.sRGB, white: 1.0, opacity: isIncreased ? 0.34 : 0.16) : Color(.sRGB, white: 0.0, opacity: isIncreased ? 0.28 : 0.12)
+            hairline = isDark ? Color(.sRGB, white: 1.0, opacity: isIncreased ? 0.34 : 0.14) : Color(.sRGB, white: 0.0, opacity: isIncreased ? 0.28 : 0.12)
             strongBorder = isDark ? Color(.sRGB, white: 1.0, opacity: 0.36) : Color(.sRGB, white: 0.0, opacity: 0.30)
             primary = Color.primary
             secondary = Color.secondary
@@ -250,6 +261,12 @@ public struct VelaPalette: Sendable, Equatable {
             code = elevated
             bubble = groupedCard
             #endif
+        }
+
+        let accent: Color = if isDark {
+            (isIncreased ? brandAccentDarkIncreasedRGB : brandAccentDarkRGB).swiftUIColor
+        } else {
+            (isIncreased ? brandAccentLightIncreasedRGB : brandAccentLightRGB).swiftUIColor
         }
 
         // Restrained, high-legibility semantic status hues calibrated per scheme.
@@ -262,10 +279,10 @@ public struct VelaPalette: Sendable, Equatable {
             elevatedSurface: elevated, opaqueChromeSurface: opaqueChrome, hairlineSeparator: hairline,
             highContrastBorder: strongBorder, primaryForeground: primary, secondaryForeground: secondary,
             tertiaryForeground: tertiary, subtleFill: subtle, controlFill: control,
-            codeSurface: code, userBubbleSurface: bubble, neutralAccent: primary,
+            codeSurface: code, userBubbleSurface: bubble, neutralAccent: accent,
             positiveForeground: positive, attentionForeground: attention, criticalForeground: critical,
             positiveSurfaceTint: positive.opacity(tintOpacity), attentionSurfaceTint: attention.opacity(tintOpacity),
-            criticalSurfaceTint: critical.opacity(tintOpacity), isOLEDBlack: isOLED
+            criticalSurfaceTint: critical.opacity(tintOpacity), isOLEDBlack: isOLED, isDark: isDark
         )
     }
 
@@ -287,6 +304,15 @@ public struct VelaPalette: Sendable, Equatable {
         case .attention: attentionSurfaceTint
         case .critical: criticalSurfaceTint
         }
+    }
+
+    /// Card edge stroke: borderless in Light standard contrast, subtle specular
+    /// hairline in Dark/OLED, and explicit high-contrast border in Increased Contrast.
+    public func cardBorderColor(for contrast: ColorSchemeContrast) -> Color {
+        if contrast == .increased {
+            return highContrastBorder
+        }
+        return isDark ? Color(.sRGB, white: 1.0, opacity: 0.08) : .clear
     }
 
     /// Border color matching current contrast requirements.

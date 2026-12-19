@@ -3,20 +3,20 @@ import VelaCore
 import VelaDesignSystem
 import VelaStore
 
-/// Store destination with immediate region-scoped App Store search, AltStore source catalogs,
-/// folder filtering, recent source news, real update diffs, and direct HTTPS IPA downloads.
+/// Store destination with iOS 27 Liquid Glass toolbar controls, unified glass scope bar,
+/// editorial source news hero carousel, region-scoped live App Store search, and AltStore catalogs.
 public struct StoreScreen: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
     @Environment(\.openURL) private var openURL
 
+    @Namespace private var scopeGlassNamespace
+
     @State private var isRegionPickerPresented: Bool = false
     @State private var isHTTPSImportPresented: Bool = false
-    @State private var isNewsExpanded: Bool = false
     @State private var pendingExternalNewsURL: URL? = nil
 
     public let coordinator: VelaAppCoordinator
@@ -29,6 +29,10 @@ public struct StoreScreen: View {
         "\(coordinator.store.searchQuery)|\(coordinator.store.browsingRegionCode)"
     }
 
+    private var orderedScopes: [StoreSectionScope] {
+        [StoreSectionScope.discover, .sources, .updates, .owned].filter { coordinator.store.availableScopes.contains($0) }
+    }
+
     public var body: some View {
         @Bindable var store = coordinator.store
         let palette = VelaPalette.resolved(
@@ -37,30 +41,23 @@ public struct StoreScreen: View {
         )
 
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                storeContextHeader(palette: palette)
-                scopePicker(selectedScope: $store.selectedScope, scopes: store.availableScopes)
-                if !store.sourceFolders.isEmpty && (store.selectedScope == .discover || store.selectedScope == .sources) {
-                    StoreFolderFilterStrip(
-                        folders: store.sourceFolders,
-                        selectedFolderID: $store.selectedFolderID,
-                        palette: palette
-                    )
-                }
+            LazyVStack(alignment: .leading, spacing: 18) {
+                unifiedScopeBar(store: store, palette: palette)
                 scopeContent(palette: palette)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.top, 4)
+            .padding(.bottom, 20)
         }
-        .background(palette.groupedBackground)
+        .background(palette.groupedBackground.ignoresSafeArea())
+        .velaScrollEdgeFade()
         .navigationTitle("Store")
+        .navigationSubtitle(coordinator.store.activeRegion.localizedName)
         .velaNavigationBarMinimization()
         .searchable(
-            text: $store.searchQuery,
-            placement: .navigationBarDrawer(displayMode: .always),
+            text: $store.searchQuery, placement: .automatic,
             prompt: Text("Search apps, publishers, or bundle IDs", comment: "Search prompt on the Store screen.")
         )
-        .toolbar { storeToolbarItems }
+        .toolbar { storeToolbarItems(palette: palette) }
         .task {
             if !coordinator.store.feedsBySourceID.isEmpty && coordinator.store.updateCandidates.isEmpty {
                 await coordinator.recomputeSourceUpdates()
@@ -70,10 +67,7 @@ public struct StoreScreen: View {
         }
         .task(id: catalogSearchTaskID) {
             let trimmed = coordinator.store.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty {
-                await coordinator.performCatalogSearch(query: "")
-                return
-            }
+            if trimmed.isEmpty { await coordinator.performCatalogSearch(query: ""); return }
             try? await Task.sleep(for: .milliseconds(280))
             guard !Task.isCancelled else { return }
             await coordinator.performCatalogSearch(query: trimmed)
@@ -90,103 +84,102 @@ public struct StoreScreen: View {
             .velaAppearance(coordinator.appearanceMode)
         }
         .sheet(isPresented: $isHTTPSImportPresented) {
-            HTTPSImportSheet(coordinator: coordinator)
-                .velaAppearance(coordinator.appearanceMode)
+            HTTPSImportSheet(coordinator: coordinator).velaAppearance(coordinator.appearanceMode)
         }
         .confirmationDialog("Open External Link?", item: $pendingExternalNewsURL, titleVisibility: .visible) { url in
             Button("Open in Browser") { openURL(url) }
             Button("Cancel", role: .cancel) {}
         } message: { url in
             let host = "\u{2066}\(url.host(percentEncoded: false) ?? url.absoluteString)\u{2069}"
-            Text(
-                "This news item links outside Vela to \(host).",
-                comment: "Confirmation message before opening an external HTTPS link from source news."
-            )
+            Text("This news item links outside Vela to \(host).", comment: "Confirmation message before opening an external HTTPS link from source news.")
         }
     }
 
     @ToolbarContentBuilder
-    private var storeToolbarItems: some ToolbarContent {
-        if coordinator.activity.activeWorkCount > 0 {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    coordinator.router.activeSheet = .activity(selectedJobID: nil)
-                } label: {
+    private func storeToolbarItems(palette: VelaPalette) -> some ToolbarContent {
+        let region = coordinator.store.activeRegion
+        let activeAccount = coordinator.store.activePurchasingAccount
+
+        ToolbarItem(placement: .topBarLeading) {
+            Button { isRegionPickerPresented = true } label: {
+                HStack(spacing: 4) {
+                    Text(verbatim: region.flagEmoji).accessibilityHidden(true)
+                    LTRIsolatedText(region.code, font: .subheadline.weight(.semibold), isSelectable: false)
+                        .foregroundStyle(palette.primaryForeground)
+                }
+            }
+            .accessibilityLabel(Text("Storefront region \(region.englishName), \(region.code)", comment: "VoiceOver label for the storefront region selector button."))
+            .accessibilityHint(Text("Changes browsing region without changing your purchasing account country or signing team.", comment: "VoiceOver hint for the storefront region selector."))
+        }
+
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if coordinator.activity.activeWorkCount > 0 {
+                Button { coordinator.router.activeSheet = .activity(selectedJobID: nil) } label: {
                     Label {
                         Text("Activity (\(coordinator.activity.activeWorkCount))", comment: "Toolbar button opening the Activity queue with active job count.")
-                    } icon: {
-                        Image(systemName: "arrow.down.circle")
-                    }
+                    } icon: { Image(systemName: "arrow.down.circle") }
                 }
                 .accessibilityLabel(Text("Activity, \(coordinator.activity.activeWorkCount) active", comment: "VoiceOver label for the Activity toolbar button showing active work count."))
             }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
+            Button { coordinator.router.activeSheet = .storeSources } label: { Image(systemName: "square.stack") }
+                .accessibilityLabel(Text("Manage Sources"))
             Button { isHTTPSImportPresented = true } label: { Image(systemName: "link.badge.plus") }
                 .accessibilityLabel(Text("Download from HTTPS URL", comment: "VoiceOver label for opening direct HTTPS IPA download sheet."))
         }
-        ToolbarItem(placement: .topBarTrailing) {
+
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button { coordinator.router.activeSheet = .storeAccountPicker } label: {
+                Image(systemName: activeAccount == nil ? "person.badge.key" : "person.badge.key.fill")
+                    .foregroundStyle(activeAccount == nil ? palette.primaryForeground : palette.brandAccent)
+            }
+            .accessibilityLabel(storeAccountAccessibilityLabel(activeAccount))
+            .accessibilityHint(Text("Opens Store account switcher. Separate from your developer signing team.", comment: "VoiceOver hint for the active purchasing account selector."))
             Button { coordinator.router.activeSheet = .accountAndSettings(initialSection: nil) } label: { Image(systemName: "person.crop.circle") }
                 .accessibilityLabel(Text("Account and Settings", comment: "VoiceOver label for the Account avatar toolbar button."))
         }
     }
 
-    private func storeContextHeader(palette: VelaPalette) -> some View {
-        let region = coordinator.store.activeRegion
-        let account = coordinator.store.activePurchasingAccount
-        return Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 10) { regionButton(region: region, palette: palette); accountButton(account: account, palette: palette) }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { regionButton(region: region, palette: palette); accountButton(account: account, palette: palette) }
-                    VStack(alignment: .leading, spacing: 10) { regionButton(region: region, palette: palette); accountButton(account: account, palette: palette) }
+    private func unifiedScopeBar(store: StoreBrowseState, palette: VelaPalette) -> some View {
+        let showsFolders = !store.sourceFolders.isEmpty
+            && (store.selectedScope == .discover || store.selectedScope == .sources)
+
+        return ScrollView(.horizontal, showsIndicators: false) {
+            GlassEffectContainer(spacing: 8) {
+                HStack(spacing: 8) {
+                    ForEach(orderedScopes) { scope in
+                        VelaGlassChipButton(
+                            scopeTitle(for: scope), systemImage: scopeSymbol(for: scope),
+                            isSelected: store.selectedScope == scope, tint: palette.brandAccent
+                        ) { store.selectedScope = scope }
+                        .glassEffectID(scope.rawValue, in: scopeGlassNamespace)
+                    }
+
+                    if showsFolders {
+                        Capsule().fill(palette.hairlineSeparator).frame(width: 1, height: 18)
+                            .padding(.horizontal, 2).accessibilityHidden(true)
+
+                        VelaGlassChipButton(
+                            "All Sources", systemImage: "folder",
+                            isSelected: store.selectedFolderID == nil, tint: palette.brandAccent
+                        ) { store.selectedFolderID = nil }
+                        .glassEffectID("folder-all", in: scopeGlassNamespace)
+
+                        ForEach(store.sourceFolders) { folder in
+                            VelaGlassChipButton(
+                                verbatim: folder.name, systemImage: "folder",
+                                isSelected: store.selectedFolderID == folder.id, tint: palette.brandAccent
+                            ) {
+                                store.selectedFolderID = (store.selectedFolderID == folder.id) ? nil : folder.id
+                            }
+                            .glassEffectID("folder-\(folder.id.uuidString)", in: scopeGlassNamespace)
+                        }
+                    }
                 }
             }
         }
-    }
-
-    private func regionButton(region: StorefrontRegion, palette: VelaPalette) -> some View {
-        Button { isRegionPickerPresented = true } label: {
-            HStack(spacing: 8) {
-                Text(verbatim: region.flagEmoji).accessibilityHidden(true)
-                LTRIsolatedText(region.code, font: .subheadline, isSelectable: false).foregroundStyle(palette.primaryForeground)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(palette.secondaryForeground).accessibilityHidden(true)
-            }
-            .padding(.horizontal, 12).frame(minWidth: 44, minHeight: 44)
-            .background(palette.groupedSurface, in: Capsule(style: .continuous))
-            .overlay { Capsule(style: .continuous).strokeBorder(palette.borderColor(for: colorSchemeContrast), lineWidth: palette.borderLineWidth(for: colorSchemeContrast)) }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Storefront region \(region.englishName), \(region.code)", comment: "VoiceOver label for the storefront region selector button."))
-        .accessibilityHint(Text("Changes browsing region without changing your purchasing account country or signing team.", comment: "VoiceOver hint for the storefront region selector."))
-    }
-
-    private func accountButton(account: StoreAccount?, palette: VelaPalette) -> some View {
-        Button { coordinator.router.activeSheet = .storeAccountPicker } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "person.badge.key").font(.subheadline).foregroundStyle(palette.secondaryForeground).accessibilityHidden(true)
-                if let account {
-                    LTRIsolatedText(account.maskedEmail, font: .subheadline, isSelectable: false, lineLimit: 1).foregroundStyle(palette.primaryForeground)
-                } else {
-                    Text("Store Account", comment: "Label on the Store account switcher when no Apple Account is selected.").font(.subheadline.weight(.medium)).foregroundStyle(palette.primaryForeground)
-                }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.forward").font(.caption2.weight(.semibold)).foregroundStyle(palette.tertiaryForeground).accessibilityHidden(true)
-            }
-            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(palette.groupedSurface, in: Capsule(style: .continuous))
-            .overlay { Capsule(style: .continuous).strokeBorder(palette.borderColor(for: colorSchemeContrast), lineWidth: palette.borderLineWidth(for: colorSchemeContrast)) }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text("Opens Store account switcher. Separate from your developer signing team.", comment: "VoiceOver hint for the active purchasing account selector."))
-    }
-
-    private func scopePicker(selectedScope: Binding<StoreSectionScope>, scopes: [StoreSectionScope]) -> some View {
-        Picker("Store Section", selection: selectedScope) {
-            ForEach(scopes) { scope in Text(scopeTitle(for: scope)).tag(scope) }
-        }
-        .pickerStyle(.segmented)
+        .contentMargins(.horizontal, 16, for: .scrollContent)
     }
 
     @ViewBuilder
@@ -201,8 +194,11 @@ public struct StoreScreen: View {
                 onOpenAccountPicker: { coordinator.router.activeSheet = .storeAccountPicker },
                 onOpenExternalURL: { openURL($0) }
             )
-        case .sources: StoreSourcesSummaryView(coordinator: coordinator, palette: palette)
-        case .updates: updatesSection(palette: palette)
+            .padding(.horizontal, 16)
+        case .sources:
+            StoreSourcesSummaryView(coordinator: coordinator, palette: palette).padding(.horizontal, 16)
+        case .updates:
+            updatesSection(palette: palette).padding(.horizontal, 16)
         }
     }
 
@@ -213,46 +209,39 @@ public struct StoreScreen: View {
 
         if query.isEmpty {
             if !coordinator.store.recentSourceNews.isEmpty {
-                StoreSourceNewsCard(
-                    isExpanded: $isNewsExpanded,
-                    items: coordinator.store.recentSourceNews,
-                    palette: palette,
-                    onRequestExternalURL: { pendingExternalNewsURL = $0 }
-                )
+                StoreNewsHeroCarousel(items: coordinator.store.recentSourceNews, palette: palette) { pendingExternalNewsURL = $0 }
             }
             if listings.isEmpty {
-                VelaEmptyStateView(
-                    "No Apps in Sources Yet",
-                    systemImage: "square.stack.3d.up",
-                    description: "Add an HTTPS AltStore-compatible source to browse releases, search the App Store catalog above, or download directly from an HTTPS URL."
-                ) {
-                    VStack(spacing: 10) {
-                        Button("Manage Sources") { coordinator.router.activeSheet = .storeSources }.buttonStyle(.borderedProminent)
-                        Button("Download from HTTPS URL") { isHTTPSImportPresented = true }.buttonStyle(.bordered)
-                    }
-                }
-                .padding(.top, 16)
+                StoreFirstVisitShowcaseCard(
+                    palette: palette,
+                    onManageSources: { coordinator.router.activeSheet = .storeSources },
+                    onOpenHTTPSImport: { isHTTPSImportPresented = true }
+                )
+                .padding(.horizontal, 16)
             } else {
-                sourceListingsList(listings, palette: palette)
+                sourceListingsSection(listings, palette: palette).padding(.horizontal, 16)
             }
         } else {
-            if !listings.isEmpty {
-                Text("From Your Sources", comment: "Search results section header for matching AltStore source apps.")
-                    .font(.headline).foregroundStyle(palette.primaryForeground).accessibilityAddTraits(.isHeader)
-                sourceListingsList(listings, palette: palette)
+            VStack(alignment: .leading, spacing: 16) {
+                if !listings.isEmpty { sourceListingsSection(listings, palette: palette) }
+                appStoreCatalogSection(palette: palette)
             }
-            appStoreCatalogSection(palette: palette)
+            .padding(.horizontal, 16)
         }
     }
 
-    private func sourceListingsList(
+    private func sourceListingsSection(
         _ listings: [(source: AltSourceFeed, listing: SourceAppListing)],
         palette: VelaPalette
     ) -> some View {
-        ForEach(listings, id: \.listing.id) { pair in
-            StoreListingRowCard(
-                feed: pair.source, listing: pair.listing, locale: locale, palette: palette,
-                onSelect: { coordinator.router.open(.storeListing(sourceID: pair.source.id, bundleIdentifier: pair.listing.bundleIdentifier)) },
+        VStack(alignment: .leading, spacing: 10) {
+            Text("From Your Sources", comment: "Search results section header for matching AltStore source apps.")
+                .font(.headline).foregroundStyle(palette.primaryForeground).accessibilityAddTraits(.isHeader)
+            StoreListingsGroupCard(
+                listings: listings, locale: locale, palette: palette,
+                onSelect: { source, listing in
+                    coordinator.router.open(.storeListing(sourceID: source.id, bundleIdentifier: listing.bundleIdentifier))
+                },
                 onOpenExternalURL: { openURL($0) }
             )
         }
@@ -261,27 +250,30 @@ public struct StoreScreen: View {
     @ViewBuilder
     private func appStoreCatalogSection(palette: VelaPalette) -> some View {
         let regionCode = coordinator.store.browsingRegionCode
-        Text("App Store Catalog (\(regionCode))", comment: "Section header for live App Store catalog search results — variable is 2-letter ISO region code.")
-            .font(.headline).foregroundStyle(palette.primaryForeground).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("App Store Catalog (\(regionCode))", comment: "Section header for live App Store catalog search results — variable is 2-letter ISO region code.")
+                .font(.headline).foregroundStyle(palette.primaryForeground).accessibilityAddTraits(.isHeader)
 
-        if coordinator.store.isSearchingCatalog {
-            VelaGroupedCard {
-                HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
-                    Text("Searching App Store catalog…", comment: "Loading indicator while fetching live App Store catalog search results.")
-                        .font(.subheadline).foregroundStyle(palette.secondaryForeground)
+            if coordinator.store.isSearchingCatalog {
+                VelaGroupedCard {
+                    HStack(spacing: 10) {
+                        ProgressView().controlSize(.small)
+                        Text("Searching App Store catalog…", comment: "Loading indicator while fetching live App Store catalog search results.")
+                            .font(.subheadline).foregroundStyle(palette.secondaryForeground)
+                    }
                 }
-            }
-        } else if let errorText = coordinator.store.catalogSearchError {
-            VelaStatusBanner(verbatim: errorText, tone: .attention)
-        } else if coordinator.store.catalogResults.isEmpty {
-            VelaGroupedCard {
-                Text("No App Store catalog results in \(coordinator.store.activeRegion.englishName).", comment: "Empty state when App Store catalog search returns no results for the active region.")
-                    .font(.footnote).foregroundStyle(palette.secondaryForeground)
-            }
-        } else {
-            ForEach(coordinator.store.catalogResults) { item in
-                AppStoreCatalogRowCard(item: item, locale: locale, palette: palette, onOpenExternalURL: { openURL($0) })
+            } else if let errorText = coordinator.store.catalogSearchError {
+                VelaStatusBanner(verbatim: errorText, tone: .attention)
+            } else if coordinator.store.catalogResults.isEmpty {
+                VelaGroupedCard {
+                    Text("No App Store catalog results in \(coordinator.store.activeRegion.englishName).", comment: "Empty state when App Store catalog search returns no results for the active region.")
+                        .font(.footnote).foregroundStyle(palette.secondaryForeground)
+                }
+            } else {
+                AppStoreCatalogGroupCard(
+                    items: coordinator.store.catalogResults, locale: locale,
+                    palette: palette, onOpenExternalURL: { openURL($0) }
+                )
             }
         }
     }
@@ -291,20 +283,20 @@ public struct StoreScreen: View {
         let candidates = coordinator.store.updateCandidates
         if candidates.isEmpty {
             VelaEmptyStateView(
-                "All Tracked Apps Up to Date",
-                systemImage: "checkmark.circle",
+                "All Tracked Apps Up to Date", systemImage: "checkmark.circle",
                 description: "When a followed source publishes a newer compatible release, it appears here."
             )
             .padding(.top, 20)
         } else {
-            ForEach(candidates) { candidate in
-                let matched = coordinator.store.listing(forBundleIdentifier: candidate.bundleIdentifier, preferredSourceID: candidate.sourceID)
-                StoreUpdateCandidateCard(
-                    candidate: candidate, iconURL: matched?.iconURL, palette: palette,
-                    onReviewOrigin: { coordinator.router.activeSheet = .storeSources },
-                    onDownloadUpdate: { startUpdateDownload(candidate) }
-                )
-            }
+            StoreUpdateCandidatesGroupCard(
+                candidates: candidates,
+                iconURLForCandidate: { candidate in
+                    coordinator.store.listing(forBundleIdentifier: candidate.bundleIdentifier, preferredSourceID: candidate.sourceID)?.iconURL
+                },
+                palette: palette,
+                onReviewOrigin: { coordinator.router.activeSheet = .storeSources },
+                onDownloadUpdate: { startUpdateDownload($0) }
+            )
         }
     }
 
@@ -327,12 +319,19 @@ public struct StoreScreen: View {
         Task { await coordinator.storeAccounts.setBrowsingRegion(region.code) }
     }
 
-    private func scopeTitle(for scope: StoreSectionScope) -> LocalizedStringResource {
-        switch scope {
-        case .discover: "Discover"
-        case .owned: "Owned"
-        case .sources: "Sources"
-        case .updates: "Updates"
+    private func storeAccountAccessibilityLabel(_ account: StoreAccount?) -> Text {
+        if let account {
+            Text("Store Account, \(account.maskedEmail)", comment: "VoiceOver label for the Store Account toolbar button when an Apple Account is active — variable is masked email.")
+        } else {
+            Text("Store Account", comment: "Label on the Store account switcher when no Apple Account is selected.")
         }
+    }
+
+    private func scopeTitle(for scope: StoreSectionScope) -> LocalizedStringResource {
+        switch scope { case .discover: "Discover"; case .owned: "Owned"; case .sources: "Sources"; case .updates: "Updates" }
+    }
+
+    private func scopeSymbol(for scope: StoreSectionScope) -> String {
+        switch scope { case .discover: "sparkles"; case .sources: "square.stack"; case .updates: "arrow.down.circle"; case .owned: "person.crop.circle" }
     }
 }

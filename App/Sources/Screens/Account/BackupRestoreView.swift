@@ -10,6 +10,7 @@ import VelaSigning
 /// `.restoreIncomplete` recovery without corrupting already-restored items.
 public struct BackupRestoreView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -48,23 +49,12 @@ public struct BackupRestoreView: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
-            mode: coordinator.appearanceMode,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
 
         List {
-            Section {
-                VelaStatusBanner(
-                    "Credentials & Pairing Excluded",
-                    message: "Encrypted backups exclude signing keys, passwords, and device-bound pairing records by default.",
-                    systemImage: "lock.shield",
-                    tone: .positive
-                )
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                .listRowBackground(Color.clear)
-            }
-
             if let feedback {
                 BackupFeedbackSection(feedback: feedback)
             }
@@ -104,11 +94,21 @@ public struct BackupRestoreView: View {
             BackupRecoverabilityPreviewSection(items: backupPreviewItems, palette: palette)
             Section {
                 Button { isImportingBackup = true } label: {
-                    Label("Import Backup File (.velabackup)", systemImage: "square.and.arrow.down")
+                    HStack(spacing: 12) {
+                        VelaSettingsIconBadge(systemImage: "square.and.arrow.down.fill", color: .blue)
+                        Text("Import Backup File (.velabackup)")
+                            .foregroundStyle(palette.primaryForeground)
+                        Spacer(minLength: 8)
+                    }
                 }
                 .frame(minHeight: 44)
             } header: {
                 Text("Restore from Backup", comment: "Section header for importing an encrypted backup archive.")
+            } footer: {
+                Text(
+                    "Encrypted backups exclude signing keys, passwords, and device-bound pairing records by default.",
+                    comment: "Privacy footer explaining what sensitive records are excluded from encrypted backups."
+                )
             }
             BackupSavedSnapshotsSection(snapshots: coordinator.backupSnapshots, palette: palette) { snapshotID in
                 Task {
@@ -118,6 +118,9 @@ public struct BackupRestoreView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+        .background(palette.isOLEDBlack ? palette.groupedBackground : Color.clear)
+        .velaScrollEdgeFade()
         .navigationTitle("Backups & Restore")
         .navigationBarTitleDisplayMode(.inline)
         .fileExporter(isPresented: $isExportingBackup, item: exportedArchive, contentTypes: backupContentTypes, defaultFilename: "VelaBackup.velabackup") { result in

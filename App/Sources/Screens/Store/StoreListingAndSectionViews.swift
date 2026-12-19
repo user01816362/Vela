@@ -3,9 +3,39 @@ import VelaCore
 import VelaDesignSystem
 import VelaStore
 
-/// Renders a single AltStore source app listing with remote icon, publisher, domain,
-/// version metadata, and an honest action resolved through `AcquisitionRouteResolver`.
-struct StoreListingRowCard: View {
+/// Groups AltStore source app listings inside a single calm surface with inset dividers
+/// aligned to the text edge (App Store / `ipadn` pattern, zero per-row box borders).
+struct StoreListingsGroupCard: View {
+    let listings: [(source: AltSourceFeed, listing: SourceAppListing)]
+    let locale: Locale
+    let palette: VelaPalette
+    let onSelect: @MainActor (AltSourceFeed, SourceAppListing) -> Void
+    let onOpenExternalURL: @MainActor (URL) -> Void
+
+    var body: some View {
+        VelaGroupedCard(cornerRadius: 20, padding: 0) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(listings.enumerated()), id: \.element.listing.id) { index, pair in
+                    if index > 0 { Divider().padding(.leading, 84) }
+                    StoreListingRow(
+                        feed: pair.source,
+                        listing: pair.listing,
+                        locale: locale,
+                        palette: palette,
+                        onSelect: { onSelect(pair.source, pair.listing) },
+                        onOpenExternalURL: onOpenExternalURL
+                    )
+                }
+            }
+        }
+    }
+}
+
+/// Icon-first AltStore source app row with real remote artwork, developer, compact
+/// version/size metadata, and an honest right-aligned capsule pill action.
+struct StoreListingRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let feed: AltSourceFeed
     let listing: SourceAppListing
     let locale: Locale
@@ -33,73 +63,104 @@ struct StoreListingRowCard: View {
     }
 
     var body: some View {
-        VelaGroupedCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 12) {
-                    StoreRemoteAppIconBadge(
-                        appName: listing.name,
-                        iconURL: listing.iconURL,
-                        artworkColor: listing.tintColorHex.flatMap(VelaRGBColor.init(hex:)),
-                        size: .row
-                    )
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: listing.name)
-                            .font(.headline)
-                            .foregroundStyle(palette.primaryForeground)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(verbatim: listing.developerName)
-                            .font(.subheadline)
-                            .foregroundStyle(palette.secondaryForeground)
-                        LTRIsolatedText(listing.sourceDomain, font: .caption, isSelectable: false)
-                            .foregroundStyle(palette.tertiaryForeground)
-                    }
-                    Spacer(minLength: 8)
-                    actionButton
-                }
-                if let latest = latestVersion {
-                    metadataFooter(latest)
-                }
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) { identityButton; actionPill }
+            } else {
+                HStack(alignment: .center, spacing: 12) { identityButton; Spacer(minLength: 6); actionPill }
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { onSelect() }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    private var identityButton: some View {
+        Button(action: onSelect) {
+            HStack(alignment: .center, spacing: 12) {
+                StoreRemoteAppIconBadge(
+                    appName: listing.name,
+                    iconURL: listing.iconURL,
+                    artworkColor: listing.tintColorHex.flatMap(VelaRGBColor.init(hex:)),
+                    size: .row
+                )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: listing.name)
+                        .font(.headline).foregroundStyle(palette.primaryForeground)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: listing.developerName)
+                        .font(.subheadline).foregroundStyle(palette.secondaryForeground)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    metadataLine
+                }
+                .multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var metadataLine: some View {
+        HStack(spacing: 5) {
+            if let latest = latestVersion {
+                LTRIsolatedText("v\(latest.version)", font: .caption, isSelectable: false)
+                    .foregroundStyle(palette.tertiaryForeground)
+                if let size = latest.size, size > 0 {
+                    Text(verbatim: "·").font(.caption).foregroundStyle(palette.tertiaryForeground).accessibilityHidden(true)
+                    Text(size.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
+                        .font(.caption.monospacedDigit()).foregroundStyle(palette.tertiaryForeground)
+                }
+                Text(verbatim: "·").font(.caption).foregroundStyle(palette.tertiaryForeground).accessibilityHidden(true)
+            }
+            LTRIsolatedText(listing.sourceDomain, font: .caption, isSelectable: false, lineLimit: 1)
+                .foregroundStyle(palette.tertiaryForeground)
+        }
     }
 
     @ViewBuilder
-    private var actionButton: some View {
+    private var actionPill: some View {
         switch resolvedRoute {
         case .handoffToAppStore(let url, _, _, _):
-            Button("Open in App Store") { onOpenExternalURL(url) }
-                .buttonStyle(.bordered).frame(minHeight: 44)
+            StoreCompactPillButton("App Store", accessibilityLabel: "Open \(listing.name) in App Store", tint: palette.brandAccent, palette: palette) {
+                onOpenExternalURL(url)
+            }
         case .handoffToTestFlight(let url, _, _, _):
-            Button("Open in TestFlight") { onOpenExternalURL(url) }
-                .buttonStyle(.bordered).frame(minHeight: 44)
-        case .directAuthorizedDownload, .blocked, .none:
-            Button("Review") { onSelect() }
-                .buttonStyle(.bordered).frame(minHeight: 44)
+            StoreCompactPillButton("TestFlight", accessibilityLabel: "Open \(listing.name) in TestFlight", tint: palette.brandAccent, palette: palette) {
+                onOpenExternalURL(url)
+            }
+        case .directAuthorizedDownload:
+            StoreCompactPillButton("Get", accessibilityLabel: "Get \(listing.name)", tint: palette.brandAccent, palette: palette, action: onSelect)
+        case .blocked, .none:
+            StoreCompactPillButton("Review", tint: palette.brandAccent, palette: palette, action: onSelect)
         }
     }
+}
 
-    private func metadataFooter(_ version: SourceVersionEntry) -> some View {
-        HStack(spacing: 12) {
-            LTRIsolatedText("v\(version.displayVersionWithBuild)", font: .caption, isSelectable: false)
-                .foregroundStyle(palette.secondaryForeground)
-            if let size = version.size, size > 0 {
-                Text(size.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(palette.secondaryForeground)
-            }
-            if let minOS = version.minOSVersion, !minOS.isEmpty {
-                LTRIsolatedText("iOS \(minOS)+", font: .caption, isSelectable: false)
-                    .foregroundStyle(palette.tertiaryForeground)
+/// Groups live region-scoped Apple App Store catalog results in one clean surface
+/// with inset dividers aligned to the title edge and honest App Store handoff pills.
+struct AppStoreCatalogGroupCard: View {
+    let items: [AppStoreCatalogItem]
+    let locale: Locale
+    let palette: VelaPalette
+    let onOpenExternalURL: @MainActor (URL) -> Void
+
+    var body: some View {
+        VelaGroupedCard(cornerRadius: 20, padding: 0) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Divider().padding(.leading, 84) }
+                    AppStoreCatalogRow(item: item, locale: locale, palette: palette, onOpenExternalURL: onOpenExternalURL)
+                }
             }
         }
     }
 }
 
-/// Renders a region-scoped Apple App Store catalog search result with artwork, rating,
-/// genre, price, optional screenshot preview, and an honest "Open in App Store" handoff.
-struct AppStoreCatalogRowCard: View {
+/// Single App Store catalog search result row with artwork, rating, genre, price,
+/// honest "App Store" handoff capsule pill, and optional inline screenshot preview.
+struct AppStoreCatalogRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showScreenshots: Bool = false
 
     let item: AppStoreCatalogItem
@@ -110,84 +171,80 @@ struct AppStoreCatalogRowCard: View {
     private var route: AcquisitionRouteDecision { item.resolveAcquisitionRoute() }
 
     var body: some View {
-        VelaGroupedCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 12) {
-                    StoreRemoteAppIconBadge(appName: item.name, iconURL: item.artworkURL, size: .row)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: item.name)
-                            .font(.headline)
-                            .foregroundStyle(palette.primaryForeground)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(verbatim: item.developerName)
-                            .font(.subheadline)
-                            .foregroundStyle(palette.secondaryForeground)
-                        catalogBadges
-                    }
-                    Spacer(minLength: 8)
-                }
-
-                HStack(spacing: 12) {
-                    LTRIsolatedText("v\(item.version)", font: .caption, isSelectable: false)
-                        .foregroundStyle(palette.secondaryForeground)
-                    if let size = item.fileSizeBytes, size > 0 {
-                        Text(size.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(palette.secondaryForeground)
-                    }
-                    if let price = item.formattedPrice, !price.isEmpty {
-                        Text(verbatim: price)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(palette.primaryForeground)
-                    }
-                }
-
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { actionRow }
-                    VStack(alignment: .leading, spacing: 8) { actionRow }
-                }
-
-                if showScreenshots, !item.allScreenshotURLs.isEmpty {
-                    ScreenshotGallerySection(urls: item.allScreenshotURLs, showsHeading: false)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) { identityContent; handoffPill }
+            } else {
+                HStack(alignment: .center, spacing: 12) { identityContent; Spacer(minLength: 6); handoffPill }
             }
+
+            if !item.allScreenshotURLs.isEmpty {
+                Button { showScreenshots.toggle() } label: {
+                    Label(showScreenshots ? "Hide Screenshots" : "Screenshots", systemImage: showScreenshots ? "chevron.up" : "photo.on.rectangle")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(palette.brandAccent)
+                        .frame(minHeight: 32)
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, dynamicTypeSize.isAccessibilitySize ? 0 : 68)
+            }
+
+            if showScreenshots, !item.allScreenshotURLs.isEmpty {
+                ScreenshotGallerySection(urls: item.allScreenshotURLs, showsHeading: false)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    private var identityContent: some View {
+        HStack(alignment: .center, spacing: 12) {
+            StoreRemoteAppIconBadge(appName: item.name, iconURL: item.artworkURL, size: .row)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.name)
+                    .font(.headline).foregroundStyle(palette.primaryForeground)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: item.developerName)
+                    .font(.subheadline).foregroundStyle(palette.secondaryForeground)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                catalogMetadataLine
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private var catalogBadges: some View {
-        HStack(spacing: 8) {
-            if let genre = item.primaryGenre, !genre.isEmpty {
-                Text(verbatim: genre)
-                    .font(.caption)
-                    .foregroundStyle(palette.tertiaryForeground)
-            }
+    private var catalogMetadataLine: some View {
+        HStack(spacing: 5) {
             if let rating = item.averageUserRating, rating > 0 {
-                HStack(spacing: 3) {
-                    Image(systemName: "star.fill")
-                        .font(.caption2)
-                        .foregroundStyle(palette.attentionForeground)
-                        .accessibilityHidden(true)
-                    Text(rating, format: .number.precision(.fractionLength(1)))
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(palette.secondaryForeground)
+                HStack(spacing: 2) {
+                    Image(systemName: "star.fill").font(.caption2).foregroundStyle(palette.attentionForeground).accessibilityHidden(true)
+                    Text(rating, format: .number.precision(.fractionLength(1))).font(.caption.monospacedDigit()).foregroundStyle(palette.secondaryForeground)
                 }
+            }
+            if let genre = item.primaryGenre, !genre.isEmpty {
+                if (item.averageUserRating ?? 0) > 0 {
+                    Text(verbatim: "·").font(.caption).foregroundStyle(palette.tertiaryForeground).accessibilityHidden(true)
+                }
+                Text(verbatim: genre).font(.caption).foregroundStyle(palette.tertiaryForeground).lineLimit(1)
+            }
+            if let price = item.formattedPrice, !price.isEmpty {
+                Text(verbatim: "·").font(.caption).foregroundStyle(palette.tertiaryForeground).accessibilityHidden(true)
+                Text(verbatim: price).font(.caption.weight(.medium)).foregroundStyle(palette.secondaryForeground)
+            } else if let size = item.fileSizeBytes, size > 0 {
+                Text(verbatim: "·").font(.caption).foregroundStyle(palette.tertiaryForeground).accessibilityHidden(true)
+                Text(size.formatted(ByteCountFormatStyle(style: .file, locale: locale)))
+                    .font(.caption.monospacedDigit()).foregroundStyle(palette.tertiaryForeground)
             }
         }
     }
 
     @ViewBuilder
-    private var actionRow: some View {
+    private var handoffPill: some View {
         if case .handoffToAppStore(let url, _, _, _) = route {
-            Button("Open in App Store") { onOpenExternalURL(url) }
-                .buttonStyle(.borderedProminent)
-                .frame(minHeight: 44)
-        }
-        if !item.allScreenshotURLs.isEmpty {
-            Button(showScreenshots ? "Hide Screenshots" : "Screenshots") {
-                showScreenshots.toggle()
+            StoreCompactPillButton("App Store", accessibilityLabel: "Open \(item.name) in App Store", tint: palette.brandAccent, palette: palette) {
+                onOpenExternalURL(url)
             }
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
         }
     }
 }
@@ -203,16 +260,12 @@ struct StoreOwnedScopeView: View {
     var body: some View {
         if let account {
             VelaGroupedCard {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("Active Purchasing Account", comment: "Header for active Apple Account in Owned Store scope.")
-                            .font(.headline)
-                            .foregroundStyle(palette.primaryForeground)
+                            .font(.headline).foregroundStyle(palette.primaryForeground)
                         Spacer()
-                        VelaStatusTag(
-                            sessionStatusLabel(for: account.sessionState),
-                            tone: account.sessionState == .signedIn ? .positive : .attention
-                        )
+                        VelaStatusTag(sessionStatusLabel(for: account.sessionState), tone: account.sessionState == .signedIn ? .positive : .attention)
                     }
                     AdaptiveDetailRow("Account", technicalValue: account.maskedEmail)
                     AdaptiveDetailRow("Account Country", technicalValue: account.accountCountryCode)
@@ -221,8 +274,7 @@ struct StoreOwnedScopeView: View {
                         "App Store and TestFlight binaries protected by FairPlay encryption cannot be downloaded or re-signed inside Vela. Authorized handoffs open directly in the App Store or TestFlight.",
                         comment: "Honest explanation of FairPlay and Apple Account retrieval boundaries in the Owned tab."
                     )
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryForeground)
+                    .font(.footnote).foregroundStyle(palette.secondaryForeground)
                     .fixedSize(horizontal: false, vertical: true)
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 10) { handoffButtons }
@@ -237,7 +289,7 @@ struct StoreOwnedScopeView: View {
                 description: "Sign in or choose a Store account to view account status. Store accounts remain completely separate from your developer signing team."
             ) {
                 Button("Choose Store Account") { onOpenAccountPicker() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
             }
             .padding(.top, 20)
         }
@@ -248,11 +300,11 @@ struct StoreOwnedScopeView: View {
         Button("Open in App Store") {
             if let url = URL(string: "https://apps.apple.com") { onOpenExternalURL(url) }
         }
-        .buttonStyle(.bordered).frame(minHeight: 44)
+        .buttonStyle(.glass).frame(minHeight: 44)
         Button("Open in TestFlight") {
             if let url = URL(string: "https://testflight.apple.com") { onOpenExternalURL(url) }
         }
-        .buttonStyle(.bordered).frame(minHeight: 44)
+        .buttonStyle(.glass).frame(minHeight: 44)
     }
 
     private func sessionStatusLabel(for state: SessionState) -> LocalizedStringResource {
@@ -265,61 +317,26 @@ struct StoreOwnedScopeView: View {
     }
 }
 
-/// Sources scope summary showing batch refresh warnings, pending domain review, and source timestamps.
-struct StoreSourcesSummaryView: View {
-    let coordinator: VelaAppCoordinator
+/// Groups available Store source updates in one calm card with inset dividers.
+struct StoreUpdateCandidatesGroupCard: View {
+    let candidates: [SourceUpdateCandidate]
+    let iconURLForCandidate: @MainActor (SourceUpdateCandidate) -> URL?
     let palette: VelaPalette
+    let onReviewOrigin: @MainActor () -> Void
+    let onDownloadUpdate: @MainActor (SourceUpdateCandidate) -> Void
 
     var body: some View {
-        let visibleSources = coordinator.store.filteredRegisteredSources
-        VStack(alignment: .leading, spacing: 12) {
-            if let batch = coordinator.store.lastBatchRefreshResult, batch.failedCount > 0 {
-                VelaStatusBanner(
-                    verbatim: batch.summaryText,
-                    message: "Previously saved catalogs remain available.",
-                    tone: .attention, actionTitle: "Review Sources"
-                ) { coordinator.router.activeSheet = .storeSources }
-            }
-
-            if let domainChange = coordinator.store.pendingDomainChange {
-                let oldDomain = "\u{2066}\(domainChange.oldDomain)\u{2069}"
-                let newDomain = "\u{2066}\(domainChange.newDomain)\u{2069}"
-                VelaStatusBanner(
-                    "Source domain changed",
-                    message: "Review origin changes from \(oldDomain) to \(newDomain) before trusting updates.",
-                    tone: .critical, actionTitle: "Compare Domains"
-                ) { coordinator.router.activeSheet = .storeSources }
-            }
-
-            VelaGroupedCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("Registered Sources", comment: "Header for registered AltStore-compatible sources on Store screen.")
-                            .font(.headline)
-                            .foregroundStyle(palette.primaryForeground)
-                        Spacer()
-                        Button("Manage Sources") { coordinator.router.activeSheet = .storeSources }
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    if visibleSources.isEmpty {
-                        Text(
-                            "No HTTPS sources added yet. Add a compatible AltStore JSON feed to browse releases and version histories.",
-                            comment: "Empty description when no third-party sources are registered."
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Latest Updates", comment: "Section heading above available updates from followed Store sources.")
+                .font(.headline).foregroundStyle(palette.primaryForeground).accessibilityAddTraits(.isHeader)
+            VelaGroupedCard(cornerRadius: 20, padding: 0) {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(candidates.enumerated()), id: \.element.id) { index, candidate in
+                        if index > 0 { Divider().padding(.leading, 84) }
+                        StoreUpdateCandidateRow(
+                            candidate: candidate, iconURL: iconURLForCandidate(candidate), palette: palette,
+                            onReviewOrigin: onReviewOrigin, onDownloadUpdate: { onDownloadUpdate(candidate) }
                         )
-                        .font(.footnote).foregroundStyle(palette.secondaryForeground)
-                    } else {
-                        ForEach(visibleSources) { source in
-                            let feed = coordinator.store.feedsBySourceID[source.id]
-                            AdaptiveDetailRow(verbatim: source.displayName, subtitle: "\u{2066}\(source.domain)\u{2069}") {
-                                if let refreshed = feed?.lastSuccessfulRefreshAt {
-                                    Text(refreshed, format: .dateTime.month().day().hour().minute())
-                                        .font(.caption).foregroundStyle(palette.secondaryForeground)
-                                } else {
-                                    Text("Not refreshed", comment: "Status when a source has not been refreshed yet.")
-                                        .font(.caption).foregroundStyle(palette.tertiaryForeground)
-                                }
-                            }
-                        }
                     }
                 }
             }

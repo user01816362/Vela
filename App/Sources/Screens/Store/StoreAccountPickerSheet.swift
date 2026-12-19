@@ -8,6 +8,7 @@ import VelaStore
 public struct StoreAccountPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -47,6 +48,7 @@ public struct StoreAccountPickerSheet: View {
     private var accountListContent: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -80,21 +82,13 @@ public struct StoreAccountPickerSheet: View {
                 }
             }
 
-            Section {
-                VelaStatusBanner(
-                    "Separate from Signing Teams",
-                    message: "Switching a Store purchasing account never changes your developer signing team, browsing storefront region, or in-flight downloads.",
-                    systemImage: "person.2.badge.key",
-                    tone: .neutral
-                )
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                .listRowBackground(Color.clear)
-            }
-
             accountsSection(palette: palette)
             authenticationBoundarySection(palette: palette)
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+        .background(palette.groupedBackground.ignoresSafeArea())
+        .velaScrollEdgeFade()
         .navigationTitle("Store Accounts")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
@@ -143,6 +137,11 @@ public struct StoreAccountPickerSheet: View {
             }
         } header: {
             Text("Purchasing Accounts", comment: "Section header listing connected Store Apple Accounts.")
+        } footer: {
+            Text(
+                "Switching a Store purchasing account never changes your developer signing team, browsing storefront region, or in-flight downloads.",
+                comment: "Footer explaining Store account isolation from developer signing teams and browsing region."
+            )
         }
     }
 
@@ -197,7 +196,7 @@ public struct StoreAccountPickerSheet: View {
             Button("Use for Store") {
                 Task { await switchAccount(to: account.id) }
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .frame(minHeight: 44)
         }
 

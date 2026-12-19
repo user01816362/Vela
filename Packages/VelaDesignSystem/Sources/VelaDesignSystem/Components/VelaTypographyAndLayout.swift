@@ -10,12 +10,7 @@ public struct LTRIsolatedText: View {
     private let isSelectable: Bool
     private let lineLimit: Int?
 
-    public init(
-        _ value: String,
-        font: Font = .footnote,
-        isSelectable: Bool = true,
-        lineLimit: Int? = nil
-    ) {
+    public init(_ value: String, font: Font = .footnote, isSelectable: Bool = true, lineLimit: Int? = nil) {
         self.value = value
         self.font = font
         self.isSelectable = isSelectable
@@ -30,19 +25,15 @@ public struct LTRIsolatedText: View {
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityLabel(Text(verbatim: value))
 
-        if isSelectable {
-            base.textSelection(.enabled)
-        } else {
-            base.textSelection(.disabled)
-        }
+        if isSelectable { base.textSelection(.enabled) } else { base.textSelection(.disabled) }
     }
 }
 
 /// Key-value detail row that renders horizontally when space permits and stacks
-/// vertically at narrow widths or Accessibility Dynamic Type sizes so critical
-/// copy never truncates.
+/// vertically at narrow widths or Accessibility Dynamic Type sizes.
 public struct AdaptiveDetailRow<Trailing: View>: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -54,32 +45,20 @@ public struct AdaptiveDetailRow<Trailing: View>: View {
     private let subtitle: Text?
     private let trailing: Trailing
 
-    public init(
-        _ title: LocalizedStringResource,
-        subtitle: LocalizedStringResource? = nil,
-        @ViewBuilder trailing: () -> Trailing
-    ) {
+    public init(_ title: LocalizedStringResource, subtitle: LocalizedStringResource? = nil, @ViewBuilder trailing: () -> Trailing) {
         self.title = Text(title)
         self.subtitle = subtitle.map { Text($0) }
         self.trailing = trailing()
     }
 
-    public init(
-        verbatim title: String,
-        subtitle: String? = nil,
-        @ViewBuilder trailing: () -> Trailing
-    ) {
+    public init(verbatim title: String, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing) {
         self.title = Text(verbatim: title)
         self.subtitle = subtitle.map { Text(verbatim: $0) }
         self.trailing = trailing()
     }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
-        )
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
 
         Group {
             if dynamicTypeSize.isAccessibilitySize {
@@ -98,16 +77,14 @@ public struct AdaptiveDetailRow<Trailing: View>: View {
         HStack(alignment: .firstTextBaseline, spacing: horizontalSpacing) {
             labelColumn(palette: palette)
             Spacer(minLength: horizontalSpacing)
-            trailing
-                .multilineTextAlignment(.trailing)
+            trailing.multilineTextAlignment(.trailing)
         }
     }
 
     private func stackedLayout(palette: VelaPalette) -> some View {
         VStack(alignment: .leading, spacing: verticalSpacing) {
             labelColumn(palette: palette)
-            trailing
-                .multilineTextAlignment(.leading)
+            trailing.multilineTextAlignment(.leading)
         }
     }
 
@@ -117,7 +94,6 @@ public struct AdaptiveDetailRow<Trailing: View>: View {
                 .font(.subheadline)
                 .foregroundStyle(palette.primaryForeground)
                 .fixedSize(horizontal: false, vertical: true)
-
             if let subtitle {
                 subtitle
                     .font(.caption)
@@ -130,52 +106,22 @@ public struct AdaptiveDetailRow<Trailing: View>: View {
 }
 
 public extension AdaptiveDetailRow where Trailing == Text {
-    init(
-        _ title: LocalizedStringResource,
-        value: LocalizedStringResource,
-        subtitle: LocalizedStringResource? = nil
-    ) {
-        self.init(title, subtitle: subtitle) {
-            Text(value)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
+    init(_ title: LocalizedStringResource, value: LocalizedStringResource, subtitle: LocalizedStringResource? = nil) {
+        self.init(title, subtitle: subtitle) { Text(value).font(.subheadline).foregroundStyle(.secondary) }
     }
 
-    init(
-        _ title: LocalizedStringResource,
-        verbatimValue: String,
-        subtitle: LocalizedStringResource? = nil
-    ) {
-        self.init(title, subtitle: subtitle) {
-            Text(verbatim: verbatimValue)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
+    init(_ title: LocalizedStringResource, verbatimValue: String, subtitle: LocalizedStringResource? = nil) {
+        self.init(title, subtitle: subtitle) { Text(verbatim: verbatimValue).font(.subheadline).foregroundStyle(.secondary) }
     }
 
-    init(
-        verbatim title: String,
-        verbatimValue: String,
-        subtitle: String? = nil
-    ) {
-        self.init(verbatim: title, subtitle: subtitle) {
-            Text(verbatim: verbatimValue)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
+    init(verbatim title: String, verbatimValue: String, subtitle: String? = nil) {
+        self.init(verbatim: title, subtitle: subtitle) { Text(verbatim: verbatimValue).font(.subheadline).foregroundStyle(.secondary) }
     }
 }
 
 public extension AdaptiveDetailRow where Trailing == LTRIsolatedText {
-    init(
-        _ title: LocalizedStringResource,
-        technicalValue: String,
-        subtitle: LocalizedStringResource? = nil
-    ) {
-        self.init(title, subtitle: subtitle) {
-            LTRIsolatedText(technicalValue)
-        }
+    init(_ title: LocalizedStringResource, technicalValue: String, subtitle: LocalizedStringResource? = nil) {
+        self.init(title, subtitle: subtitle) { LTRIsolatedText(technicalValue) }
     }
 }
 
@@ -183,27 +129,27 @@ public extension AdaptiveDetailRow where Trailing == LTRIsolatedText {
 public enum VelaAppIconSize: Sendable, Equatable, Hashable {
     case compact
     case row
+    case card
     case header
     case custom(CGFloat)
 
     public var basePoints: CGFloat {
         switch self {
-        case .compact:
-            32
-        case .row:
-            44
-        case .header:
-            64
-        case .custom(let points):
-            max(points, 20)
+        case .compact: 36
+        case .row: 56
+        case .card: 64
+        case .header: 100
+        case .custom(let points): max(points, 20)
         }
     }
 }
 
-/// Displays an app's real icon image or a clean neutral monogram placeholder
-/// framed by a contrast-checked artwork tint ring.
+/// Displays an app's real icon image or a rich deterministic gradient monogram
+/// inside an Apple-authentic continuous squircle (`0.2237` ratio) with a `0.5pt`
+/// anti-bleed specular hairline and soft hero ambient shadow.
 public struct VelaAppIconBadge: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.locale) private var locale
@@ -239,57 +185,48 @@ public struct VelaAppIconBadge: View {
         accessibilityLabel: LocalizedStringResource? = nil
     ) {
         self.init(
-            appName: appName,
-            image: image,
-            artworkColor: VelaRGBColor(hex: artworkHex),
-            size: size,
-            accessibilityLabel: accessibilityLabel
+            appName: appName, image: image, artworkColor: VelaRGBColor(hex: artworkHex),
+            size: size, accessibilityLabel: accessibilityLabel
         )
     }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(
-            for: colorScheme,
-            contrast: colorSchemeContrast,
-            reduceTransparency: reduceTransparency
-        )
-        let resolvedTint = ArtworkTintResolver().resolve(
-            artworkColor: artworkColor,
-            colorScheme: colorScheme,
-            contrast: colorSchemeContrast,
-            minimumContrastRatio: colorSchemeContrast == .increased
-                ? ArtworkTintResolver.standardMinimumContrast
-                : ArtworkTintResolver.graphicalMinimumContrast
-        )
-        let shape = RoundedRectangle(cornerRadius: iconDimension * 0.225, style: .continuous)
-        let ringColor = resolvedTint.usedFallback
-            ? palette.borderColor(for: colorSchemeContrast)
-            : resolvedTint.color
-        let ringWidth: CGFloat = resolvedTint.usedFallback
-            ? palette.borderLineWidth(for: colorSchemeContrast)
-            : (colorSchemeContrast == .increased ? 1.5 : 1.0)
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
+        let shape = RoundedRectangle(cornerRadius: iconDimension * 0.2237, style: .continuous)
+        let borderColor: Color = colorSchemeContrast == .increased
+            ? palette.highContrastBorder
+            : (palette.isDark ? Color(.sRGB, white: 1.0, opacity: 0.14) : Color(.sRGB, white: 0.0, opacity: 0.08))
+        let borderWidth: CGFloat = colorSchemeContrast == .increased ? 1.0 : 0.5
+        let heroShadowColor: Color = showsHeroShadow
+            ? Color(.sRGB, white: 0.0, opacity: palette.isDark ? 0.35 : 0.14)
+            : .clear
 
         ZStack {
             if let image {
-                image
-                    .resizable()
-                    .scaledToFill()
+                image.resizable().scaledToFill()
             } else {
-                palette.subtleFill
+                monogramGradient
                 Text(verbatim: monogramText)
                     .font(monogramFont)
-                    .foregroundStyle(
-                        resolvedTint.usedFallback ? palette.primaryForeground : resolvedTint.color
-                    )
+                    .fontDesign(.rounded)
+                    .foregroundStyle(Color.white)
+                    .shadow(color: Color(.sRGB, white: 0.0, opacity: 0.18), radius: 2, x: 0, y: 1)
             }
         }
         .frame(width: iconDimension, height: iconDimension)
         .clipShape(shape)
-        .overlay {
-            shape.strokeBorder(ringColor, lineWidth: ringWidth)
-        }
+        .overlay { shape.strokeBorder(borderColor, lineWidth: borderWidth) }
+        .shadow(color: heroShadowColor, radius: 12, x: 0, y: 6)
         .accessibilityHidden(accessibilityLabel == nil)
         .accessibilityLabel(accessibilityLabel.map { Text($0) } ?? Text(verbatim: appName))
+    }
+
+    private var showsHeroShadow: Bool {
+        switch size {
+        case .header: true
+        case .custom(let points): points >= 80
+        case .compact, .row, .card: false
+        }
     }
 
     private var monogramText: String {
@@ -300,14 +237,44 @@ public struct VelaAppIconBadge: View {
 
     private var monogramFont: Font {
         switch size {
-        case .compact:
-            .subheadline.weight(.semibold)
-        case .row:
-            .headline.weight(.semibold)
-        case .header:
-            .title2.weight(.semibold)
+        case .compact: .subheadline.weight(.bold)
+        case .row: .title3.weight(.bold)
+        case .card: .title2.weight(.bold)
+        case .header: .largeTitle.weight(.bold)
         case .custom(let points):
-            points >= 56 ? .title2.weight(.semibold) : .headline.weight(.semibold)
+            points >= 80 ? .largeTitle.weight(.bold) : (points >= 56 ? .title3.weight(.bold) : .subheadline.weight(.bold))
         }
+    }
+
+    private var monogramGradient: LinearGradient {
+        let pair = Self.gradientPair(for: appName, artworkColor: artworkColor)
+        return LinearGradient(colors: [pair.top, pair.bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    private static func gradientPair(for appName: String, artworkColor: VelaRGBColor?) -> (top: Color, bottom: Color) {
+        if let rgb = artworkColor, rgb.chroma >= 0.14 {
+            let top = VelaRGBColor(
+                red: rgb.red + (1.0 - rgb.red) * 0.16,
+                green: rgb.green + (1.0 - rgb.green) * 0.16,
+                blue: rgb.blue + (1.0 - rgb.blue) * 0.16
+            ).swiftUIColor
+            let bottom = VelaRGBColor(red: rgb.red * 0.72, green: rgb.green * 0.72, blue: rgb.blue * 0.72).swiftUIColor
+            return (top, bottom)
+        }
+
+        let presets: [(Color, Color)] = [
+            (Color(.sRGB, red: 0.12, green: 0.53, blue: 1.00, opacity: 1), Color(.sRGB, red: 0.00, green: 0.32, blue: 0.80, opacity: 1)),
+            (Color(.sRGB, red: 0.43, green: 0.42, blue: 1.00, opacity: 1), Color(.sRGB, red: 0.24, green: 0.21, blue: 0.78, opacity: 1)),
+            (Color(.sRGB, red: 0.09, green: 0.72, blue: 0.72, opacity: 1), Color(.sRGB, red: 0.04, green: 0.48, blue: 0.54, opacity: 1)),
+            (Color(.sRGB, red: 1.00, green: 0.48, blue: 0.35, opacity: 1), Color(.sRGB, red: 0.85, green: 0.24, blue: 0.31, opacity: 1)),
+            (Color(.sRGB, red: 0.13, green: 0.77, blue: 0.49, opacity: 1), Color(.sRGB, red: 0.05, green: 0.54, blue: 0.35, opacity: 1)),
+            (Color(.sRGB, red: 0.69, green: 0.36, blue: 1.00, opacity: 1), Color(.sRGB, red: 0.45, green: 0.16, blue: 0.78, opacity: 1))
+        ]
+        var hash: UInt64 = 14_695_981_039_346_656_037
+        for scalar in appName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().unicodeScalars {
+            hash ^= UInt64(scalar.value)
+            hash = hash &* 1_099_511_628_211
+        }
+        return presets[Int(hash % UInt64(presets.count))]
     }
 }

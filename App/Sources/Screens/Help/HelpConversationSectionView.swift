@@ -15,13 +15,16 @@ struct HelpContextChipHeader: View {
                 HStack(spacing: 6) {
                     Image(systemName: "app.badge.checkmark")
                         .font(.caption)
+                        .foregroundStyle(palette.brandAccent)
                         .accessibilityHidden(true)
                     Text(verbatim: appName)
                         .font(.caption.weight(.medium))
                     Button(action: onRemoveContextChip) {
                         Image(systemName: "xmark.circle.fill")
                             .font(.caption)
+                            .foregroundStyle(palette.secondaryForeground)
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel(
                         Text("Remove \(appName) context", comment: "VoiceOver label for removing the attached app context chip in Help.")
                     )
@@ -68,9 +71,11 @@ struct HelpConversationSectionView: View {
                     coordinator.help.isConversationExpanded = true
                 } label: {
                     Label("Ask a follow-up question", systemImage: "bubble.left.and.text.bubble.right")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+                .tint(palette.brandAccent)
 
                 if coordinator.help.messages.isEmpty {
                     HelpStarterPromptsView(
@@ -135,7 +140,8 @@ struct HelpConversationSectionView: View {
                     } label: {
                         Label("New Reply", systemImage: "arrow.down.circle")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
                 }
             }
         }
@@ -160,9 +166,11 @@ struct HelpStreamRecoveryCard: View {
                     .foregroundStyle(palette.secondaryForeground)
                     .fixedSize(horizontal: false, vertical: true)
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { recoveryButtons }
-                    VStack(alignment: .leading, spacing: 8) { recoveryButtons }
+                GlassEffectContainer(spacing: 10) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { recoveryButtons }
+                        VStack(alignment: .leading, spacing: 8) { recoveryButtons }
+                    }
                 }
             }
         }
@@ -172,11 +180,13 @@ struct HelpStreamRecoveryCard: View {
     private var recoveryButtons: some View {
         if canRetry {
             Button("Retry", action: onRetry)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
+                .buttonBorderShape(.capsule)
                 .frame(minHeight: 44)
         }
         Button("Use Offline Diagnostics", action: onUseOffline)
-            .buttonStyle(.bordered)
+            .buttonStyle(.glass)
+            .buttonBorderShape(.capsule)
             .frame(minHeight: 44)
     }
 }

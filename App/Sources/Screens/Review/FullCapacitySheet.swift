@@ -5,6 +5,10 @@ import VelaSigning
 
 struct FullCapacitySheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.locale) private var locale
 
     @State private var selectedPlan: ManagedSwapPlan?
@@ -14,6 +18,12 @@ struct FullCapacitySheet: View {
     let blockedJobID: UUID?
 
     var body: some View {
+        let palette = VelaPalette.resolved(
+            for: colorScheme,
+            mode: appearanceMode,
+            contrast: colorSchemeContrast,
+            reduceTransparency: reduceTransparency
+        )
         let summary = coordinator.activity.capacitySummary
         let blockedJob = blockedJobID.flatMap { coordinator.activity.job(id: $0) }
         let incomingName = blockedJob?.appName ?? ""
@@ -68,8 +78,10 @@ struct FullCapacitySheet: View {
                         )
                     }
                 }
-                .padding()
+                .padding(16)
             }
+            .background { palette.groupedBackground.ignoresSafeArea() }
+            .velaScrollEdgeFade()
             .navigationTitle("Manage Device Slots")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

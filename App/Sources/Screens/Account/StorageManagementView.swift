@@ -8,6 +8,7 @@ import VelaGuests
 /// and clear Remove Record vs Delete Files vs Uninstall guide.
 public struct StorageManagementView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.locale) private var locale
@@ -27,7 +28,7 @@ public struct StorageManagementView: View {
     private var visibleApps: [AppRecord] { coordinator.library.records.filter { !$0.isHidden } }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(for: colorScheme, mode: coordinator.appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
 
         List {
             volumeOverviewSection(palette: palette)
@@ -37,6 +38,9 @@ public struct StorageManagementView: View {
             actionDistinctionSection(palette: palette)
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+        .background(palette.isOLEDBlack ? palette.groupedBackground : Color.clear)
+        .velaScrollEdgeFade()
         .navigationTitle("Storage Management")
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadStorageDiagnostics() }
@@ -88,15 +92,21 @@ public struct StorageManagementView: View {
                     systemImage: "sparkles",
                     tone: report.unavailableCount > 0 ? .attention : .positive
                 )
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
 
             Button { Task { await runEligibleCacheCleanup() } } label: {
                 Label("Clean Eligible Caches", systemImage: "trash.slash")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 36)
             }
-            .frame(minHeight: 44)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
             .disabled((cleanupPreview?.eligibleItems.isEmpty ?? true))
+            .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
         } header: {
             Text("Opt-In Cache Cleanup", comment: "Section header for opt-in cache cleanup controls.")
         } footer: {
@@ -132,7 +142,8 @@ public struct StorageManagementView: View {
                             .fixedSize(horizontal: false, vertical: true)
 
                         Button("Stage Recovery") { Task { await stageRecovery(for: candidate) } }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.capsule)
                             .frame(minHeight: 44)
                     }
                     .padding(.vertical, 4)
@@ -158,23 +169,26 @@ public struct StorageManagementView: View {
             } else {
                 ForEach(visibleApps) { app in
                     let hasLocalFiles = storedFileAppIDs.contains(app.id)
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .center, spacing: 12) {
-                            appBreakdownLabels(app, palette: palette)
-                            Spacer(minLength: 8)
-                            appBreakdownSize(app, palette: palette)
-                            if hasLocalFiles { deleteFilesButton(for: app) }
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                appBreakdownLabels(app, palette: palette)
-                                Spacer(minLength: 8)
-                                appBreakdownSize(app, palette: palette)
+                    HStack(alignment: .center, spacing: 10) {
+                        appBreakdownLabels(app, palette: palette)
+                        Spacer(minLength: 8)
+                        appBreakdownSize(app, palette: palette)
+                        if hasLocalFiles {
+                            Menu {
+                                Button("Delete Files", systemImage: "trash", role: .destructive) { pendingDeleteFilesApp = app }
+                            } label: {
+                                Image(systemName: "ellipsis.circle").font(.body).foregroundStyle(palette.secondaryForeground)
+                                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                             }
-                            if hasLocalFiles { deleteFilesButton(for: app) }
+                            .accessibilityLabel(Text("App Storage Actions", comment: "VoiceOver label for the trailing actions menu on a per-app storage row."))
                         }
                     }
                     .padding(.vertical, 2)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        if hasLocalFiles {
+                            Button("Delete Files", systemImage: "trash", role: .destructive) { pendingDeleteFilesApp = app }
+                        }
+                    }
                 }
             }
         } header: {
@@ -206,13 +220,6 @@ public struct StorageManagementView: View {
         }
     }
 
-    private func deleteFilesButton(for app: AppRecord) -> some View {
-        Button("Delete Files", role: .destructive) { pendingDeleteFilesApp = app }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .frame(minHeight: 44)
-    }
-
     private func storageBannerRow(_ banner: StorageRecoveryBanner) -> some View {
         Group {
             switch banner.message {
@@ -220,8 +227,9 @@ public struct StorageManagementView: View {
             case .verbatim(let text): VelaStatusBanner(verbatim: text, tone: banner.tone)
             }
         }
-        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+        .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
     private func actionDistinctionSection(palette: VelaPalette) -> some View {

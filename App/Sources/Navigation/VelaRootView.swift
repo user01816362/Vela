@@ -7,6 +7,19 @@ struct VelaRootView: View {
 
     let coordinator: VelaAppCoordinator
 
+    private var onboardingPresentationBinding: Binding<Bool> {
+        Binding(
+            get: {
+                coordinator.router.isOnboardingPresented && !coordinator.biometricLock.isLocked
+            },
+            set: { isPresented in
+                if !isPresented {
+                    coordinator.router.completeOnboarding()
+                }
+            }
+        )
+    }
+
     var body: some View {
         @Bindable var router = coordinator.router
 
@@ -18,13 +31,14 @@ struct VelaRootView: View {
                     RegularSplitRootLayout(coordinator: coordinator)
                 }
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                FloatingActivityPillView(coordinator: coordinator)
-            }
             .sheet(item: $router.activeSheet, onDismiss: {
                 coordinator.router.handleSheetDismissed()
             }) { destination in
                 VelaSheetContent(coordinator: coordinator, destination: destination)
+                    .velaAppearance(coordinator.appearanceMode)
+            }
+            .fullScreenCover(isPresented: onboardingPresentationBinding) {
+                OnboardingView(coordinator: coordinator)
                     .velaAppearance(coordinator.appearanceMode)
             }
             .modifier(VelaSizeClassHelpBridge(
@@ -55,6 +69,7 @@ private struct CompactRootTabLayout: View {
                             AppDetailScreen(coordinator: coordinator, subject: subject)
                         }
                 }
+                .scrollEdgeEffectStyle(.soft, for: .all)
             }
 
             Tab("Store", systemImage: "bag", value: RootDestination.store) {
@@ -64,7 +79,12 @@ private struct CompactRootTabLayout: View {
                             AppDetailScreen(coordinator: coordinator, subject: subject)
                         }
                 }
+                .scrollEdgeEffectStyle(.soft, for: .all)
             }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tabViewBottomAccessory(isEnabled: coordinator.activity.activeWorkCount > 0) {
+            FloatingActivityPillView(coordinator: coordinator)
         }
     }
 }
@@ -78,7 +98,11 @@ private struct RegularSplitRootLayout: View {
         @Bindable var router = coordinator.router
 
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            VelaSidebarList(router: router)
+            VelaSidebarList(
+                router: router,
+                activeWorkCount: coordinator.activity.activeWorkCount,
+                updateCount: coordinator.library.updateAvailableAppIDs.count
+            )
         } content: {
             SplitDestinationContent(coordinator: coordinator)
         } detail: {
@@ -97,6 +121,8 @@ private struct RegularSplitRootLayout: View {
 
 private struct VelaSidebarList: View {
     let router: VelaRouter
+    let activeWorkCount: Int
+    let updateCount: Int
 
     var body: some View {
         @Bindable var bindableRouter = router
@@ -104,9 +130,11 @@ private struct VelaSidebarList: View {
         List(selection: $bindableRouter.splitDestinationSelection) {
             Label("Library", systemImage: "square.stack.3d.up")
                 .tag(RootDestination.library)
+                .badge(activeWorkCount)
 
             Label("Store", systemImage: "bag")
                 .tag(RootDestination.store)
+                .badge(updateCount)
         }
         .navigationTitle("Vela")
         .listStyle(.sidebar)
@@ -117,11 +145,19 @@ private struct SplitDestinationContent: View {
     let coordinator: VelaAppCoordinator
 
     var body: some View {
-        switch coordinator.router.selectedDestination {
-        case .library:
-            LibraryScreen(coordinator: coordinator, usesSplitSelection: true)
-        case .store:
-            StoreScreen(coordinator: coordinator)
+        Group {
+            switch coordinator.router.selectedDestination {
+            case .library:
+                LibraryScreen(coordinator: coordinator, usesSplitSelection: true)
+            case .store:
+                StoreScreen(coordinator: coordinator)
+            }
+        }
+        .scrollEdgeEffectStyle(.soft, for: .all)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if coordinator.activity.activeWorkCount > 0 {
+                FloatingActivityPillView(coordinator: coordinator, isStandaloneGlass: true)
+            }
         }
     }
 }
@@ -142,6 +178,7 @@ private struct SplitDetailPane: View {
                 )
             }
         }
+        .scrollEdgeEffectStyle(.soft, for: .all)
     }
 }
 

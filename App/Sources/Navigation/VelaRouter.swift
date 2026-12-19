@@ -78,12 +78,15 @@ public enum SettingsSectionKind: String, Sendable, Codable, Hashable, CaseIterab
 @MainActor
 @Observable
 public final class VelaRouter {
+    private static let onboardingCompletedKey = "vela.onboarding.completed"
+
     public var selectedDestination: RootDestination = .library
     public var libraryPath: [AppDetailSubject] = []
     public var storePath: [AppDetailSubject] = []
     public var selectedSplitSubject: AppDetailSubject?
     public var activeSheet: VelaSheetDestination?
     public var isHelpInspectorPresented: Bool = false
+    public var isOnboardingPresented: Bool = !UserDefaults.standard.bool(forKey: "vela.onboarding.completed")
     public var helpAnchorAppID: UUID?
     public var helpAnchorJobID: UUID?
     public var removedTaskBannerMessage: String?
@@ -91,6 +94,18 @@ public final class VelaRouter {
     private var isReplacingSheetProgrammatically: Bool = false
 
     public init() {}
+
+    public func completeOnboarding() {
+        UserDefaults.standard.set(true, forKey: Self.onboardingCompletedKey)
+        isOnboardingPresented = false
+    }
+
+    public func replayOnboarding() {
+        previousSheetStack.removeAll()
+        activeSheet = nil
+        isHelpInspectorPresented = false
+        isOnboardingPresented = true
+    }
 
     public func presentSheet(_ destination: VelaSheetDestination, preservingCurrent: Bool = false) {
         if preservingCurrent, let current = activeSheet, current.id != destination.id {

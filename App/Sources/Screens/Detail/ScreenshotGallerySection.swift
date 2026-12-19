@@ -2,16 +2,17 @@ import SwiftUI
 import VelaCore
 import VelaDesignSystem
 
-/// Horizontal preview screenshot shelf loading HTTPS images via `AsyncImage` with
-/// rounded placeholders and a tap-to-open fullscreen zoomable sheet viewer.
+/// Full-bleed horizontal preview screenshot carousel loading HTTPS images via `AsyncImage`
+/// with continuous 20pt corners, 0.5pt hairline borders, view-aligned paging, and a
+/// tap-to-open fullscreen zoomable viewer.
 public struct ScreenshotGallerySection: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    @ScaledMetric(relativeTo: .body) private var thumbnailHeight: CGFloat = 210
-    @ScaledMetric(relativeTo: .body) private var thumbnailWidth: CGFloat = 118
+    @ScaledMetric(relativeTo: .body) private var thumbnailWidth: CGFloat = 200
+    @ScaledMetric(relativeTo: .body) private var thumbnailHeight: CGFloat = 360
 
     @State private var selectedSelection: ScreenshotViewerSelection? = nil
 
@@ -48,48 +49,52 @@ public struct ScreenshotGallerySection: View {
                 contrast: colorSchemeContrast,
                 reduceTransparency: reduceTransparency
             )
-            let clampedHeight = min(thumbnailHeight, 280)
-            let clampedWidth = min(thumbnailWidth, 160)
+            let clampedWidth = min(thumbnailWidth, 240)
+            let clampedHeight = min(thumbnailHeight, 420)
 
-            VelaGroupedCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    if showsHeading {
-                        Text("Screenshots", comment: "Section heading above an app's preview screenshot gallery.")
-                            .font(.headline)
-                            .foregroundStyle(palette.primaryForeground)
-                    }
+            VStack(alignment: .leading, spacing: 12) {
+                if showsHeading {
+                    Text("Screenshots", comment: "Section heading above an app's preview screenshot gallery.")
+                        .font(.title3.bold())
+                        .foregroundStyle(palette.primaryForeground)
+                        .padding(.horizontal, 16)
+                        .accessibilityAddTraits(.isHeader)
+                }
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(spacing: 12) {
-                            ForEach(Array(validURLs.enumerated()), id: \.element.absoluteString) { index, url in
-                                Button {
-                                    selectedSelection = ScreenshotViewerSelection(initialIndex: index)
-                                } label: {
-                                    thumbnailView(
-                                        url: url,
-                                        width: clampedWidth,
-                                        height: clampedHeight,
-                                        palette: palette
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(
-                                    Text(
-                                        "Screenshot \(index + 1) of \(validURLs.count)",
-                                        comment: "VoiceOver label for a screenshot thumbnail — first variable is position, second is total."
-                                    )
-                                )
-                                .accessibilityHint(
-                                    Text(
-                                        "Opens fullscreen screenshot viewer.",
-                                        comment: "VoiceOver hint for tapping a screenshot thumbnail."
-                                    )
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(Array(validURLs.enumerated()), id: \.element.absoluteString) { index, url in
+                            Button {
+                                selectedSelection = ScreenshotViewerSelection(initialIndex: index)
+                            } label: {
+                                thumbnailView(
+                                    url: url,
+                                    width: clampedWidth,
+                                    height: clampedHeight,
+                                    palette: palette
                                 )
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(
+                                Text(
+                                    "Screenshot \(index + 1) of \(validURLs.count)",
+                                    comment: "VoiceOver label for a screenshot thumbnail — first variable is position, second is total."
+                                )
+                            )
+                            .accessibilityHint(
+                                Text(
+                                    "Opens fullscreen screenshot viewer.",
+                                    comment: "VoiceOver hint for tapping a screenshot thumbnail."
+                                )
+                            )
                         }
-                        .padding(.vertical, 2)
                     }
+                    .scrollTargetLayout()
+                    .padding(.vertical, 4)
                 }
+                .scrollIndicators(.hidden)
+                .contentMargins(.horizontal, 16, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
             }
             .sheet(item: $selectedSelection) { selection in
                 ScreenshotViewerSheet(urls: validURLs, initialIndex: selection.initialIndex)
@@ -104,7 +109,10 @@ public struct ScreenshotGallerySection: View {
         height: CGFloat,
         palette: VelaPalette
     ) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let borderWidth: CGFloat = colorSchemeContrast == .increased ? 1.0 : 0.5
+        let showsShadow = !palette.isDark && !reduceTransparency && colorSchemeContrast != .increased
+
         return AsyncImage(url: url) { phase in
             switch phase {
             case .success(let image):
@@ -113,30 +121,33 @@ public struct ScreenshotGallerySection: View {
                     .scaledToFill()
             case .empty:
                 ZStack {
-                    palette.subtleFill
+                    palette.groupedSurface
                     ProgressView()
                         .controlSize(.small)
                 }
             case .failure:
                 ZStack {
-                    palette.subtleFill
+                    palette.groupedSurface
                     Image(systemName: "photo")
-                        .font(.title3)
+                        .font(.title2)
                         .foregroundStyle(palette.tertiaryForeground)
                         .accessibilityHidden(true)
                 }
             @unknown default:
-                palette.subtleFill
+                palette.groupedSurface
             }
         }
         .frame(width: width, height: height)
         .clipShape(shape)
         .overlay {
-            shape.strokeBorder(
-                palette.borderColor(for: colorSchemeContrast),
-                lineWidth: palette.borderLineWidth(for: colorSchemeContrast)
-            )
+            shape.strokeBorder(palette.cardBorderColor(for: colorSchemeContrast), lineWidth: borderWidth)
         }
+        .shadow(
+            color: showsShadow ? Color(.sRGB, white: 0.0, opacity: 0.07) : .clear,
+            radius: 10,
+            x: 0,
+            y: 4
+        )
     }
 }
 
@@ -173,7 +184,7 @@ private struct ScreenshotViewerSheet: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .automatic))
-            .background(palette.canvasBackground)
+            .background(palette.canvasBackground.ignoresSafeArea())
             .onAppear {
                 currentIndex = min(max(0, initialIndex), max(0, urls.count - 1))
             }
@@ -224,6 +235,7 @@ private struct ZoomableScreenshotPage: View {
                     image
                         .resizable()
                         .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .scaleEffect(effectiveScale)
                         .offset(effectiveOffset)
                         .gesture(magnificationGesture)

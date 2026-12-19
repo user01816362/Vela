@@ -156,6 +156,38 @@ struct AppearanceAndProgressTests {
         #expect(lightStandard != darkStandard)
         #expect(darkStandard != darkIncreased)
         #expect(lightStandard.borderLineWidth(for: .standard) < lightStandard.borderLineWidth(for: .increased))
+        #expect(lightStandard.brandAccent == lightStandard.neutralAccent)
+        #expect(darkStandard.brandAccent == darkStandard.neutralAccent)
+        #expect(lightStandard.brandAccent != darkStandard.brandAccent)
+        #expect(lightStandard.cardBorderColor(for: .standard) == .clear)
+        #expect(darkStandard.cardBorderColor(for: .standard) != .clear)
+        #expect(lightStandard.cardBorderColor(for: .increased) == lightStandard.highContrastBorder)
+        #expect(darkStandard.cardBorderColor(for: .increased) == darkStandard.highContrastBorder)
+    }
+
+    @Test("Vela Sapphire brand accent tokens meet WCAG AA/AAA contrast requirements")
+    func brandAccentWCAGContrast() {
+        let lightRatio = VelaPalette.brandAccentLightRGB.contrastRatio(against: ArtworkTintResolver.standardLightSurface)
+        let lightIncreasedRatio = VelaPalette.brandAccentLightIncreasedRGB.contrastRatio(against: ArtworkTintResolver.standardLightSurface)
+        let darkOLEDContrast = VelaPalette.brandAccentDarkRGB.contrastRatio(against: VelaPalette.oledCanvasRGB)
+        let darkSurfaceContrast = VelaPalette.brandAccentDarkRGB.contrastRatio(against: ArtworkTintResolver.standardDarkSurface)
+        let darkIncreasedContrast = VelaPalette.brandAccentDarkIncreasedRGB.contrastRatio(against: ArtworkTintResolver.standardDarkSurface)
+
+        #expect(lightRatio >= ArtworkTintResolver.standardMinimumContrast)
+        #expect(lightIncreasedRatio >= ArtworkTintResolver.increasedMinimumContrast)
+        #expect(darkOLEDContrast >= 6.5)
+        #expect(darkSurfaceContrast >= ArtworkTintResolver.standardMinimumContrast)
+        #expect(darkIncreasedContrast >= ArtworkTintResolver.increasedMinimumContrast)
+    }
+
+    @Test("VelaAppIconSize preserves Apple-proportioned base points across presets")
+    func appIconSizePresets() {
+        #expect(VelaAppIconSize.compact.basePoints == 36)
+        #expect(VelaAppIconSize.row.basePoints == 56)
+        #expect(VelaAppIconSize.card.basePoints == 64)
+        #expect(VelaAppIconSize.header.basePoints == 100)
+        #expect(VelaAppIconSize.custom(12).basePoints == 20)
+        #expect(VelaAppIconSize.custom(84).basePoints == 84)
     }
 
     @Test("VelaProgressState never invents a percentage when totalBytes is unknown or zero")

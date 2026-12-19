@@ -72,7 +72,8 @@ struct StoreDomainChangeCard: View {
                 if !comparison.permissionDeltas.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Permission Changes", comment: "Heading above added or changed permissions during source domain review.")
-                            .font(.caption.weight(.semibold)).foregroundStyle(palette.secondaryForeground)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(palette.secondaryForeground)
                         ForEach(comparison.permissionDeltas, id: \.permissionName) { delta in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 Text(verbatim: "•").font(.caption).foregroundStyle(palette.secondaryForeground).accessibilityHidden(true)
@@ -114,8 +115,8 @@ struct StoreDomainChangeCard: View {
 
     @ViewBuilder
     private var decisionButtons: some View {
-        Button("Keep Previous Source", action: onKeepPrevious).buttonStyle(.bordered).frame(minHeight: 44)
-        Button("Trust New Origin", action: onTrustNewOrigin).buttonStyle(.borderedProminent).frame(minHeight: 44)
+        Button("Keep Previous", action: onKeepPrevious).buttonStyle(.bordered).frame(minHeight: 44)
+        Button("Trust New Origin", action: onTrustNewOrigin).buttonStyle(.glassProminent).frame(minHeight: 44)
             .disabled(!comparison.digestStatus.allowsInstallation)
     }
 }
@@ -225,48 +226,10 @@ struct StoreFolderRow: View {
     }
 }
 
-struct StoreSourceNewsCard: View {
-    @Binding var isExpanded: Bool
-    let items: [(source: AltSourceFeed, entry: SourceNewsEntry)]
-    let palette: VelaPalette
-    let onRequestExternalURL: @MainActor (URL) -> Void
+/// Compact grouped update candidate row inside Store's Updates scope.
+struct StoreUpdateCandidateRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    var body: some View {
-        VelaGroupedCard {
-            DisclosureGroup(isExpanded: $isExpanded) {
-                VStack(alignment: .leading, spacing: 10) {
-                    let newsSlice = items.prefix(6).map { (key: "\($0.source.id)::\($0.entry.id)", source: $0.source, entry: $0.entry) }
-                    ForEach(newsSlice, id: \.key) { pair in
-                        if pair.key != newsSlice.first?.key { Divider() }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: pair.entry.title).font(.subheadline.weight(.semibold)).foregroundStyle(palette.primaryForeground)
-                            HStack(spacing: 8) {
-                                Text(verbatim: pair.source.name).font(.caption).foregroundStyle(palette.secondaryForeground)
-                                if let date = pair.entry.dateString, !date.isEmpty {
-                                    LTRIsolatedText(date, font: .caption, isSelectable: false).foregroundStyle(palette.tertiaryForeground)
-                                }
-                            }
-                            if !pair.entry.caption.isEmpty {
-                                Text(verbatim: pair.entry.caption).font(.footnote).foregroundStyle(palette.secondaryForeground)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            if let rawURL = pair.entry.url, let safe = try? EndpointValidator.validateExternalHTTPS(rawURL) {
-                                Button("Open Link") { onRequestExternalURL(safe.url) }
-                                    .font(.caption.weight(.semibold)).frame(minHeight: 44)
-                            }
-                        }
-                    }
-                }
-                .padding(.top, 8)
-            } label: {
-                Text("Recent Source News", comment: "Collapsible section heading for news published by subscribed AltStore sources.")
-                    .font(.headline).foregroundStyle(palette.primaryForeground)
-            }
-        }
-    }
-}
-
-struct StoreUpdateCandidateCard: View {
     let candidate: SourceUpdateCandidate
     let iconURL: URL?
     let palette: VelaPalette
@@ -274,69 +237,107 @@ struct StoreUpdateCandidateCard: View {
     let onDownloadUpdate: @MainActor () -> Void
 
     var body: some View {
-        VelaGroupedCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 12) {
-                    StoreRemoteAppIconBadge(appName: candidate.appName, iconURL: iconURL, size: .row)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: candidate.appName).font(.headline).foregroundStyle(palette.primaryForeground)
-                        LTRIsolatedText("\(candidate.installedVersion) → \(candidate.availableVersion)", font: .subheadline, isSelectable: false)
-                            .foregroundStyle(palette.secondaryForeground)
-                        Text(verbatim: candidate.sourceName).font(.caption).foregroundStyle(palette.tertiaryForeground)
-                    }
-                    Spacer(minLength: 8)
-                    if candidate.requiresDomainReview {
-                        Button("Review Origin", action: onReviewOrigin).buttonStyle(.bordered).frame(minHeight: 44)
-                    } else {
-                        Button("Update", action: onDownloadUpdate).buttonStyle(.borderedProminent).frame(minHeight: 44)
-                    }
-                }
-                if let notes = candidate.releaseNotes?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
-                    Text(verbatim: notes).font(.footnote).foregroundStyle(palette.secondaryForeground).lineLimit(3)
-                }
+        VStack(alignment: .leading, spacing: 8) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) { identityContent; updatePill }
+            } else {
+                HStack(alignment: .center, spacing: 12) { identityContent; Spacer(minLength: 6); updatePill }
             }
+            if let notes = candidate.releaseNotes?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
+                Text(verbatim: notes).font(.footnote).foregroundStyle(palette.secondaryForeground)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                    .padding(.leading, dynamicTypeSize.isAccessibilitySize ? 0 : 68)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+    }
+
+    private var identityContent: some View {
+        HStack(alignment: .center, spacing: 12) {
+            StoreRemoteAppIconBadge(appName: candidate.appName, iconURL: iconURL, size: .row)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: candidate.appName).font(.headline).foregroundStyle(palette.primaryForeground)
+                LTRIsolatedText("\(candidate.installedVersion) → \(candidate.availableVersion)", font: .subheadline, isSelectable: false)
+                    .foregroundStyle(palette.secondaryForeground)
+                Text(verbatim: candidate.sourceName).font(.caption).foregroundStyle(palette.tertiaryForeground)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private var updatePill: some View {
+        if candidate.requiresDomainReview {
+            StoreCompactPillButton("Review Origin", tint: palette.attentionForeground, palette: palette, action: onReviewOrigin)
+        } else {
+            StoreCompactPillButton("Update", tint: palette.brandAccent, palette: palette, action: onDownloadUpdate)
         }
     }
 }
 
-struct StoreFolderFilterStrip: View {
-    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-
-    let folders: [SourceFolder]
-    @Binding var selectedFolderID: UUID?
+/// Sources scope summary showing batch refresh warnings, pending domain review, and source timestamps.
+struct StoreSourcesSummaryView: View {
+    let coordinator: VelaAppCoordinator
     let palette: VelaPalette
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(title: nil, isSelected: selectedFolderID == nil) { selectedFolderID = nil }
-                ForEach(folders) { folder in
-                    chip(title: folder.name, isSelected: selectedFolderID == folder.id) {
-                        selectedFolderID = (selectedFolderID == folder.id) ? nil : folder.id
+        let visibleSources = coordinator.store.filteredRegisteredSources
+        VStack(alignment: .leading, spacing: 12) {
+            if let batch = coordinator.store.lastBatchRefreshResult, batch.failedCount > 0 {
+                VelaStatusBanner(
+                    verbatim: batch.summaryText,
+                    message: "Previously saved catalogs remain available.",
+                    tone: .attention, actionTitle: "Review Sources"
+                ) { coordinator.router.activeSheet = .storeSources }
+            }
+
+            if let domainChange = coordinator.store.pendingDomainChange {
+                let oldDomain = "\u{2066}\(domainChange.oldDomain)\u{2069}"
+                let newDomain = "\u{2066}\(domainChange.newDomain)\u{2069}"
+                VelaStatusBanner(
+                    "Source domain changed",
+                    message: "Review origin changes from \(oldDomain) to \(newDomain) before trusting updates.",
+                    tone: .critical, actionTitle: "Compare Domains"
+                ) { coordinator.router.activeSheet = .storeSources }
+            }
+
+            VelaGroupedCard(cornerRadius: 20, padding: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text("Registered Sources", comment: "Header for registered AltStore-compatible sources on Store screen.")
+                            .font(.headline).foregroundStyle(palette.primaryForeground)
+                        Spacer()
+                        Button("Manage Sources") { coordinator.router.activeSheet = .storeSources }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(palette.brandAccent)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 14)
+
+                    if visibleSources.isEmpty {
+                        Divider().padding(.leading, 16)
+                        Text(
+                            "No HTTPS sources added yet. Add a compatible AltStore JSON feed to browse releases and version histories.",
+                            comment: "Empty description when no third-party sources are registered."
+                        )
+                        .font(.footnote).foregroundStyle(palette.secondaryForeground)
+                        .padding(16)
+                    } else {
+                        ForEach(visibleSources) { source in
+                            let feed = coordinator.store.feedsBySourceID[source.id]
+                            Divider().padding(.leading, 16)
+                            AdaptiveDetailRow(verbatim: source.displayName, subtitle: "\u{2066}\(source.domain)\u{2069}") {
+                                if let refreshed = feed?.lastSuccessfulRefreshAt {
+                                    Text(refreshed, format: .dateTime.month().day().hour().minute())
+                                        .font(.caption).foregroundStyle(palette.secondaryForeground)
+                                } else {
+                                    Text("Not refreshed", comment: "Status when a source has not been refreshed yet.")
+                                        .font(.caption).foregroundStyle(palette.tertiaryForeground)
+                                }
+                            }
+                            .padding(.horizontal, 16).padding(.vertical, 10)
+                        }
                     }
                 }
             }
         }
-    }
-
-    private func chip(title: String?, isSelected: Bool, action: @escaping @MainActor () -> Void) -> some View {
-        Button(action: action) {
-            Group {
-                if let title { Text(verbatim: title) }
-                else { Text("All Sources", comment: "Filter chip showing apps from all registered Store sources.") }
-            }
-            .font(.subheadline.weight(isSelected ? .semibold : .regular))
-            .foregroundStyle(isSelected ? palette.primaryForeground : palette.secondaryForeground)
-            .padding(.horizontal, 12).frame(minHeight: 44)
-            .background(isSelected ? palette.controlFill : palette.groupedSurface, in: Capsule(style: .continuous))
-            .overlay {
-                Capsule(style: .continuous).strokeBorder(
-                    isSelected ? palette.primaryForeground : palette.borderColor(for: colorSchemeContrast),
-                    lineWidth: isSelected ? 1.0 : palette.borderLineWidth(for: colorSchemeContrast)
-                )
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

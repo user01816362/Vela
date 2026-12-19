@@ -1,17 +1,19 @@
 import Foundation
 import SwiftUI
 
-/// Neutral empty and recovery state built on native `ContentUnavailableView`.
+/// Welcoming empty and recovery state built on native `ContentUnavailableView`.
 ///
-/// Supports first-launch empty states ("Bring in your first app"), filtered-out
-/// searches, incompatible source results, and failed feeds with a quiet last-known
-/// timestamp footnote and dedicated retry actions.
+/// Renders the leading symbol inside a luminous soft brand-tinted badge while
+/// supporting first-launch empty states, filtered-out searches, incompatible
+/// source results, and failed feeds with a quiet footnote and retry actions.
 public struct VelaEmptyStateView<Actions: View>: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @ScaledMetric(relativeTo: .body) private var descriptionSpacing: CGFloat = 8
+    @ScaledMetric(relativeTo: .title) private var badgeDimension: CGFloat = 64
 
     private let title: Text
     private let systemImage: String
@@ -50,17 +52,32 @@ public struct VelaEmptyStateView<Actions: View>: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
+        let badgeShape = RoundedRectangle(cornerRadius: badgeDimension * 0.28, style: .continuous)
 
         ContentUnavailableView {
-            Label {
+            VStack(spacing: 14) {
+                ZStack {
+                    badgeShape
+                        .fill(palette.brandAccent.opacity(palette.isDark ? 0.18 : 0.14))
+                    badgeShape
+                        .strokeBorder(
+                            palette.brandAccent.opacity(colorSchemeContrast == .increased ? 0.65 : 0.20),
+                            lineWidth: colorSchemeContrast == .increased ? 1.0 : 0.5
+                        )
+                    Image(systemName: systemImage)
+                        .font(.title.weight(.semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(palette.brandAccent)
+                }
+                .frame(width: badgeDimension, height: badgeDimension)
+                .accessibilityHidden(true)
+
                 title
                     .foregroundStyle(palette.primaryForeground)
-            } icon: {
-                Image(systemName: systemImage)
-                    .foregroundStyle(palette.secondaryForeground)
             }
         } description: {
             if description != nil || footnote != nil {

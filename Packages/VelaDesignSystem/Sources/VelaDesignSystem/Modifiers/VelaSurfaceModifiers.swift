@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 
 public extension View {
-    /// Applies the user's `VelaAppearanceMode` (`.system`, `.light`, or `.dark`)
+    /// Applies the user's `VelaAppearanceMode` (`.system`, `.light`, `.dark`, or `.oledBlack`)
     /// consistently across the view hierarchy, sheets, popovers, and inspectors.
     func velaAppearance(_ mode: VelaAppearanceMode) -> some View {
         self
@@ -63,16 +63,20 @@ public extension View {
         #endif
     }
 
+    /// Applies Apple iOS 27 soft scroll-edge fade under floating navigation and tab chrome.
+    func velaScrollEdgeFade() -> some View {
+        scrollEdgeEffectStyle(.soft, for: .all)
+    }
+
     /// Marks a scrollable container (`ScrollView` + `LazyVStack`/`LazyVGrid`) so
     /// child row `.swipeActions(...)` modifiers coordinate natively on iOS 27.
     func velaSwipeableListContainer() -> some View {
         swipeActionsContainer()
     }
 
-    /// Wraps a section in Vela's neutral grouped card styling with explicit
-    /// separator borders (never shadow-only boundaries).
+    /// Wraps a section in Vela's elevated iOS 27 grouped card styling.
     func velaGroupedSurface(
-        cornerRadius: CGFloat = 16,
+        cornerRadius: CGFloat = 20,
         padding: CGFloat = 16
     ) -> some View {
         VelaGroupedCard(cornerRadius: cornerRadius, padding: padding) {

@@ -11,13 +11,14 @@ public enum VelaActionProminence: String, Sendable, Codable, Hashable, CaseItera
 
 /// Primary or contextual action button protected by `GestureLockPolicy`.
 ///
-/// Prevents the Zeus-audit mid-gesture race where a finger pressing **Cancel** or
-/// **Stop** accidentally triggers a newly substituted **Open** or **Run** action
-/// when a job finishes mid-tap. Maintains a single stable `Button` identity so
-/// VoiceOver focus survives state transitions, enforces a 44x44pt minimum hit
-/// target, and supports Large Content Viewer at accessibility text sizes.
+/// Prevents mid-gesture races where a finger pressing **Cancel** or **Stop**
+/// accidentally triggers a newly substituted **Open** or **Run** action when a
+/// job finishes mid-tap. Maintains a single stable `Button` identity so VoiceOver
+/// focus survives transitions, enforces a 44x44pt hit target, and renders sleek
+/// App Store–grade capsules with iOS 27 Liquid Glass on prominent CTAs.
 public struct GestureLockedActionButton<ActionID: Hashable & Sendable>: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -89,10 +90,11 @@ public struct GestureLockedActionButton<ActionID: Hashable & Sendable>: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
-        let effectiveTint = tint ?? palette.neutralAccent
+        let effectiveTint = tint ?? palette.brandAccent
 
         Button(role: role, action: handleTrigger) {
             buttonLabel
@@ -102,8 +104,8 @@ public struct GestureLockedActionButton<ActionID: Hashable & Sendable>: View {
                 prominence: prominence,
                 resolvedTint: effectiveTint,
                 palette: palette,
-                colorScheme: colorScheme,
                 contrast: colorSchemeContrast,
+                reduceTransparency: reduceTransparency,
                 isInteractionLocked: isInteractionLocked,
                 reduceMotion: reduceMotion,
                 onPressedChanged: handlePressedChanged
@@ -136,14 +138,15 @@ public struct GestureLockedActionButton<ActionID: Hashable & Sendable>: View {
 
     @ViewBuilder
     private var buttonLabel: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .imageScale(.medium)
+                    .imageScale(.small)
+                    .fontWeight(.semibold)
                     .accessibilityHidden(true)
             }
             title
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -214,8 +217,8 @@ private struct GestureTrackingButtonStyle: ButtonStyle {
     let prominence: VelaActionProminence
     let resolvedTint: Color
     let palette: VelaPalette
-    let colorScheme: ColorScheme
     let contrast: ColorSchemeContrast
+    let reduceTransparency: Bool
     let isInteractionLocked: Bool
     let reduceMotion: Bool
     let onPressedChanged: @MainActor (Bool) -> Void
@@ -226,8 +229,8 @@ private struct GestureTrackingButtonStyle: ButtonStyle {
             prominence: prominence,
             resolvedTint: resolvedTint,
             palette: palette,
-            colorScheme: colorScheme,
             contrast: contrast,
+            reduceTransparency: reduceTransparency,
             isInteractionLocked: isInteractionLocked,
             reduceMotion: reduceMotion,
             onPressedChanged: onPressedChanged
@@ -236,108 +239,110 @@ private struct GestureTrackingButtonStyle: ButtonStyle {
 }
 
 private struct GestureTrackingButtonBody: View {
-    @ScaledMetric(relativeTo: .subheadline) private var horizontalPadding: CGFloat = 14
-    @ScaledMetric(relativeTo: .subheadline) private var verticalPadding: CGFloat = 8
+    @ScaledMetric(relativeTo: .subheadline) private var compactHorizontalPadding: CGFloat = 14
+    @ScaledMetric(relativeTo: .subheadline) private var prominentHorizontalPadding: CGFloat = 18
+    @ScaledMetric(relativeTo: .subheadline) private var compactVerticalPadding: CGFloat = 6
+    @ScaledMetric(relativeTo: .subheadline) private var prominentVerticalPadding: CGFloat = 10
 
     let configuration: ButtonStyleConfiguration
     let prominence: VelaActionProminence
     let resolvedTint: Color
     let palette: VelaPalette
-    let colorScheme: ColorScheme
     let contrast: ColorSchemeContrast
+    let reduceTransparency: Bool
     let isInteractionLocked: Bool
     let reduceMotion: Bool
     let onPressedChanged: @MainActor (Bool) -> Void
 
     var body: some View {
         let shape = Capsule(style: .continuous)
+        let usesProminentGlass = prominence == .prominent && !reduceTransparency
 
         configuration.label
             .foregroundStyle(foregroundColor)
-            .padding(.horizontal, prominence == .quiet ? 10 : horizontalPadding)
+            .padding(.horizontal, horizontalPadding)
             .padding(.vertical, verticalPadding)
-            .frame(minWidth: 44, minHeight: 44)
-            .background(backgroundColor, in: shape)
+            .frame(minWidth: visualMinWidth, minHeight: visualMinHeight)
+            .background(usesProminentGlass ? Color.clear : backgroundColor, in: shape)
             .overlay {
                 shape.strokeBorder(borderColor, lineWidth: borderWidth)
             }
-            .contentShape(shape)
+            .glassEffect(
+                usesProminentGlass ? .regular.tint(resolvedTint).interactive() : .identity,
+                in: shape
+            )
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
             .opacity(effectiveOpacity)
             .scaleEffect(effectiveScale)
-            .animation(
-                reduceMotion ? nil : .easeOut(duration: 0.14),
-                value: configuration.isPressed
-            )
-            .animation(
-                reduceMotion ? nil : .easeInOut(duration: 0.16),
-                value: isInteractionLocked
-            )
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: isInteractionLocked)
             .onChange(of: configuration.isPressed) { _, newValue in
                 onPressedChanged(newValue)
             }
     }
 
+    private var horizontalPadding: CGFloat {
+        switch prominence {
+        case .prominent: prominentHorizontalPadding
+        case .standard, .destructive: compactHorizontalPadding
+        case .quiet: 10
+        }
+    }
+
+    private var verticalPadding: CGFloat {
+        prominence == .prominent ? prominentVerticalPadding : compactVerticalPadding
+    }
+
+    private var visualMinWidth: CGFloat {
+        switch prominence {
+        case .standard, .destructive: 74
+        case .prominent: 88
+        case .quiet: 44
+        }
+    }
+
+    private var visualMinHeight: CGFloat {
+        prominence == .prominent ? 44 : 32
+    }
+
     private var foregroundColor: Color {
         switch prominence {
-        case .standard:
-            palette.primaryForeground
-        case .prominent:
-            colorScheme == .dark ? Color.black : Color.white
-        case .quiet:
-            resolvedTint
-        case .destructive:
-            palette.criticalForeground
+        case .standard, .quiet: resolvedTint
+        case .prominent: Color.white
+        case .destructive: palette.criticalForeground
         }
     }
 
     private var backgroundColor: Color {
         switch prominence {
-        case .standard:
-            palette.controlFill
-        case .prominent:
-            resolvedTint
-        case .quiet:
-            Color.clear
-        case .destructive:
-            palette.criticalSurfaceTint
+        case .standard: resolvedTint.opacity(palette.isDark ? 0.22 : 0.14)
+        case .prominent: resolvedTint
+        case .quiet: Color.clear
+        case .destructive: palette.criticalSurfaceTint
         }
     }
 
     private var borderColor: Color {
+        guard contrast == .increased else { return .clear }
         switch prominence {
-        case .standard:
-            palette.borderColor(for: contrast)
-        case .prominent:
-            contrast == .increased ? palette.primaryForeground : Color.clear
-        case .quiet:
-            contrast == .increased ? palette.borderColor(for: contrast) : Color.clear
-        case .destructive:
-            contrast == .increased ? palette.criticalForeground : palette.hairlineSeparator
+        case .standard, .quiet: return resolvedTint
+        case .prominent: return palette.primaryForeground
+        case .destructive: return palette.criticalForeground
         }
     }
 
     private var borderWidth: CGFloat {
-        switch prominence {
-        case .prominent:
-            contrast == .increased ? 1.0 : 0.0
-        case .quiet:
-            contrast == .increased ? 1.0 : 0.0
-        case .standard, .destructive:
-            palette.borderLineWidth(for: contrast)
-        }
+        contrast == .increased ? 1.0 : 0.0
     }
 
     private var effectiveOpacity: Double {
-        if isInteractionLocked {
-            return 0.55
-        }
-        return configuration.isPressed ? 0.76 : 1.0
+        if isInteractionLocked { return 0.55 }
+        return configuration.isPressed ? 0.82 : 1.0
     }
 
     private var effectiveScale: CGFloat {
-        if reduceMotion || isInteractionLocked {
-            return 1.0
-        }
-        return configuration.isPressed ? 0.97 : 1.0
+        if reduceMotion || isInteractionLocked { return 1.0 }
+        return configuration.isPressed ? 0.96 : 1.0
     }
 }

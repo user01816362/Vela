@@ -280,6 +280,40 @@
         }
       }
     },
+    "%@ · %@": {
+      "comment": "Activity live stage and formatted metric — first variable is stage, second is progress or size.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ of %@": {
+      "comment": "Activity row live transfer subtitle — stage, received bytes, and total bytes.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ من %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ of %@"
+          }
+        }
+      }
+    },
     "%@ · API Key Needed": {
       "comment": "Provider picker row indicating an opt-in cloud provider requires a saved API key.",
       "localizations": {
@@ -696,6 +730,23 @@
         }
       }
     },
+    "%lld free": {
+      "comment": "Compact badge next to the device slot meter showing remaining free device slots.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld متاحة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld free"
+          }
+        }
+      }
+    },
     "%lld hours": {
       "comment": "Lead time in hours before an app certificate or profile expires.",
       "extractionState": "manual",
@@ -779,6 +830,23 @@
         }
       }
     },
+    "%lld in Library": {
+      "comment": "Navigation bar subtitle showing the total number of apps in Library.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld في المكتبة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in Library"
+          }
+        }
+      }
+    },
     "%lld needed · %lld available": {
       "comment": "App ID requirement versus remaining quota. First value is needed count, second is available count.",
       "extractionState": "manual",
@@ -810,6 +878,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld of %lld active · %lld remaining"
+          }
+        }
+      }
+    },
+    "%lld of %lld device slots active": {
+      "comment": "Navigation bar subtitle showing occupied and total device app slots.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld خانات الجهاز نشطة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld device slots active"
+          }
+        }
+      }
+    },
+    "%lld of %lld slots used": {
+      "comment": "Summary headline above the visual device slot meter.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld خانات مستخدمة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld slots used"
           }
         }
       }
@@ -1602,6 +1704,23 @@
         }
       }
     },
+    "Add a Store Source": {
+      "comment": "Onboarding Step 3 quick-action row title to add an HTTPS AltStore source.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مصدر للمتجر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Store Source"
+          }
+        }
+      }
+    },
     "Add an HTTPS AltStore-compatible source to browse and install apps, or review official App Store handoffs.": {
       "comment": "Empty state description on Store Browse tab when no sources are registered.",
       "extractionState": "manual",
@@ -2007,6 +2126,40 @@
         }
       }
     },
+    "App Storage Actions": {
+      "comment": "VoiceOver label for the trailing actions menu on a per-app storage row.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات تخزين التطبيق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Storage Actions"
+          }
+        }
+      }
+    },
+    "App Store": {
+      "comment": "Compact tinted action pill handing off an App Store listing directly to Apple's App Store.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store"
+          }
+        }
+      }
+    },
     "App Store Catalog (%@)": {
       "comment": "Section header for live App Store catalog search results — variable is ISO-2 region code.",
       "localizations": {
@@ -2150,6 +2303,23 @@
         }
       }
     },
+    "Applies this appearance across Vela immediately.": {
+      "comment": "VoiceOver hint for an appearance preview tile during onboarding.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُطبّق هذا المظهر في جميع أنحاء Vela فورًا."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies this appearance across Vela immediately."
+          }
+        }
+      }
+    },
     "Apply": {
       "comment": "Confirmation button saving Review Options overrides.",
       "extractionState": "manual",
@@ -2254,6 +2424,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Architectures"
+          }
+        }
+      }
+    },
+    "Ask Vela Help": {
+      "comment": "Glass action pill opening contextual Vela Help for the current app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل مساعدة Vela"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask Vela Help"
           }
         }
       }
@@ -2435,6 +2622,23 @@
         }
       }
     },
+    "Available": {
+      "comment": "Slot meter legend label identifying free remaining device slots.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متاحة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available"
+          }
+        }
+      }
+    },
     "Available Device Storage": {
       "comment": "Detail row showing free disk capacity.",
       "extractionState": "manual",
@@ -2485,6 +2689,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Available Storage"
+          }
+        }
+      }
+    },
+    "Back": {
+      "comment": "Back button returning to the previous onboarding step.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رجوع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
           }
         }
       }
@@ -2650,6 +2871,23 @@
         }
       }
     },
+    "Bring back your apps and isolated data containers from a saved backup.": {
+      "comment": "Onboarding Step 3 quick-action row description for restoring a backup.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعد تطبيقاتك وحاويات البيانات المعزولة من نسخة احتياطية محفوظة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring back your apps and isolated data containers from a saved backup."
+          }
+        }
+      }
+    },
     "Bring in your first app": {
       "comment": "First-launch empty Library headline.",
       "extractionState": "manual",
@@ -2664,6 +2902,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bring in your first app"
+          }
+        }
+      }
+    },
+    "Browse AltStore feeds and catalogs": {
+      "comment": "Quick-start row subtitle on the empty Library screen describing Store sources.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصفّح خلاصات AltStore والفهارس"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse AltStore feeds and catalogs"
           }
         }
       }
@@ -3081,6 +3336,23 @@
         }
       }
     },
+    "Checking install": {
+      "comment": "Compact stage caption in the Activity pill while checking installation.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق من التثبيت"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking install"
+          }
+        }
+      }
+    },
     "Checking installation": {
       "comment": "Job stage label when installation handoff outcome is not yet confirmed.",
       "extractionState": "manual",
@@ -3254,6 +3526,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose from Photos"
+          }
+        }
+      }
+    },
+    "Choose how Vela looks across every screen, sheet, and inspector.": {
+      "comment": "Onboarding Step 2 subtitle explaining live appearance selection.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر مظهر Vela عبر جميع الشاشات واللوحات والمفتّشات."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how Vela looks across every screen, sheet, and inspector."
           }
         }
       }
@@ -4062,6 +4351,23 @@
         }
       }
     },
+    "Customize": {
+      "comment": "Button in the Import Review header opening custom app identity, icon, and extension options.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخصيص"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize"
+          }
+        }
+      }
+    },
     "Data Containers": {
       "comment": "Section heading for managing isolated guest app data containers.",
       "extractionState": "manual",
@@ -4772,6 +5078,23 @@
         }
       }
     },
+    "Discover & Download": {
+      "comment": "Headline on the welcoming first-visit Store showcase card when no sources are added yet.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتشف ونزّل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover & Download"
+          }
+        }
+      }
+    },
     "Disjoint groups": {
       "comment": "Audit status tag when host and extension App Groups do not intersect.",
       "extractionState": "manual",
@@ -5056,6 +5379,23 @@
         }
       }
     },
+    "Embedded Extensions": {
+      "comment": "Metadata row label for the number of embedded app extensions inside an IPA.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملحقات المضمّنة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embedded Extensions"
+          }
+        }
+      }
+    },
     "Embedded Packages": {
       "comment": "Staged restore preview label showing how many IPA archives are embedded in the backup.",
       "localizations": {
@@ -5320,6 +5660,23 @@
         }
       }
     },
+    "Everything stays on-device. Replay this guide anytime in Settings.": {
+      "comment": "Reassuring footer caption at the bottom of Onboarding Step 3.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبقى كل شيء على جهازك. يمكنك إعادة تشغيل هذا الدليل في أي وقت من الإعدادات."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything stays on-device. Replay this guide anytime in Settings."
+          }
+        }
+      }
+    },
     "Evidence": {
       "comment": "Heading above redacted diagnostic evidence bullets.",
       "extractionState": "manual",
@@ -5445,6 +5802,23 @@
         }
       }
     },
+    "Expiry": {
+      "comment": "Metric ribbon eyebrow for signing certificate or profile expiration date.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهاء الصلاحية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expiry"
+          }
+        }
+      }
+    },
     "Expiry Reminders": {
       "comment": "Toggle enabling grouped expiration reminder notifications.",
       "extractionState": "manual",
@@ -5534,6 +5908,23 @@
         }
       }
     },
+    "Explore Store Sources": {
+      "comment": "Quick-start row title on the empty Library screen opening the Store tab.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استكشاف مصادر المتجر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore Store Sources"
+          }
+        }
+      }
+    },
     "Export Redacted Transcript": {
       "comment": "Share button exporting a redacted Contextual Help transcript.",
       "extractionState": "manual",
@@ -5601,6 +5992,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Extensions Included"
+          }
+        }
+      }
+    },
+    "Extensions: %lld": {
+      "comment": "Compact extension count shown in the Import Review hero header.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإضافات: %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extensions: %lld"
           }
         }
       }
@@ -5712,6 +6120,23 @@
         }
       }
     },
+    "FairPlay Encrypted": {
+      "comment": "Banner title in Import Review when an IPA binary has FairPlay DRM encryption.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشفر بـ FairPlay"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FairPlay Encrypted"
+          }
+        }
+      }
+    },
     "FairPlay encrypted · Cannot be re-signed": {
       "comment": "Critical tag in Import Review when an IPA contains FairPlay-encrypted binaries.",
       "extractionState": "manual",
@@ -5726,6 +6151,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "FairPlay encrypted · Cannot be re-signed"
+          }
+        }
+      }
+    },
+    "FairPlay-encrypted App Store binaries cannot be re-signed by Vela.": {
+      "comment": "Banner message in Import Review explaining why FairPlay-encrypted binaries are blocked.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لـ Vela إعادة توقيع ملفات App Store المشفرة بـ FairPlay."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FairPlay-encrypted App Store binaries cannot be re-signed by Vela."
           }
         }
       }
@@ -5958,6 +6400,57 @@
         }
       }
     },
+    "Get": {
+      "comment": "Compact App Store–style action pill on a Store source app listing.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get"
+          }
+        }
+      }
+    },
+    "Get %@": {
+      "comment": "VoiceOver label for the Get pill on a Store source app listing.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get %@"
+          }
+        }
+      }
+    },
+    "Give this app its own Home Screen icon via a device-install route.": {
+      "comment": "Subtitle on the Install on Device destination card in Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منح هذا التطبيق أيقونته الخاصة على الشاشة الرئيسية عبر مسار التثبيت على الجهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give this app its own Home Screen icon via a device-install route."
+          }
+        }
+      }
+    },
     "Group inaccessible": {
       "comment": "Audit status tag when an authorized App Group container cannot be opened.",
       "extractionState": "manual",
@@ -6168,6 +6661,40 @@
         }
       }
     },
+    "Hide Technical Details": {
+      "comment": "Menu item inside an Activity job row collapsing its technical metadata.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء التفاصيل التقنية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Technical Details"
+          }
+        }
+      }
+    },
+    "Hiding keeps active downloads, signing, and checks running in the background.": {
+      "comment": "Section footer below In Progress jobs in Activity clarifying that Hide does not cancel active work.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يؤدي الإخفاء إلى إبقاء التنزيلات النشطة وعمليات التوقيع والفحص قيد التشغيل في الخلفية."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiding keeps active downloads, signing, and checks running in the background."
+          }
+        }
+      }
+    },
     "Hiding keeps work running": {
       "comment": "Reassurance banner clarifying Hide does not cancel active jobs.",
       "extractionState": "manual",
@@ -6182,6 +6709,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiding keeps work running"
+          }
+        }
+      }
+    },
+    "Home Screen Installation Route Required": {
+      "comment": "Banner title in Import Review explaining that direct Home Screen installation requires a supported device-install route.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يلزم مسار تثبيت للشاشة الرئيسية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen Installation Route Required"
           }
         }
       }
@@ -6307,6 +6851,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Identity & Accounts"
+          }
+        }
+      }
+    },
+    "Identity Actions": {
+      "comment": "VoiceOver label for the trailing actions menu on a saved signing identity row.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات الهوية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identity Actions"
           }
         }
       }
@@ -6470,6 +7031,23 @@
         }
       }
     },
+    "Import an IPA from Files": {
+      "comment": "Onboarding Step 3 quick-action row title to import a local IPA.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد ملف IPA من الملفات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import an IPA from Files"
+          }
+        }
+      }
+    },
     "Import an IPA from Files or browse Store sources. Vela checks compatibility before asking for credentials.": {
       "comment": "Empty state description on Library screen.",
       "extractionState": "manual",
@@ -6484,6 +7062,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import an IPA from Files or browse Store sources. Vela checks compatibility before asking for credentials."
+          }
+        }
+      }
+    },
+    "Import an IPA from Files or browse trusted Store sources.": {
+      "comment": "Concise subtitle on the empty Library screen.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استورد ملف IPA من الملفات أو تصفّح مصادر المتجر الموثوقة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import an IPA from Files or browse trusted Store sources."
+          }
+        }
+      }
+    },
+    "Import an IPA, pair your certificate and profile, customize, and export cleanly.": {
+      "comment": "Onboarding Step 1 feature description for on-device IPA signing.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استورد ملف IPA واربط شهادتك وملف التعريف وخصّصه وصدّره بسلاسة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import an IPA, pair your certificate and profile, customize, and export cleanly."
           }
         }
       }
@@ -6700,6 +7312,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Included Summary"
+          }
+        }
+      }
+    },
+    "Information": {
+      "comment": "Section heading for scannable app metadata on App Detail.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعلومات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Information"
           }
         }
       }
@@ -7008,6 +7637,23 @@
         }
       }
     },
+    "Isolated Data & Encrypted Backups": {
+      "comment": "Onboarding Step 1 feature title for Keychain isolation and encrypted backups.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات معزولة ونسخ احتياطية مشفّرة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isolated Data & Encrypted Backups"
+          }
+        }
+      }
+    },
     "Job ID": {
       "comment": "Detail row label for a job UUID in Technical Details.",
       "extractionState": "manual",
@@ -7062,6 +7708,23 @@
         }
       }
     },
+    "Keep Previous": {
+      "comment": "Button declining a source domain change and keeping the previous trusted origin.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بالسابق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Previous"
+          }
+        }
+      }
+    },
     "Keep Previous Source": {
       "comment": "Button declining a source domain change and keeping previous origin.",
       "extractionState": "manual",
@@ -7076,6 +7739,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep Previous Source"
+          }
+        }
+      }
+    },
+    "Keep signing keys in host-only Keychain, manage guest data sets, and back up safely.": {
+      "comment": "Onboarding Step 1 feature description for Keychain isolation and backups.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احفظ مفاتيح التوقيع في سلسلة المفاتيح للتطبيق المضيف فقط، وأدِر حاويات البيانات وانسخها احتياطيًا بأمان."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep signing keys in host-only Keychain, manage guest data sets, and back up safely."
           }
         }
       }
@@ -7254,6 +7934,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last verified backup: %@"
+          }
+        }
+      }
+    },
+    "Latest Updates": {
+      "comment": "Section heading above available updates from followed Store sources.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحدث التحديثات"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest Updates"
+          }
+        }
+      }
+    },
+    "Launch inside Vela with its own data container and no slot cost.": {
+      "comment": "Subtitle on the Run in Vela destination card in Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التشغيل داخل Vela بحاوية بيانات مستقلة دون استهلاك خانة جهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch inside Vela with its own data container and no slot cost."
           }
         }
       }
@@ -7506,6 +8220,23 @@
         }
       }
     },
+    "Make Vela Yours": {
+      "comment": "Onboarding Step 2 headline for choosing app appearance.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خصّص Vela على ذوقك"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Vela Yours"
+          }
+        }
+      }
+    },
     "Manage Device Slots": {
       "comment": "Sheet title and deep link destination for Full Capacity slot management.",
       "extractionState": "manual",
@@ -7682,6 +8413,23 @@
         }
       }
     },
+    "Min OS": {
+      "comment": "Metric ribbon eyebrow for minimum supported iOS version.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدنى نظام"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min OS"
+          }
+        }
+      }
+    },
     "Minimum OS": {
       "comment": "Detail row label showing MinimumOSVersion.",
       "extractionState": "manual",
@@ -7767,6 +8515,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "More Actions"
+          }
+        }
+      }
+    },
+    "More Job Actions": {
+      "comment": "Accessible label for the compact ellipsis menu on an Activity job row.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزيد من إجراءات المهمة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More Job Actions"
           }
         }
       }
@@ -8603,6 +9368,23 @@
         }
       }
     },
+    "Occupied": {
+      "comment": "Slot meter legend label identifying active device slots occupied by installed apps.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشغولة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Occupied"
+          }
+        }
+      }
+    },
     "Off": {
       "comment": "Boolean value label when Low Power Mode is disabled.",
       "extractionState": "manual",
@@ -8832,6 +9614,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open %@"
+          }
+        }
+      }
+    },
+    "Open %@ in App Store": {
+      "comment": "VoiceOver label for the App Store handoff pill on an app row.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح %@ في App Store"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@ in App Store"
+          }
+        }
+      }
+    },
+    "Open %@ in TestFlight": {
+      "comment": "VoiceOver label for the TestFlight handoff pill on an app row.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح %@ في TestFlight"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@ in TestFlight"
           }
         }
       }
@@ -9857,6 +10673,40 @@
         }
       }
     },
+    "Produce a verified signed IPA without changing installed apps.": {
+      "comment": "Subtitle on the Sign & Export destination card in Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنتاج ملف IPA موقّع ومُتحقق منه دون تغيير التطبيقات المثبّتة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produce a verified signed IPA without changing installed apps."
+          }
+        }
+      }
+    },
+    "Profile Actions": {
+      "comment": "VoiceOver label for the trailing actions menu on a saved provisioning profile row.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات الملف التعريفي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile Actions"
+          }
+        }
+      }
+    },
     "Profile Expires": {
       "comment": "Detail row label for provisioning profile expiration date.",
       "extractionState": "manual",
@@ -10100,6 +10950,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Purchasing Accounts"
+          }
+        }
+      }
+    },
+    "Pure-Swift On-Device Signing": {
+      "comment": "Onboarding Step 1 feature title for on-device IPA signing.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقيع محلي على الجهاز بلغة Swift بالكامل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pure-Swift On-Device Signing"
           }
         }
       }
@@ -10383,6 +11250,23 @@
         }
       }
     },
+    "Recommended": {
+      "comment": "Short badge highlighting the recommended destination mode in Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موصى به"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended"
+          }
+        }
+      }
+    },
     "Recommended: Install on Device gives %@ its own Home Screen icon.": {
       "comment": "Recommendation hint in Import Review when a device slot is free. Value is the app display name.",
       "extractionState": "manual",
@@ -10523,6 +11407,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recover Unlinked Data"
+          }
+        }
+      }
+    },
+    "Recover apps and signing settings": {
+      "comment": "Quick-start row subtitle on the empty Library screen describing encrypted backup restore.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استرجع التطبيقات وإعدادات التوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover apps and signing settings"
           }
         }
       }
@@ -11721,6 +12622,23 @@
         }
       }
     },
+    "Reserved": {
+      "comment": "Slot meter legend label identifying device slots reserved by queued jobs.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محجوزة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserved"
+          }
+        }
+      }
+    },
     "Reserved by %@": {
       "comment": "Label showing which queued job holds a device slot reservation. Value is the app name.",
       "extractionState": "manual",
@@ -11877,6 +12795,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restore Default Icon"
+          }
+        }
+      }
+    },
+    "Restore Encrypted Backup": {
+      "comment": "Onboarding Step 3 quick-action row title to restore an encrypted Vela backup.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة نسخة احتياطية مشفّرة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Encrypted Backup"
           }
         }
       }
@@ -12744,6 +13679,23 @@
         }
       }
     },
+    "Saved & Signed": {
+      "comment": "Library section header for local IPA files, signed archives, and backups.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة والموقّعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved & Signed"
+          }
+        }
+      }
+    },
     "Saved API key for %@ in Vela's host-only Keychain.": {
       "comment": "Confirmation banner after saving a cloud provider API key to host-only Keychain.",
       "localizations": {
@@ -12933,6 +13885,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scroll"
+          }
+        }
+      }
+    },
+    "Search 177 App Store regions above, add an HTTPS AltStore source to follow releases, or download an IPA directly from a verified HTTPS URL.": {
+      "comment": "Description on the first-visit Store showcase card.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث في 177 منطقة في App Store أعلاه، أو أضف مصدر AltStore عبر HTTPS لمتابعة الإصدارات، أو نزّل ملف IPA مباشرةً من رابط HTTPS موثّق."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search 177 App Store regions above, add an HTTPS AltStore source to follow releases, or download an IPA directly from a verified HTTPS URL."
           }
         }
       }
@@ -13205,6 +14174,23 @@
         }
       }
     },
+    "Setup Needed": {
+      "comment": "Short readiness indicator on a destination card when signing credentials or setup are incomplete.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يلزم الإعداد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup Needed"
+          }
+        }
+      }
+    },
     "Share IPA": {
       "comment": "ShareLink button sharing the newly signed IPA file.",
       "localizations": {
@@ -13291,6 +14277,57 @@
         }
       }
     },
+    "Show Less": {
+      "comment": "Toggle button collapsing expanded release notes.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض أقل"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Less"
+          }
+        }
+      }
+    },
+    "Show More": {
+      "comment": "Toggle button expanding truncated release notes.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض المزيد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show More"
+          }
+        }
+      }
+    },
+    "Show Welcome Guide": {
+      "comment": "Settings button replaying Vela's onboarding welcome guide.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض دليل الترحيب"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Welcome Guide"
+          }
+        }
+      }
+    },
     "Sign & Export": {
       "comment": "Outcome creating a verified signed IPA for export.",
       "extractionState": "manual",
@@ -13359,6 +14396,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign out of Store account?"
+          }
+        }
+      }
+    },
+    "Sign, organize, and manage your apps with Apple-native clarity.": {
+      "comment": "Onboarding Step 1 subtitle below the headline.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقّع تطبيقاتك ونظّمها وأدِرها بوضوح أصيل على طراز Apple."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign, organize, and manage your apps with Apple-native clarity."
           }
         }
       }
@@ -13570,6 +14624,23 @@
         }
       }
     },
+    "Signing & Capacity": {
+      "comment": "Card heading for signing identity, provisioning profile, and slot/App ID readiness in Import Review.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوقيع والسعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing & Capacity"
+          }
+        }
+      }
+    },
     "Signing Identities": {
       "comment": "Navigation title and settings link for .p12 identities and entitlement audits.",
       "extractionState": "manual",
@@ -13601,6 +14672,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Signing Identity"
+          }
+        }
+      }
+    },
+    "Signing Options": {
+      "comment": "Glass action pill opening signing and review options for the current app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خيارات التوقيع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing Options"
           }
         }
       }
@@ -13692,6 +14780,23 @@
         }
       }
     },
+    "Size": {
+      "comment": "Metric ribbon eyebrow for app package size.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحجم"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size"
+          }
+        }
+      }
+    },
     "Size unknown": {
       "comment": "Placeholder caption when an app's package size is not recorded.",
       "extractionState": "manual",
@@ -13706,6 +14811,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Size unknown"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "comment": "Button in onboarding top bar to skip directly into Vela.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
           }
         }
       }
@@ -13796,6 +14918,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skipped or Unconfirmed"
+          }
+        }
+      }
+    },
+    "Slots Full": {
+      "comment": "Short readiness indicator on the Install on Device card when all active device slots are occupied.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخانات ممتلئة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slots Full"
+          }
+        }
+      }
+    },
+    "Snapshot Actions": {
+      "comment": "VoiceOver label for the trailing actions menu on a saved local backup snapshot.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات اللقطة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snapshot Actions"
+          }
+        }
+      }
+    },
+    "Source": {
+      "comment": "Metric ribbon eyebrow and metadata row label for app source or origin.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المصدر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
           }
         }
       }
@@ -13904,6 +15077,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sources"
+          }
+        }
+      }
+    },
+    "Sources & 177-Region Store": {
+      "comment": "Onboarding Step 1 feature title for AltStore sources and App Store browsing.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المصادر ومتجر بـ 177 منطقة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources & 177-Region Store"
           }
         }
       }
@@ -14046,6 +15236,23 @@
         }
       }
     },
+    "Stage an IPA package from Files to review, customize, and sign.": {
+      "comment": "Onboarding Step 3 quick-action row description for importing an IPA.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهّز حزمة IPA من تطبيق الملفات لمراجعتها وتخصيصها وتوقيعها."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage an IPA package from Files to review, customize, and sign."
+          }
+        }
+      }
+    },
     "Staged Restore Preview": {
       "comment": "Section header previewing decrypted backup entries before committing restore.",
       "extractionState": "manual",
@@ -14154,6 +15361,40 @@
         }
       }
     },
+    "Start Using Vela": {
+      "comment": "Final onboarding button entering the main app.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدء استخدام Vela"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Using Vela"
+          }
+        }
+      }
+    },
+    "Start right away or jump straight into your Library.": {
+      "comment": "Onboarding Step 3 subtitle introducing optional quick-start actions.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ فورًا أو انتقل مباشرةً إلى مكتبتك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start right away or jump straight into your Library."
+          }
+        }
+      }
+    },
     "Start with New Data": {
       "comment": "Safe recovery button launching a guest app with a fresh data container.",
       "extractionState": "manual",
@@ -14186,6 +15427,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stay Offline"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "comment": "VoiceOver progress readout in onboarding — first variable is current step, second is total steps.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوة %lld من %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld of %lld"
           }
         }
       }
@@ -14315,6 +15573,23 @@
         }
       }
     },
+    "Store Account, %@": {
+      "comment": "VoiceOver label for the Store Account toolbar button when an Apple Account is active.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حساب المتجر، %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Store Account, %@"
+          }
+        }
+      }
+    },
     "Store Accounts": {
       "comment": "Navigation title for the multi-Apple-Account Store switcher.",
       "extractionState": "manual",
@@ -14437,6 +15712,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Streaming…"
+          }
+        }
+      }
+    },
+    "Subscribe to HTTPS AltStore sources, browse App Store regions, and verify downloads.": {
+      "comment": "Onboarding Step 1 feature description for sources and Store browsing.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشترك في مصادر AltStore عبر HTTPS وتصفّح مناطق App Store وتحقّق من التنزيلات."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to HTTPS AltStore sources, browse App Store regions, and verify downloads."
+          }
+        }
+      }
+    },
+    "Subscribe to an HTTPS AltStore feed to discover and verify releases.": {
+      "comment": "Onboarding Step 3 quick-action row description for adding a Store source.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشترك في مصدر AltStore عبر HTTPS لاكتشاف الإصدارات والتحقق منها."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to an HTTPS AltStore feed to discover and verify releases."
           }
         }
       }
@@ -14674,6 +15983,23 @@
         }
       }
     },
+    "Team": {
+      "comment": "Metric ribbon eyebrow for signing team identifier.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفريق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team"
+          }
+        }
+      }
+    },
     "Team ID": {
       "comment": "Detail row label for Apple Developer Team ID.",
       "extractionState": "manual",
@@ -14688,6 +16014,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Team ID"
+          }
+        }
+      }
+    },
+    "Technical & Verification Details": {
+      "comment": "Disclosure group label hiding raw bundle ID, SHA-256, signing team, extensions, and permissions.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التفاصيل التقنية والتحقق"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technical & Verification Details"
           }
         }
       }
@@ -14728,6 +16071,23 @@
         }
       }
     },
+    "TestFlight": {
+      "comment": "Compact tinted action pill handing off a beta listing directly to Apple TestFlight.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TestFlight"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TestFlight"
+          }
+        }
+      }
+    },
     "The extension executable is absent from this installation. Reinstall the complete Vela package without stripping extensions. Signing and export remain available independently.": {
       "comment": "Warning when VelaLiveProcess.appex is missing from the installed bundle.",
       "extractionState": "manual",
@@ -14760,6 +16120,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "The selected app is no longer available in Vela."
+          }
+        }
+      }
+    },
+    "Theme": {
+      "comment": "Section header above visual appearance theme swatches in Settings.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السمة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
           }
         }
       }
@@ -15182,6 +16559,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Turn on Developer Mode in Settings > Privacy & Security, then restart if prompted."
+          }
+        }
+      }
+    },
+    "Type": {
+      "comment": "Metric ribbon eyebrow for app copy type when size is unavailable.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
           }
         }
       }
@@ -15662,6 +17056,23 @@
         }
       }
     },
+    "Vela Host": {
+      "comment": "Slot meter legend label identifying the active device slot occupied by Vela itself.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مضيف Vela"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vela Host"
+          }
+        }
+      }
+    },
     "Vela Host Entitlements": {
       "comment": "Section header auditing the installed Vela host target entitlements.",
       "extractionState": "manual",
@@ -15992,6 +17403,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verifying package"
+          }
+        }
+      }
+    },
+    "Version": {
+      "comment": "Metric ribbon eyebrow and metadata row label for app version.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصدار"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
           }
         }
       }
@@ -16347,6 +17775,23 @@
         }
       }
     },
+    "Welcome to Vela": {
+      "comment": "Onboarding Step 1 main headline.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحبًا بك في Vela"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Vela"
+          }
+        }
+      }
+    },
     "What Changed": {
       "comment": "Section heading for Store listing release notes.",
       "extractionState": "manual",
@@ -16379,6 +17824,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "What Will Change"
+          }
+        }
+      }
+    },
+    "What's New": {
+      "comment": "Editorial section heading for release notes on App Detail.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجديد في هذا الإصدار"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's New"
           }
         }
       }
@@ -16467,6 +17929,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yes"
+          }
+        }
+      }
+    },
+    "You're Ready": {
+      "comment": "Onboarding Step 3 headline indicating setup is complete.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت جاهز للبدء"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're Ready"
           }
         }
       }

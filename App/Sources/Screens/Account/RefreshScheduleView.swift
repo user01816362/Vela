@@ -11,6 +11,7 @@ import VelaSigning
 /// and grouped OS expiry reminder notifications.
 public struct RefreshScheduleView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.openURL) private var openURL
@@ -32,14 +33,14 @@ public struct RefreshScheduleView: View {
     }
 
     public var body: some View {
-        let palette = VelaPalette.resolved(for: colorScheme, mode: coordinator.appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
+        let palette = VelaPalette.resolved(for: colorScheme, mode: appearanceMode, contrast: colorSchemeContrast, reduceTransparency: reduceTransparency)
         let plan = batchPlan
 
         List {
             if let statusMessage {
                 Section {
                     VelaStatusBanner(statusMessage, systemImage: "arrow.clockwise.circle", tone: .neutral)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                 }
             }
@@ -49,8 +50,25 @@ public struct RefreshScheduleView: View {
             if let hostEntry = plan.hostSelfRefreshEntry { hostSelfRefreshSection(hostEntry, palette: palette) }
             if !plan.skippedApps.isEmpty { skippedAppsSection(plan.skippedApps, palette: palette) }
             groupedRemindersSection(palette: palette)
+            if remindersEnabled, reminderSyncResult?.authorizationState == .denied {
+                Section {
+                    VelaStatusBanner(
+                        "Notifications Disabled",
+                        message: "Allow notifications in Settings so Vela can deliver grouped expiry reminders.",
+                        systemImage: "bell.slash",
+                        tone: .attention,
+                        actionTitle: "Open Settings",
+                        action: openSystemSettings
+                    )
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+            }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+        .background(palette.isOLEDBlack ? palette.groupedBackground : Color.clear)
+        .velaScrollEdgeFade()
         .navigationTitle("Refresh Schedule")
         .navigationBarTitleDisplayMode(.inline)
         .task { await syncReminders(requestPermissionIfNeeded: false) }
@@ -58,18 +76,31 @@ public struct RefreshScheduleView: View {
 
     private func actionsSection(plan: RefreshBatchPlan) -> some View {
         Section {
-            Button { runBatchRefresh(entries: plan.orderedExecutionQueue) } label: {
-                Label("Refresh All", systemImage: "arrow.clockwise")
-            }
-            .frame(minHeight: 44)
-            .disabled(plan.orderedExecutionQueue.isEmpty)
+            GlassEffectContainer(spacing: 10) {
+                VStack(spacing: 10) {
+                    Button { runBatchRefresh(entries: plan.orderedExecutionQueue) } label: {
+                        Label("Refresh All", systemImage: "arrow.clockwise")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+                    .disabled(plan.orderedExecutionQueue.isEmpty)
 
-            if !retryableFailures.isEmpty {
-                Button { retryFailedOnly() } label: {
-                    Label("Retry Failed Only", systemImage: "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90")
+                    if !retryableFailures.isEmpty {
+                        Button { retryFailedOnly() } label: {
+                            Label("Retry Failed Only", systemImage: "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.capsule)
+                    }
                 }
-                .frame(minHeight: 44)
             }
+            .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+            .listRowBackground(Color.clear)
         } footer: {
             Text("Apps are ordered by earliest effective expiry. Vela self-refresh is always queued last as a separately journaled step.", comment: "Footer explaining expiry ordering and final Vela self-refresh placement.")
         }
@@ -91,17 +122,11 @@ public struct RefreshScheduleView: View {
 
     private func hostSelfRefreshSection(_ entry: RefreshPlanEntry, palette: VelaPalette) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
-                refreshEntryRow(entry, palette: palette)
-                VelaStatusBanner(
-                    verbatim: entry.selfRefreshNotice ?? RefreshScheduler.hostSelfRefreshNotice,
-                    systemImage: "exclamationmark.triangle",
-                    tone: .attention
-                )
-            }
-            .padding(.vertical, 4)
+            refreshEntryRow(entry, palette: palette)
         } header: {
             Text("Final Step · Vela Self-Refresh", comment: "Section header isolating Vela self-refresh as the final step.")
+        } footer: {
+            Text(verbatim: entry.selfRefreshNotice ?? RefreshScheduler.hostSelfRefreshNotice)
         }
     }
 
@@ -182,17 +207,8 @@ public struct RefreshScheduleView: View {
                     Task { await syncReminders(requestPermissionIfNeeded: false) }
                 }
 
-                if let syncResult = reminderSyncResult {
-                    if syncResult.authorizationState == .denied {
-                        VelaStatusBanner(
-                            "Notifications Disabled",
-                            message: "Allow notifications in Settings so Vela can deliver grouped expiry reminders.",
-                            systemImage: "bell.slash",
-                            tone: .attention,
-                            actionTitle: "Open Settings",
-                            action: openSystemSettings
-                        )
-                    } else if syncResult.authorizationState == .notDetermined {
+                if let syncResult = reminderSyncResult, syncResult.authorizationState != .denied {
+                    if syncResult.authorizationState == .notDetermined {
                         Button {
                             Task { await syncReminders(requestPermissionIfNeeded: true) }
                         } label: {

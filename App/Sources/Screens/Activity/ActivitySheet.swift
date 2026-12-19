@@ -3,7 +3,7 @@ import VelaCore
 import VelaDesignSystem
 
 /// Activity sheet displaying active, paused, waiting, and recent jobs with an explicit Hide vs Cancel
-/// boundary, live download Pause/Resume/Review & Sign, Clear Finished, and contextual Help handoff.
+/// boundary, live download Pause/Resume/Review & Sign, Clear Finished, swipe-to-cancel, and Help handoff.
 public struct ActivitySheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -33,9 +33,7 @@ public struct ActivitySheet: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 16) {
-                        hideReassuranceBanner(palette: palette)
-
+                    LazyVStack(alignment: .leading, spacing: 18) {
                         if let statusBannerText {
                             VelaStatusBanner(
                                 statusBannerText,
@@ -55,6 +53,10 @@ public struct ActivitySheet: View {
                             if !coordinator.activity.activeJobs.isEmpty {
                                 jobSection(
                                     title: "In Progress",
+                                    footer: LocalizedStringResource(
+                                        "Hiding keeps active downloads, signing, and checks running in the background.",
+                                        comment: "Section footer below In Progress jobs in Activity clarifying that Hide does not cancel active work."
+                                    ),
                                     jobs: coordinator.activity.activeJobs,
                                     palette: palette,
                                     scrollProxy: proxy
@@ -64,6 +66,7 @@ public struct ActivitySheet: View {
                             if !coordinator.activity.completedOrHistoricalJobs.isEmpty {
                                 jobSection(
                                     title: "Recent Activity",
+                                    footer: nil,
                                     jobs: coordinator.activity.completedOrHistoricalJobs,
                                     palette: palette,
                                     scrollProxy: proxy
@@ -74,7 +77,9 @@ public struct ActivitySheet: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                 }
-                .background(palette.groupedBackground)
+                .background { palette.groupedBackground.ignoresSafeArea() }
+                .velaScrollEdgeFade()
+                .velaSwipeableListContainer()
                 .onAppear {
                     highlightedJobID = initialJobID
                     if let targetID = initialJobID {
@@ -106,84 +111,78 @@ public struct ActivitySheet: View {
         }
     }
 
-    @ViewBuilder
-    private func hideReassuranceBanner(palette: VelaPalette) -> some View {
-        if !coordinator.activity.activeJobs.isEmpty {
-            VelaStatusBanner(
-                "Hiding keeps work running",
-                message: "Tap Hide to close this sheet without cancelling active downloads, signing, or installation checks.",
-                systemImage: "eye.slash",
-                tone: .neutral
-            )
-        }
-    }
-
     private func jobSection(
         title: LocalizedStringResource,
+        footer: LocalizedStringResource?,
         jobs: [JobRecord],
         palette: VelaPalette,
         scrollProxy: ScrollViewProxy
     ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(jobs) { job in
+                    let transferID = coordinator.store.activeTransferIDByJobID[job.id]
+                    let transfer = coordinator.activity.transfers.first { $0.id == (transferID ?? job.id) }
+                    let isManagedTransfer = transferID != nil || transfer != nil
+                    let isPaused = coordinator.store.pausedJobIDs.contains(job.id)
+                    let hasDownloadedFile = coordinator.store.downloadedFileURLByJobID[job.id] != nil
+                    let libraryRecord = job.appID.flatMap { coordinator.library.record(id: $0) }
+                    let iconImage = libraryRecord.flatMap {
+                        AppIconCache.shared.image(
+                            forRelativePath: $0.iconRelativePath,
+                            rootDirectory: coordinator.fileStore.rootDirectory
+                        )
+                    }
+
+                    ActivityJobRow(
+                        job: job,
+                        iconImage: iconImage,
+                        iconAccentHex: libraryRecord?.iconAccentHex,
+                        isHighlighted: highlightedJobID == job.id,
+                        isPausedDownload: isPaused,
+                        hasServerResumeData: transfer?.hasServerResumeData ?? false,
+                        canPauseDownload: isManagedTransfer,
+                        hasDownloadedPackageForReview: hasDownloadedFile,
+                        onPause: { Task { await coordinator.pauseDownload(jobID: job.id) } },
+                        onResume: { Task { await coordinator.resumeDownload(jobID: job.id) } },
+                        onReviewAndSign: { Task { await coordinator.reviewDownloadedPackage(jobID: job.id) } },
+                        onCancel: { Task { await cancelJob(job) } },
+                        onCheckStatus: { Task { await checkInstallationStatus(for: job) } },
+                        onRetryRestore: { retryRestoreOnly(for: job) },
+                        onOpenApp: {
+                            if let appID = job.appID {
+                                dismiss()
+                                coordinator.router.open(.libraryApp(appID: appID))
+                            }
+                        },
+                        onSelectHolderJob: { holderID in
+                            if let holderID {
+                                highlightedJobID = holderID
+                                scrollProxy.scrollTo(holderID, anchor: .center)
+                            } else {
+                                coordinator.router.open(.fullCapacity(forJobID: job.id))
+                            }
+                        },
+                        onExplain: { coordinator.openContextualHelp(appID: job.appID, jobID: job.id) },
+                        onSupportReport: { coordinator.buildSupportReport(for: job.id) }
+                    )
+                    .id(job.id)
+                }
+            }
+        } header: {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(palette.primaryForeground)
+                .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
-
-            ForEach(jobs) { job in
-                let transferID = coordinator.store.activeTransferIDByJobID[job.id]
-                let transfer = coordinator.activity.transfers.first { $0.id == (transferID ?? job.id) }
-                let isManagedTransfer = transferID != nil || transfer != nil
-                let isPaused = coordinator.store.pausedJobIDs.contains(job.id)
-                let hasDownloadedFile = coordinator.store.downloadedFileURLByJobID[job.id] != nil
-
-                ActivityJobRow(
-                    job: job,
-                    isHighlighted: highlightedJobID == job.id,
-                    isPausedDownload: isPaused,
-                    hasServerResumeData: transfer?.hasServerResumeData ?? false,
-                    canPauseDownload: isManagedTransfer,
-                    hasDownloadedPackageForReview: hasDownloadedFile,
-                    onPause: {
-                        Task { await coordinator.pauseDownload(jobID: job.id) }
-                    },
-                    onResume: {
-                        Task { await coordinator.resumeDownload(jobID: job.id) }
-                    },
-                    onReviewAndSign: {
-                        Task { await coordinator.reviewDownloadedPackage(jobID: job.id) }
-                    },
-                    onCancel: {
-                        Task { await cancelJob(job) }
-                    },
-                    onCheckStatus: {
-                        Task { await checkInstallationStatus(for: job) }
-                    },
-                    onRetryRestore: {
-                        retryRestoreOnly(for: job)
-                    },
-                    onOpenApp: {
-                        if let appID = job.appID {
-                            dismiss()
-                            coordinator.router.open(.libraryApp(appID: appID))
-                        }
-                    },
-                    onSelectHolderJob: { holderID in
-                        if let holderID {
-                            highlightedJobID = holderID
-                            scrollProxy.scrollTo(holderID, anchor: .center)
-                        } else {
-                            coordinator.router.open(.fullCapacity(forJobID: job.id))
-                        }
-                    },
-                    onExplain: {
-                        coordinator.openContextualHelp(appID: job.appID, jobID: job.id)
-                    },
-                    onSupportReport: {
-                        coordinator.buildSupportReport(for: job.id)
-                    }
-                )
-                .id(job.id)
+        } footer: {
+            if let footer {
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(palette.secondaryForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 2)
             }
         }
     }

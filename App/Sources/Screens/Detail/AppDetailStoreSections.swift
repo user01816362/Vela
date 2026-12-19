@@ -5,53 +5,75 @@ import VelaSigning
 import VelaStore
 
 struct AppDetailChangesCard: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var isExpanded: Bool = false
+
     let installedVersion: String?
     let latestVersion: String?
     let releaseChannel: String
     let releaseNotes: String?
 
     var body: some View {
-        VelaGroupedCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("What Changed")
-                    .font(.headline)
+        let palette = VelaPalette.resolved(
+            for: colorScheme, mode: appearanceMode,
+            contrast: colorSchemeContrast, reduceTransparency: reduceTransparency
+        )
+        let trimmedNotes = releaseNotes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let canCollapse = trimmedNotes.count > 120 || trimmedNotes.contains("\n")
 
-                if let installedVersion, let latestVersion, installedVersion != latestVersion {
-                    LTRIsolatedText("\(installedVersion) → \(latestVersion)", font: .subheadline)
-                }
-
-                AdaptiveDetailRow("Release Channel", verbatimValue: releaseChannel)
-
-                if let releaseNotes, !releaseNotes.isEmpty {
-                    Text(releaseNotes)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-}
-
-struct AppDetailHelpCard: View {
-    let onAskAboutApp: @MainActor () -> Void
-    let onReviewOptions: (@MainActor () -> Void)?
-
-    var body: some View {
         VelaGroupedCard {
             VStack(alignment: .leading, spacing: 10) {
-                Button(action: onAskAboutApp) {
-                    Label("Ask about this app", systemImage: "questionmark.bubble")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(.bordered)
-
-                if let onReviewOptions {
-                    Button(action: onReviewOptions) {
-                        Label("Review Options", systemImage: "slider.horizontal.3")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("What's New", comment: "Editorial section heading for release notes on App Detail.")
+                        .font(.headline)
+                        .foregroundStyle(palette.primaryForeground)
+                    Spacer(minLength: 8)
+                    if let displayVersion = latestVersion ?? installedVersion, !displayVersion.isEmpty {
+                        LTRIsolatedText(displayVersion, font: .caption, isSelectable: false)
+                            .foregroundStyle(palette.secondaryForeground)
                     }
-                    .buttonStyle(.bordered)
+                }
+
+                if let installedVersion, let latestVersion, installedVersion != latestVersion {
+                    LTRIsolatedText("\(installedVersion) → \(latestVersion)", font: .subheadline, isSelectable: false)
+                        .foregroundStyle(palette.brandAccent)
+                        .fontWeight(.medium)
+                }
+
+                if !releaseChannel.isEmpty && releaseChannel.lowercased() != "stable" {
+                    AdaptiveDetailRow("Release Channel", verbatimValue: releaseChannel)
+                }
+
+                if !trimmedNotes.isEmpty {
+                    Text(verbatim: trimmedNotes)
+                        .font(.subheadline)
+                        .foregroundStyle(palette.secondaryForeground)
+                        .lineLimit(isExpanded || !canCollapse ? nil : 3)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if canCollapse {
+                        Button {
+                            if reduceMotion {
+                                isExpanded.toggle()
+                            } else {
+                                withAnimation(.snappy(duration: 0.22)) { isExpanded.toggle() }
+                            }
+                        } label: {
+                            if isExpanded {
+                                Text("Show Less", comment: "Toggle button collapsing expanded release notes.")
+                            } else {
+                                Text("Show More", comment: "Toggle button expanding truncated release notes.")
+                            }
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(palette.brandAccent)
+                        .buttonStyle(.plain)
+                    }
                 }
             }
         }
@@ -74,18 +96,10 @@ struct StoreRouteEvidenceCard: View {
 
         case .handoffToAppStore(_, _, _, let explanation),
              .handoffToTestFlight(_, _, _, let explanation):
-            VelaStatusBanner(
-                "Opens outside Vela",
-                message: "\(explanation)",
-                tone: .neutral
-            )
+            VelaStatusBanner("Opens outside Vela", message: "\(explanation)", tone: .neutral)
 
         case .blocked(let error, _):
-            VelaStatusBanner(
-                verbatim: error.userSummary,
-                message: error.correctiveAction,
-                tone: .attention
-            )
+            VelaStatusBanner(verbatim: error.userSummary, message: error.correctiveAction, tone: .attention)
         }
     }
 }
@@ -114,37 +128,27 @@ struct StoreVersionHistoryCard: View {
         VelaGroupedCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Source Versions")
-                        .font(.headline)
+                    Text("Source Versions").font(.headline)
                     Spacer()
-                    Text(verbatim: "\(versions.count)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                    Text(verbatim: "\(versions.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
 
                 ForEach(displayedVersions, id: \.stableVersionKey) { entry in
-                    if entry.stableVersionKey != displayedVersions.first?.stableVersionKey {
-                        Divider()
-                    }
+                    if entry.stableVersionKey != displayedVersions.first?.stableVersionKey { Divider() }
                     versionRow(entry)
                 }
 
                 if versions.count > 5 {
-                    Button {
-                        isShowingAllVersions.toggle()
-                    } label: {
+                    Button { isShowingAllVersions.toggle() } label: {
                         if isShowingAllVersions {
                             Text("Show Fewer Versions", comment: "Toggle button collapsing an expanded version history list.")
-                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .frame(maxWidth: .infinity, minHeight: 36)
                         } else {
-                            Text(
-                                "Show All Versions (\(versions.count))",
-                                comment: "Toggle button expanding the full version history list with total version count."
-                            )
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            Text("Show All Versions (\(versions.count))", comment: "Toggle button expanding the full version history list with total version count.")
+                                .frame(maxWidth: .infinity, minHeight: 36)
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.glass)
                 }
             }
         }
@@ -208,8 +212,8 @@ struct StoreVersionHistoryCard: View {
             Button("Download") {
                 onDownloadVersion(entry)
             }
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
+            .buttonStyle(.glass)
+            .controlSize(.small)
         }
     }
 }
@@ -262,6 +266,7 @@ extension AppDetailScreen {
             break
         }
     }
+
     func libraryPrimaryActionID(record: AppRecord, job: JobRecord?) -> String {
         if let job, !job.stage.isTerminal {
             return job.stage == .checkingInstallation ? "checkStatus" : "cancel"
@@ -322,9 +327,7 @@ extension AppDetailScreen {
         if let publisher = origin.publisherName, let domain = origin.sourceDomain {
             return "\(publisher) · \u{2066}\(domain)\u{2069}"
         }
-        if let domain = origin.sourceDomain {
-            return "\u{2066}\(domain)\u{2069}"
-        }
+        if let domain = origin.sourceDomain { return "\u{2066}\(domain)\u{2069}" }
         return origin.publisherName ?? "\u{2066}\(origin.kind.rawValue)\u{2069}"
     }
 }

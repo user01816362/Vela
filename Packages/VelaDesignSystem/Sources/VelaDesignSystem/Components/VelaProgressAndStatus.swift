@@ -46,6 +46,7 @@ public enum VelaProgressState: Sendable, Equatable, Hashable {
 /// Reduce Motion.
 public struct VelaProgressBadge: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -82,10 +83,11 @@ public struct VelaProgressBadge: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
-        let effectiveTint = tint ?? palette.neutralAccent
+        let effectiveTint = tint ?? palette.brandAccent
 
         HStack(alignment: .center, spacing: horizontalSpacing) {
             indicator(palette: palette, effectiveTint: effectiveTint)
@@ -209,16 +211,17 @@ public struct VelaProgressBadge: View {
     }
 }
 
-/// Compact status pill that always pairs an SF Symbol with written text,
+/// Sleek status pill that always pairs an SF Symbol with written text,
 /// ensuring state is never communicated through color alone.
 public struct VelaStatusTag: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    @ScaledMetric(relativeTo: .footnote) private var horizontalPadding: CGFloat = 10
-    @ScaledMetric(relativeTo: .footnote) private var verticalPadding: CGFloat = 5
-    @ScaledMetric(relativeTo: .footnote) private var itemSpacing: CGFloat = 5
+    @ScaledMetric(relativeTo: .caption2) private var horizontalPadding: CGFloat = 8
+    @ScaledMetric(relativeTo: .caption2) private var verticalPadding: CGFloat = 3.5
+    @ScaledMetric(relativeTo: .caption2) private var itemSpacing: CGFloat = 4
 
     private let title: Text
     private let systemImage: String
@@ -247,6 +250,7 @@ public struct VelaStatusTag: View {
     public var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
@@ -255,12 +259,12 @@ public struct VelaStatusTag: View {
 
         HStack(alignment: .firstTextBaseline, spacing: itemSpacing) {
             Image(systemName: systemImage)
-                .font(.footnote.weight(.semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(toneColor)
                 .accessibilityHidden(true)
 
             title
-                .font(.footnote.weight(.medium))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(tone == .neutral ? palette.primaryForeground : toneColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -269,8 +273,8 @@ public struct VelaStatusTag: View {
         .background(palette.surfaceTint(for: tone), in: shape)
         .overlay {
             shape.strokeBorder(
-                colorSchemeContrast == .increased ? toneColor : palette.hairlineSeparator,
-                lineWidth: palette.borderLineWidth(for: colorSchemeContrast)
+                colorSchemeContrast == .increased ? toneColor : .clear,
+                lineWidth: colorSchemeContrast == .increased ? 1.0 : 0.0
             )
         }
         .accessibilityElement(children: .combine)

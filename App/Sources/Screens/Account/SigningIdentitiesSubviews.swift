@@ -49,12 +49,22 @@ struct ImportCredentialsSectionView: View {
     var body: some View {
         Section {
             Button(action: onImportP12) {
-                Label("Import Signing Identity (.p12)", systemImage: "key.fill")
+                HStack(spacing: 12) {
+                    VelaSettingsIconBadge(systemImage: "key.fill", color: .blue)
+                    Text("Import Signing Identity (.p12)")
+                        .foregroundStyle(palette.primaryForeground)
+                    Spacer(minLength: 8)
+                }
             }
             .frame(minHeight: 44)
 
             Button(action: onImportProfile) {
-                Label("Import Provisioning Profile (.mobileprovision)", systemImage: "doc.badge.gearshape")
+                HStack(spacing: 12) {
+                    VelaSettingsIconBadge(systemImage: "doc.badge.gearshape.fill", color: .indigo)
+                    Text("Import Provisioning Profile (.mobileprovision)")
+                        .foregroundStyle(palette.primaryForeground)
+                    Spacer(minLength: 8)
+                }
             }
             .frame(minHeight: 44)
         } header: {
@@ -126,42 +136,30 @@ struct SigningIdentityRowCard: View {
                     SigningTrustDisplay.label(identity.trustStatus),
                     tone: SigningTrustDisplay.tone(identity.trustStatus)
                 )
+                Menu {
+                    Button("Retry Trust Check", systemImage: "arrow.clockwise", action: onRecheckTrust)
+                    Button("Remove", systemImage: "trash", role: .destructive, action: onRequestRemove)
+                } label: {
+                    Image(systemName: "ellipsis.circle").font(.body).foregroundStyle(palette.secondaryForeground)
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text("Identity Actions", comment: "VoiceOver label for the trailing actions menu on a saved signing identity row."))
             }
 
             if identity.trustStatus == .inconclusiveOffline {
-                Text(
-                    "Certificate status couldn't be checked. Your saved identity is unchanged.",
-                    comment: "Message distinguishing offline/inconclusive OCSP check from confirmed revocation."
-                )
-                .font(.caption)
-                .foregroundStyle(palette.attentionForeground)
+                Text("Certificate status couldn't be checked. Your saved identity is unchanged.", comment: "Message distinguishing offline/inconclusive OCSP check from confirmed revocation.")
+                    .font(.caption).foregroundStyle(palette.attentionForeground)
             }
-
             if let expiry = identity.notAfter {
                 AdaptiveDetailRow("Certificate Expiry") {
-                    Text(expiry, format: .dateTime.year().month().day())
-                        .font(.caption)
-                        .foregroundStyle(palette.secondaryForeground)
+                    Text(expiry, format: .dateTime.year().month().day()).font(.caption).foregroundStyle(palette.secondaryForeground)
                 }
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { actionButtons }
-                VStack(alignment: .leading, spacing: 8) { actionButtons }
             }
         }
         .padding(.vertical, 4)
-    }
-
-    @ViewBuilder
-    private var actionButtons: some View {
-        Button("Retry Trust Check", action: onRecheckTrust)
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
-
-        Button("Remove", role: .destructive, action: onRequestRemove)
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Remove", systemImage: "trash", role: .destructive, action: onRequestRemove)
+        }
     }
 }
 
@@ -179,36 +177,27 @@ struct SavedProfileRowCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: info.name)
-                        .font(.headline)
-                        .foregroundStyle(palette.primaryForeground)
-                    LTRIsolatedText(appIDPattern, font: .caption)
-                        .foregroundStyle(palette.secondaryForeground)
+                    Text(verbatim: info.name).font(.headline).foregroundStyle(palette.primaryForeground)
+                    LTRIsolatedText(appIDPattern, font: .caption).foregroundStyle(palette.secondaryForeground)
                 }
                 Spacer(minLength: 8)
-                VelaStatusTag(
-                    badgeLabel(isExpired: isExpired),
-                    tone: badgeTone(isExpired: isExpired)
-                )
+                VelaStatusTag(badgeLabel(isExpired: isExpired), tone: badgeTone(isExpired: isExpired))
+                Menu {
+                    Button("Remove", systemImage: "trash", role: .destructive, action: onRequestRemove)
+                } label: {
+                    Image(systemName: "ellipsis.circle").font(.body).foregroundStyle(palette.secondaryForeground)
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }
+                .accessibilityLabel(Text("Profile Actions", comment: "VoiceOver label for the trailing actions menu on a saved provisioning profile row."))
             }
 
             AdaptiveDetailRow("App ID Pattern", technicalValue: appIDPattern)
-
-            if let team = info.primaryTeamID {
-                AdaptiveDetailRow("Team ID", technicalValue: team)
-            }
-
+            if let team = info.primaryTeamID { AdaptiveDetailRow("Team ID", technicalValue: team) }
             AdaptiveDetailRow("Profile Type", technicalValue: info.kind.rawValue)
-
             AdaptiveDetailRow("Profile Expiry") {
                 Text(info.expirationDate, format: .dateTime.year().month().day())
-                    .font(.caption)
-                    .foregroundStyle(isExpired ? palette.criticalForeground : palette.secondaryForeground)
+                    .font(.caption).foregroundStyle(isExpired ? palette.criticalForeground : palette.secondaryForeground)
             }
-
-            Button("Remove", role: .destructive, action: onRequestRemove)
-                .buttonStyle(.bordered)
-                .frame(minHeight: 44)
         }
         .padding(.vertical, 4)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -235,14 +224,17 @@ struct CredentialReplacementWarningCard: View {
 
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                VelaStatusBanner(
-                    "Signing Team Change Review",
-                    message: nil,
-                    systemImage: "exclamationmark.triangle.fill",
-                    tone: .attention
-                )
+            VelaStatusBanner(
+                "Signing Team Change Review",
+                message: nil,
+                systemImage: "exclamationmark.triangle.fill",
+                tone: .attention
+            )
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
 
+            VStack(alignment: .leading, spacing: 10) {
                 Text(verbatim: pending.impact.warningSummary)
                     .font(.footnote)
                     .foregroundStyle(palette.secondaryForeground)
@@ -256,9 +248,11 @@ struct CredentialReplacementWarningCard: View {
                 }
                 AdaptiveDetailRow("Affected Apps", verbatimValue: pending.impact.affectedApps.count.formatted())
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { actionButtons }
-                    VStack(alignment: .leading, spacing: 8) { actionButtons }
+                GlassEffectContainer(spacing: 10) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { actionButtons }
+                        VStack(alignment: .leading, spacing: 8) { actionButtons }
+                    }
                 }
             }
             .padding(.vertical, 4)
@@ -268,11 +262,13 @@ struct CredentialReplacementWarningCard: View {
     @ViewBuilder
     private var actionButtons: some View {
         Button("Import New Identity Anyway", action: onConfirmImport)
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.capsule)
             .frame(minHeight: 44)
 
         Button("Cancel", role: .cancel, action: onCancel)
-            .buttonStyle(.bordered)
+            .buttonStyle(.glass)
+            .buttonBorderShape(.capsule)
             .frame(minHeight: 44)
     }
 }
@@ -309,6 +305,8 @@ struct ReviewProfilePreviewSection: View {
                     actionTitle: "Open Signing Identities",
                     action: onOpenSigningIdentities
                 )
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
         }
     }

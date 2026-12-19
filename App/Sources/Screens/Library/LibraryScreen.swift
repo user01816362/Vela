@@ -5,6 +5,10 @@ import VelaDesignSystem
 
 struct LibraryScreen: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @State private var isImportingIPA = false
     @State private var recordPendingRemoval: AppRecord?
@@ -19,6 +23,12 @@ struct LibraryScreen: View {
 
     var body: some View {
         let library = coordinator.library
+        let palette = VelaPalette.resolved(
+            for: colorScheme,
+            mode: appearanceMode,
+            contrast: colorSchemeContrast,
+            reduceTransparency: reduceTransparency
+        )
 
         Group {
             if library.records.isEmpty {
@@ -32,6 +42,7 @@ struct LibraryScreen: View {
             } else {
                 LibraryPopulatedList(
                     coordinator: coordinator,
+                    palette: palette,
                     usesSplitSelection: usesSplitSelection,
                     preferInspectorForHelp: horizontalSizeClass != .compact,
                     onRequestRemove: { recordPendingRemoval = $0 }
@@ -41,8 +52,8 @@ struct LibraryScreen: View {
         .navigationTitle("Library")
         .velaNavigationBarMinimization()
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if coordinator.activity.activeWorkCount > 0 {
+            if coordinator.activity.activeWorkCount > 0 {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         coordinator.router.activeSheet = .activity(selectedJobID: nil)
                     } label: {
@@ -50,7 +61,9 @@ struct LibraryScreen: View {
                     }
                     .accessibilityLabel("Activity, \(coordinator.activity.activeWorkCount) active")
                 }
+            }
 
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button("Import IPA from Files…", systemImage: "doc.badge.plus") {
                         isImportingIPA = true
@@ -61,13 +74,19 @@ struct LibraryScreen: View {
                 } label: {
                     Label("Import IPA", systemImage: "plus")
                 }
+            }
 
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     coordinator.router.activeSheet = .accountAndSettings(initialSection: nil)
                 } label: {
-                    Label("Account", systemImage: "person.crop.circle")
+                    LibraryAccountAvatarButton(palette: palette)
                 }
+                .accessibilityLabel("Account")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .fileImporter(
             isPresented: $isImportingIPA,
@@ -75,9 +94,7 @@ struct LibraryScreen: View {
         ) { result in
             switch result {
             case .success(let url):
-                Task {
-                    await coordinator.importLocalIPA(from: url)
-                }
+                Task { await coordinator.importLocalIPA(from: url) }
             case .failure(let error):
                 coordinator.activity.lastError = VelaError(
                     category: .archiveUnsafe,
@@ -118,6 +135,7 @@ struct LibraryScreen: View {
 
 private struct LibraryPopulatedList: View {
     let coordinator: VelaAppCoordinator
+    let palette: VelaPalette
     let usesSplitSelection: Bool
     let preferInspectorForHelp: Bool
     let onRequestRemove: @MainActor (AppRecord) -> Void
@@ -125,8 +143,11 @@ private struct LibraryPopulatedList: View {
     var body: some View {
         @Bindable var library = coordinator.library
         let summary = coordinator.activity.capacitySummary
-        let showSlotAlert = summary.remainingKnownSlots == 0
+        let showSlotCard = library.occupiedDeviceSlotCount > 0
+            || summary.remainingKnownSlots == 0
             || library.occupiedDeviceSlotCount >= summary.maxSlots
+        let isGroupedAll = library.selectedFilter == .all
+            && library.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
         List {
             LibraryTopBannerSection(
@@ -140,7 +161,7 @@ private struct LibraryPopulatedList: View {
                 onDismissError: { coordinator.activity.lastError = nil }
             )
 
-            if showSlotAlert {
+            if showSlotCard {
                 Section {
                     LibrarySlotNoticeRow(
                         occupiedCount: library.occupiedDeviceSlotCount,
@@ -149,6 +170,7 @@ private struct LibraryPopulatedList: View {
                     ) {
                         coordinator.router.open(.fullCapacity(forJobID: nil))
                     }
+                    .listRowBackground(palette.groupedSurface)
                 }
             }
 
@@ -158,7 +180,7 @@ private struct LibraryPopulatedList: View {
                         availableFilters: library.availableFilters,
                         selectedFilter: $library.selectedFilter
                     )
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 }
@@ -175,71 +197,120 @@ private struct LibraryPopulatedList: View {
                             library.searchText = ""
                             library.selectedFilter = .all
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.glass)
                     }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 }
+            } else if isGroupedAll {
+                groupedRecordSections(records: library.visibleRecords)
             } else {
                 Section {
                     ForEach(library.visibleRecords) { record in
-                        let job = coordinator.activity.activeJob(forAppID: record.id)
-                            ?? coordinator.activity.jobs.first(where: {
-                                $0.appID == record.id && $0.stage == .restoreIncomplete
-                            })
-                        let progressState = job.map { activeJob in
-                            VelaProgressState.transfer(
-                                receivedBytes: activeJob.progress.bytesCompleted,
-                                totalBytes: activeJob.progress.totalBytes
-                            )
-                        }
-
-                        let iconImage = AppIconCache.shared.image(
-                            forRelativePath: record.iconRelativePath,
-                            rootDirectory: coordinator.fileStore.rootDirectory
-                        )
-
-                        LibraryAppRow(
-                            appID: record.id,
-                            displayName: record.displayName,
-                            copyKind: record.copyKind,
-                            versionDisplay: record.version.formattedDisplayVersion,
-                            effectiveExpiryDate: record.effectiveExpiryDate,
-                            iconImage: iconImage,
-                            iconAccentHex: record.iconAccentHex,
-                            activeContainerName: library.activeContainerNameByAppID[record.id],
-                            hasUpdateAvailable: library.updateAvailableAppIDs.contains(record.id),
-                            activeJobStage: job?.stage,
-                            activeJobProgress: progressState,
-                            isHostApp: record.isHostApp,
-                            isHiddenApp: record.isHidden,
-                            onOpenDetail: { openDetail(for: record.id) },
-                            onPrimaryAction: { action in
-                                handleRowAction(action, record: record, activeJob: job)
-                            },
-                            onAskHelp: {
-                                coordinator.openContextualHelp(
-                                    appID: record.id,
-                                    jobID: job?.id,
-                                    preferInspector: preferInspectorForHelp
-                                )
-                            },
-                            onToggleHidden: {
-                                Task { await coordinator.toggleHiddenState(for: record.id) }
-                            },
-                            onRequestRemove: { onRequestRemove(record) }
-                        )
+                        appRow(for: record)
                     }
                 }
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(palette.groupedBackground)
+        .velaScrollEdgeFade()
+        .navigationSubtitle(subtitleText(recordsCount: library.records.count, occupied: library.occupiedDeviceSlotCount, maxSlots: summary.maxSlots))
         .searchable(text: $library.searchText, prompt: Text("Search apps"))
         .refreshable {
             await coordinator.syncObservedCapacityState()
             await coordinator.recomputeSourceUpdates()
             coordinator.refreshLibraryBanner()
         }
+    }
+
+    private func subtitleText(recordsCount: Int, occupied: Int, maxSlots: Int) -> Text {
+        if occupied > 0 {
+            return Text(
+                "\(occupied) of \(maxSlots) device slots active",
+                comment: "Navigation bar subtitle showing occupied and total device app slots."
+            )
+        }
+        return Text(
+            "\(recordsCount) in Library",
+            comment: "Navigation bar subtitle showing the total number of apps in Library."
+        )
+    }
+
+    @ViewBuilder
+    private func groupedRecordSections(records: [AppRecord]) -> some View {
+        let onDevice = records.filter { $0.copyKind == .installedOnDevice }
+        let inVela = records.filter { $0.copyKind == .guestInVela }
+        let savedAndSigned = records.filter {
+            $0.copyKind == .savedFile || $0.copyKind == .signedOutput || $0.copyKind == .inactiveBackup
+        }
+
+        if !onDevice.isEmpty {
+            Section("On Device") {
+                ForEach(onDevice) { appRow(for: $0) }
+            }
+        }
+        if !inVela.isEmpty {
+            Section("In Vela") {
+                ForEach(inVela) { appRow(for: $0) }
+            }
+        }
+        if !savedAndSigned.isEmpty {
+            Section {
+                ForEach(savedAndSigned) { appRow(for: $0) }
+            } header: {
+                Text("Saved & Signed", comment: "Library section header for local IPA files, signed archives, and backups.")
+            }
+        }
+    }
+
+    private func appRow(for record: AppRecord) -> some View {
+        let library = coordinator.library
+        let job = coordinator.activity.activeJob(forAppID: record.id)
+            ?? coordinator.activity.jobs.first(where: {
+                $0.appID == record.id && $0.stage == .restoreIncomplete
+            })
+        let progressState = job.map { activeJob in
+            VelaProgressState.transfer(
+                receivedBytes: activeJob.progress.bytesCompleted,
+                totalBytes: activeJob.progress.totalBytes
+            )
+        }
+        let iconImage = AppIconCache.shared.image(
+            forRelativePath: record.iconRelativePath,
+            rootDirectory: coordinator.fileStore.rootDirectory
+        )
+
+        return LibraryAppRow(
+            appID: record.id,
+            displayName: record.displayName,
+            copyKind: record.copyKind,
+            versionDisplay: record.version.formattedDisplayVersion,
+            effectiveExpiryDate: record.effectiveExpiryDate,
+            iconImage: iconImage,
+            iconAccentHex: record.iconAccentHex,
+            activeContainerName: library.activeContainerNameByAppID[record.id],
+            hasUpdateAvailable: library.updateAvailableAppIDs.contains(record.id),
+            activeJobStage: job?.stage,
+            activeJobProgress: progressState,
+            isHostApp: record.isHostApp,
+            isHiddenApp: record.isHidden,
+            onOpenDetail: { openDetail(for: record.id) },
+            onPrimaryAction: { action in handleRowAction(action, record: record, activeJob: job) },
+            onAskHelp: {
+                coordinator.openContextualHelp(
+                    appID: record.id,
+                    jobID: job?.id,
+                    preferInspector: preferInspectorForHelp
+                )
+            },
+            onToggleHidden: {
+                Task { await coordinator.toggleHiddenState(for: record.id) }
+            },
+            onRequestRemove: { onRequestRemove(record) }
+        )
+        .listRowBackground(palette.groupedSurface)
     }
 
     private func openDetail(for appID: UUID) {
@@ -263,17 +334,14 @@ private struct LibraryPopulatedList: View {
                 _ = await coordinator.capacityPlanner.releaseReservation(for: job.id)
                 coordinator.activity.capacitySummary = await coordinator.capacityPlanner.currentSummary()
             }
-
         case .checkStatus, .retryRestore:
             if let job = activeJob {
                 coordinator.router.open(.job(jobID: job.id, accountScope: job.accountID))
             } else {
                 openDetail(for: record.id)
             }
-
         case .refresh:
             coordinator.router.open(.settings(section: SettingsSectionKind.refreshSchedule.rawValue))
-
         case .open, .run, .review, .restore:
             openDetail(for: record.id)
         }

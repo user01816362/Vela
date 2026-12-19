@@ -7,6 +7,7 @@ import VelaStore
 struct StoreRegionPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.velaAppearanceMode) private var appearanceMode
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -24,23 +25,13 @@ struct StoreRegionPickerSheet: View {
     var body: some View {
         let palette = VelaPalette.resolved(
             for: colorScheme,
+            mode: appearanceMode,
             contrast: colorSchemeContrast,
             reduceTransparency: reduceTransparency
         )
 
         NavigationStack {
             List {
-                Section {
-                    VelaStatusBanner(
-                        "Browsing region only",
-                        message: accountBoundaryMessage,
-                        systemImage: "globe",
-                        tone: .neutral
-                    )
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                    .listRowBackground(Color.clear)
-                }
-
                 Section {
                     ForEach(matchingRegions) { region in
                         Button {
@@ -62,9 +53,14 @@ struct StoreRegionPickerSheet: View {
                         "Storefront Regions",
                         comment: "Section header listing available Apple App Store storefront regions."
                     )
+                } footer: {
+                    Text(accountBoundaryMessage)
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(palette.isOLEDBlack ? .hidden : .automatic)
+            .background(palette.groupedBackground.ignoresSafeArea())
+            .velaScrollEdgeFade()
             .navigationTitle("Storefront Region")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
@@ -124,7 +120,7 @@ struct StoreRegionPickerSheet: View {
             if isSelected {
                 Image(systemName: "checkmark")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.primaryForeground)
+                    .foregroundStyle(palette.brandAccent)
                     .accessibilityHidden(true)
             }
         }
